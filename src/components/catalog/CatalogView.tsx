@@ -4,11 +4,9 @@
 
 import Link from "next/link";
 
-import { badgeLabels, unitLabels } from "@/config/catalog";
+import { type CatalogFilters as Filters, hasActiveFilters } from "@/lib/catalog/params";
+import { productsCount } from "@/lib/catalog/text";
 import { toneAt } from "@/lib/homeView";
-import { type CatalogFilters as Filters, hasActiveFilters, toSearchParams } from "@/lib/catalog/params";
-import { paginationItems, productsCount } from "@/lib/catalog/text";
-import { formatPrice } from "@/lib/format";
 import type { CatalogData } from "@/lib/queries/catalog";
 import type { SiteView } from "@/lib/queries/site";
 
@@ -18,6 +16,7 @@ import { Breadcrumbs, type Crumb } from "./Breadcrumbs";
 import { CatalogFilters } from "./CatalogFilters";
 import { CatalogStateProvider } from "./CatalogState";
 import { FiltersDialog } from "./FiltersDialog";
+import { ActiveFilters, Pagination } from "./ResultsNav";
 import { SortSelect } from "./SortSelect";
 
 type CatalogViewProps = {
@@ -30,11 +29,6 @@ type CatalogViewProps = {
   phone: SiteView["phone"];
   /** Чипи підкатегорій або плитки категорій тварини */
   subnav?: React.ReactNode;
-};
-
-const hrefWith = (basePath: string, filters: Filters) => {
-  const qs = toSearchParams(filters);
-  return qs ? `${basePath}?${qs}` : basePath;
 };
 
 export function CatalogView({ title, breadcrumbs, basePath, filters, data, phone, subnav }: CatalogViewProps) {
@@ -60,7 +54,7 @@ export function CatalogView({ title, breadcrumbs, basePath, filters, data, phone
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2">
                 <FiltersDialog>{filtersPanel}</FiltersDialog>
-                <ActiveFilters basePath={basePath} filters={filters} data={data} />
+                <ActiveFilters animals={data.animals} brands={data.brands} />
               </div>
               <SortSelect />
             </div>
@@ -74,7 +68,7 @@ export function CatalogView({ title, breadcrumbs, basePath, filters, data, phone
                     </li>
                   ))}
                 </ul>
-                <Pagination basePath={basePath} filters={filters} totalPages={data.totalPages} />
+                <Pagination basePath={basePath} totalPages={data.totalPages} />
               </>
             ) : (
               <EmptyState filtered={hasActiveFilters(filters)} resetHref={basePath} phone={phone} />
@@ -83,84 +77,6 @@ export function CatalogView({ title, breadcrumbs, basePath, filters, data, phone
         </div>
       </CatalogStateProvider>
     </main>
-  );
-}
-
-/** Активні фільтри чипами з «×»: кожен знімає лише себе */
-function ActiveFilters({ basePath, filters, data }: { basePath: string; filters: Filters; data: CatalogData }) {
-  const name = (options: { slug: string; name: string }[], slug: string) => options.find((o) => o.slug === slug)?.name ?? slug;
-  const price =
-    filters.priceFrom !== null && filters.priceTo !== null
-      ? `${formatPrice(filters.priceFrom)} – ${formatPrice(filters.priceTo)}`
-      : filters.priceFrom !== null
-        ? `від ${formatPrice(filters.priceFrom)}`
-        : filters.priceTo !== null
-          ? `до ${formatPrice(filters.priceTo)}`
-          : null;
-
-  const chips: { label: string; without: Partial<Filters> }[] = [
-    ...filters.animals.map((slug) => ({ label: name(data.animals, slug), without: { animals: filters.animals.filter((a) => a !== slug) } })),
-    ...filters.brands.map((slug) => ({ label: name(data.brands, slug), without: { brands: filters.brands.filter((b) => b !== slug) } })),
-    ...(filters.unit ? [{ label: unitLabels[filters.unit], without: { unit: null } }] : []),
-    ...(price ? [{ label: `Ціна ${price}`, without: { priceFrom: null, priceTo: null } }] : []),
-    ...(filters.inStock ? [{ label: "Лише в наявності", without: { inStock: false } }] : []),
-    ...(filters.badge ? [{ label: badgeLabels[filters.badge], without: { badge: null } }] : []),
-  ];
-  if (chips.length === 0) return null;
-
-  return (
-    <>
-      <span className="hidden text-sm text-muted sm:inline">Обрано:</span>
-      <ul className="flex flex-wrap gap-2">
-        {chips.map(({ label, without }) => (
-          <li key={label} className="flex h-[34px] items-center gap-1.5 rounded-full bg-lavender pl-3.5 pr-1 text-sm font-semibold text-navy">
-            {label}
-            <Link
-              href={hrefWith(basePath, { ...filters, ...without, page: 1 })}
-              scroll={false}
-              aria-label={`Прибрати фільтр «${label}»`}
-              className="flex size-[26px] items-center justify-center rounded-full hover:bg-lavender-line"
-            >
-              <Icon name="close" size={14} strokeWidth={2} />
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </>
-  );
-}
-
-function Pagination({ basePath, filters, totalPages }: { basePath: string; filters: Filters; totalPages: number }) {
-  const items = paginationItems(filters.page, totalPages);
-  if (items.length === 0) return null;
-
-  const base = "flex h-11 min-w-11 items-center justify-center rounded-full px-3 font-semibold";
-  return (
-    <nav aria-label="Сторінки" className="flex justify-center pt-4">
-      <ul className="flex flex-wrap gap-2">
-        {items.map((item, i) => (
-          <li key={item === "gap" ? `gap-${i}` : item}>
-            {item === "gap" ? (
-              <span aria-hidden="true" className={`${base} text-subtle`}>
-                …
-              </span>
-            ) : item === filters.page ? (
-              <span aria-current="page" className={`${base} bg-navy text-white`}>
-                {item}
-              </span>
-            ) : (
-              <Link
-                href={hrefWith(basePath, { ...filters, page: item })}
-                aria-label={`Сторінка ${item}`}
-                className={`${base} border border-line-strong bg-white text-navy hover:border-navy`}
-              >
-                {item}
-              </Link>
-            )}
-          </li>
-        ))}
-      </ul>
-    </nav>
   );
 }
 

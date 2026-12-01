@@ -4,7 +4,8 @@
 
 const configured = process.env.SITE_URL?.trim();
 
-if (!configured && process.env.NODE_ENV === "production") {
+// Під час next build змінну могли не передати навмисно (вона потрібна лише в рантаймі) — не шумимо
+if (!configured && process.env.NODE_ENV === "production" && process.env.NEXT_PHASE !== "phase-production-build") {
   console.warn("[siteUrl] SITE_URL не задано — canonical і JSON-LD вказуватимуть на http://localhost:3000");
 }
 
