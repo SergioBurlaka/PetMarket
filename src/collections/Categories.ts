@@ -1,0 +1,33 @@
+import type { CollectionConfig } from "payload";
+
+import { anyone, isStaff } from "@/access";
+import { slugField } from "@/fields";
+
+// Категорія — тип товару, дерево через parent. Плагін nested-docs додає breadcrumbs
+// (повний шлях «Наповнювачі › Силікагелеві») — див. payload.config.ts.
+export const Categories: CollectionConfig = {
+  slug: "categories",
+  labels: { singular: "Категорія", plural: "Категорії" },
+  admin: {
+    useAsTitle: "name",
+    defaultColumns: ["name", "parent", "slug", "order"],
+    group: "Каталог",
+  },
+  defaultSort: "order",
+  access: { read: anyone, create: isStaff, update: isStaff, delete: isStaff },
+  fields: [
+    { name: "name", type: "text", label: "Назва", required: true },
+    slugField("name"),
+    {
+      name: "parent",
+      type: "relationship",
+      label: "Батьківська категорія",
+      relationTo: "categories",
+      admin: { position: "sidebar" },
+      // Категорія не може бути батьком сама собі
+      filterOptions: ({ id }) => (id ? { id: { not_equals: id } } : true),
+    },
+    { name: "icon", type: "text", label: "Іконка", admin: { description: "Ім'я іконки з src/components/Icon.tsx." } },
+    { name: "order", type: "number", label: "Порядок", defaultValue: 0 },
+  ],
+};

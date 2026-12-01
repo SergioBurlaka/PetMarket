@@ -1,4 +1,5 @@
 import { postgresAdapter } from "@payloadcms/db-postgres";
+import { nestedDocsPlugin } from "@payloadcms/plugin-nested-docs";
 import { lexicalEditor } from "@payloadcms/richtext-lexical";
 import { uk } from "@payloadcms/translations/languages/uk";
 import path from "path";
@@ -6,8 +7,14 @@ import { buildConfig } from "payload";
 import sharp from "sharp";
 import { fileURLToPath } from "url";
 
+import { Animals } from "./collections/Animals";
+import { Brands } from "./collections/Brands";
+import { Categories } from "./collections/Categories";
 import { Media } from "./collections/Media";
+import { Products } from "./collections/Products";
+import { Stores } from "./collections/Stores";
 import { Users } from "./collections/Users";
+import { SiteSettings } from "./globals/SiteSettings";
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -22,7 +29,8 @@ export default buildConfig({
     supportedLanguages: { uk },
     fallbackLanguage: "uk",
   },
-  collections: [Users, Media],
+  collections: [Products, Categories, Animals, Brands, Media, Stores, Users],
+  globals: [SiteSettings],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || "",
   typescript: {
@@ -35,4 +43,12 @@ export default buildConfig({
     migrationDir: path.resolve(dirname, "migrations"),
   }),
   sharp,
+  plugins: [
+    // Дерево категорій: breadcrumbs з повним шляхом «Наповнювачі › Силікагелеві»
+    nestedDocsPlugin({
+      collections: ["categories"],
+      generateLabel: (_, doc) => String(doc.name),
+      generateURL: (docs) => docs.map((doc) => `/${doc.slug}`).join(""),
+    }),
+  ],
 });
