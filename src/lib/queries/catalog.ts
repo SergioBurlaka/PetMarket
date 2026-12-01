@@ -25,7 +25,7 @@ const getCategoryNodes = cached(
       collection: "categories",
       pagination: false,
       depth: 0,
-      select: { name: true, slug: true, parent: true, order: true },
+      select: { name: true, slug: true, parent: true, order: true, icon: true },
       ...AS_VISITOR,
     });
     return docs.map((c) => ({
@@ -34,6 +34,7 @@ const getCategoryNodes = cached(
       slug: c.slug ?? "",
       parent: typeof c.parent === "number" ? c.parent : (c.parent?.id ?? null),
       order: c.order ?? 0,
+      icon: c.icon,
     }));
   },
   [TAGS.categories],

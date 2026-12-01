@@ -1,0 +1,54 @@
+import { notFound } from "next/navigation";
+import { connection } from "next/server";
+
+import { CatalogView } from "@/components/catalog/CatalogView";
+import { CategoryTiles } from "@/components/catalog/Subnav";
+import { animalPageTitles } from "@/config/catalog";
+import type { RawSearchParams } from "@/lib/catalog/params";
+import { toneAt } from "@/lib/homeView";
+import { getCatalogData } from "@/lib/queries/catalog";
+import { icon } from "@/lib/queries/home";
+import { getAnimals, getSite } from "@/lib/queries/site";
+
+import { assertPageExists, readFilters } from "../catalog/shared";
+
+type Props = { params: Promise<{ animal: string }>; searchParams: Promise<RawSearchParams> };
+
+/**
+ * /dog, /cat … — сторінка тварини. Маршрут верхнього рівня: статичні сторінки (/catalog, /admin,
+ * іконки) мають пріоритет, а slug тварин не можуть бути зарезервованими словами (src/lib/reservedSlugs.ts).
+ */
+export default async function AnimalPage({ params, searchParams }: Props) {
+  await connection();
+  // Список тварин — з кешу: невідомий slug → 404 без запиту до БД
+  const [{ animal: slug }, animals] = await Promise.all([params, getAnimals()]);
+  const animal = animals.find((a) => a.slug === slug);
+  if (!animal) notFound();
+
+  const filters = await readFilters(searchParams, { lockAnimal: true });
+  const [data, site] = await Promise.all([getCatalogData({ category: null, categoryIds: null, animal: animal.slug }, filters), getSite()]);
+  assertPageExists(filters, data);
+
+  const basePath = `/${animal.slug}`;
+  const tiles = data.subcategories.map((c, i) => ({
+    label: c.name,
+    href: `/catalog/${c.slug}?animal=${animal.slug}`,
+    icon: icon(c.icon, "box"),
+    tone: toneAt(i),
+  }));
+
+  return (
+    <CatalogView
+      title={animalPageTitles[animal.slug] ?? `Товари: ${animal.name}`}
+      breadcrumbs={[
+        { name: "Головна", href: "/" },
+        { name: animal.name, href: basePath },
+      ]}
+      basePath={basePath}
+      filters={filters}
+      data={data}
+      phone={site.phone}
+      subnav={<CategoryTiles items={tiles} />}
+    />
+  );
+}

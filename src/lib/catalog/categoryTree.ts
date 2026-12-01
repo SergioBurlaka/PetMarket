@@ -7,6 +7,8 @@ export type CategoryNode = {
   slug: string;
   parent: number | null;
   order: number;
+  /** Ім'я іконки з src/components/Icon.tsx (для плиток) */
+  icon?: string | null;
 };
 
 export type CategoryTree = {

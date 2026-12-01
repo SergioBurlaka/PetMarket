@@ -74,15 +74,16 @@ export function ProductCard({ product: p, tone, imageSizes }: ProductCardProps) 
           {p.inStock ? "В наявності" : "Під замовлення"}
         </span>
       </div>
-      <div className="flex items-center justify-between gap-2">
-        <span className="flex flex-col">
+      {/* Ціна й кнопка не розриваються всередині; у вузькій картці кнопка переходить під ціну */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="flex flex-col whitespace-nowrap">
           {p.oldPrice && <s className="text-[13px] text-subtle">{p.oldPrice}</s>}
           <span className={`text-xl font-bold ${p.oldPrice ? "text-coral-ink" : ""}`}>{p.price}</span>
         </span>
         {/* Кошик — окреме завдання; «Замовити» — для товару під замовлення */}
         <button
           type="button"
-          className={`flex h-11 items-center gap-2 rounded-full px-4.5 text-sm font-semibold ${
+          className={`flex h-11 items-center gap-2 whitespace-nowrap rounded-full px-4.5 text-sm font-semibold ${
             p.inStock ? "bg-navy text-white hover:bg-navy/90" : "bg-lavender text-navy hover:bg-lavender-line"
           }`}
         >
