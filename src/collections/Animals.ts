@@ -4,6 +4,12 @@ import { anyone, isStaff } from "@/access";
 import { slugField } from "@/fields";
 import { revalidateCollection } from "@/hooks/revalidate";
 import { TAGS } from "@/lib/cache";
+import { isReservedSlug } from "@/lib/reservedSlugs";
+
+// Сторінка тварини — /<slug> на верхньому рівні: slug не може збігтися з маршрутом сайту
+const animalSlugField = slugField("name", (value) =>
+  value && isReservedSlug(value) ? `Slug «${value}» зарезервований під сторінку сайту — оберіть інший` : true,
+);
 
 // Тварина — окремий від категорії вимір каталогу: товар може підходити кільком тваринам
 export const Animals: CollectionConfig = {
@@ -19,7 +25,7 @@ export const Animals: CollectionConfig = {
   hooks: revalidateCollection([TAGS.animals]),
   fields: [
     { name: "name", type: "text", label: "Назва", required: true },
-    slugField("name"),
+    animalSlugField,
     {
       name: "icon",
       type: "text",

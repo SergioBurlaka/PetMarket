@@ -255,6 +255,10 @@ export interface Product {
     | null;
   badges?: ('hit' | 'new' | 'promo')[] | null;
   promoLabel?: string | null;
+  minPriceKopiyky?: number | null;
+  inStock?: boolean | null;
+  hasDiscount?: boolean | null;
+  sortWeight?: number | null;
   seo?: {
     title?: string | null;
     description?: string | null;
@@ -612,6 +616,10 @@ export interface ProductsSelect<T extends boolean = true> {
       };
   badges?: T;
   promoLabel?: T;
+  minPriceKopiyky?: T;
+  inStock?: T;
+  hasDiscount?: T;
+  sortWeight?: T;
   seo?:
     | T
     | {

@@ -2,7 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { benefits, footerColumns } from "@/config/home";
-import type { BrandView, SiteView, StoreView } from "@/lib/queries/home";
+import type { BrandView } from "@/lib/queries/home";
+import type { SiteView, StoreView } from "@/lib/queries/site";
 
 import { Icon } from "./Icon";
 import { Logo } from "./Logo";
@@ -139,11 +140,11 @@ export function Footer({ phone, stores, storesHours }: FooterProps) {
               {stores.map((s) => (
                 <span key={s.id}>{s.address}</span>
               ))}
-              {storesHours && <span className="text-sm text-[#8fa0c4]">{storesHours}</span>}
+              {storesHours && <span className="text-sm text-navy-muted">{storesHours}</span>}
             </div>
           )}
         </div>
-        <div className="flex flex-wrap justify-between gap-3 border-t border-navy-line pt-6 text-sm text-[#a9b6d0]">
+        <div className="flex flex-wrap justify-between gap-3 border-t border-navy-line pt-6 text-sm text-navy-faint">
           <span>© {new Date().getFullYear()} My Pets Shop</span>
           <span>Політика конфіденційності · Умови використання</span>
         </div>

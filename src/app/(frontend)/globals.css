@@ -34,6 +34,23 @@
   --color-line: #eeeaf2;
   --color-line-strong: #d9d3e6;
 
+  /* Стани: успіх / помилка */
+  --color-success: #1f7a3a;
+  --color-error-soft: #fff6f3;
+  --color-error-line: #f3c2b3;
+  --color-error-ink: #8a2a12;
+
+  /* Підвал: другорядний текст */
+  --color-navy-muted: #8fa0c4;
+  --color-navy-faint: #a9b6d0;
+
+  /* Контроли й дрібні розділювачі */
+  --color-line-control: #b8b3c7;
+  --color-subtle-2: #9a9daa;
+
+  /* Тінь випадних списків і поповерів */
+  --shadow-popover: 0 12px 32px rgb(31 52 112 / 0.12);
+
   --color-star: #e8b63a;
   --color-gold: #c9a646;
 

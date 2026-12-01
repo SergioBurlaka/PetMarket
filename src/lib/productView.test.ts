@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { type ProductCardSource, isInStock, productBadge, productImage, productPrice, toProductCard } from "./productView";
+import { isInStock } from "./productDerived";
+import { type ProductCardSource, productBadge, productImage, productPrice, toProductCard } from "./productView";
 
 // Пробіл-роздільник тисяч у uk-UA — нерозривний; порівнюємо без нього
 const plain = (s: string | null) => s?.replace(/\s/g, " ") ?? null;

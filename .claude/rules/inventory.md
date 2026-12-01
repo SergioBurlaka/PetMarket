@@ -13,6 +13,8 @@ paths:
   кожне фасування (`variants[].stockQuantity`); для товару на вагу — грами.
   ← `stockQuantityField` у `src/fields/index.ts`
 - Копія товару отримує залишок 0 (`beforeDuplicate`).
+- Залишок змінювати лише через Payload API: від нього залежить похідне поле `inStock`
+  (фільтр «В наявності»), яке перераховує хук `setDerivedFields` (`catalog.md`).
 
 ## Журнал `stockMovements` ← `src/collections/StockMovements.ts`
 

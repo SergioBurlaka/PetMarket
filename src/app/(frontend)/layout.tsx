@@ -1,5 +1,12 @@
 import type { Metadata } from "next";
 import { Onest } from "next/font/google";
+import { connection } from "next/server";
+
+import { Header } from "@/components/Header";
+import { Footer } from "@/components/Sections";
+import { getSiteChrome } from "@/lib/queries/site";
+import { SITE_URL } from "@/lib/siteUrl";
+
 import "./globals.css";
 
 const onest = Onest({
@@ -9,20 +16,31 @@ const onest = Onest({
 });
 
 export const metadata: Metadata = {
+  // Відносні canonical і посилання в метаданих стають абсолютними від адреси сайту
+  metadataBase: new URL(SITE_URL),
   title: "My Pets Shop — зоомагазин у Запоріжжі",
   description:
     "Корми, смаколики, одяг і аксесуари для собак, котів, папуг, гризунів і рибок. Самовивіз з 3 магазинів у Запоріжжі та доставка Новою Поштою.",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // Шапка й підвал однакові на всіх сторінках і читають Payload (телефон, магазини) —
+  // тож рендер динамічний: build не ходить у БД, дані беруться з кешу
+  await connection();
+  const { site, stores, storesHours } = await getSiteChrome();
+
   return (
     // Змінна шрифту — на <html>: --font-sans з @theme живе на :root і має бачити --font-onest
     <html lang="uk" className={onest.variable}>
-      <body className="antialiased">{children}</body>
+      <body className="antialiased">
+        <Header topBarText={site.topBarText} phone={site.phone} />
+        {children}
+        <Footer phone={site.phone} stores={stores} storesHours={storesHours} />
+      </body>
     </html>
   );
 }

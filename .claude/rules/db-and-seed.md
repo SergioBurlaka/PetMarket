@@ -37,13 +37,17 @@ paths:
 - У dev схема синхронізується автоматично (push). Продакшн — лише закомічені міграції з
   `src/migrations/` (`migrationDir`), застосування — `npm run migrate`.
 - Міграції: `20261201_173252_initial`, `20261201_190241_categories_home_fields`
-  (`categories.short_name`, `categories.show_on_home`).
+  (`categories.short_name`, `categories.show_on_home`), `20261201_214038_products_catalog_fields`
+  (похідні поля товару `min_price_kopiyky`, `in_stock`, `has_discount`, `sort_weight` з індексами).
+- Бекфіл даних у міграції — чистим SQL, а не `payload.update`: міграція не залежить від
+  майбутньої схеми й валідації і не чіпає `updated_at` (від нього залежить сортування
+  «популярні»). Бекфіл похідних полів повторює правила `src/lib/productDerived.ts`.
 
 ## Build
 
 - `npm run build` не потребує БД: жодна сторінка не читає Payload під час збирання.
-  Сторінки, що читають Payload, робити динамічними (`await connection()`, як головна),
-  а не статичними.
+  Сторінки, що читають Payload, робити динамічними (`await connection()`, як layout сайту,
+  головна й каталог), а не статичними; `generateMetadata`, що читає Payload, — теж.
 
 ## Seed ← `src/seed/index.ts`, дані — `src/seed/data.ts`
 
@@ -53,6 +57,9 @@ paths:
 - Адмін — з `SEED_ADMIN_EMAIL`/`SEED_ADMIN_PASSWORD` (без них seed падає з помилкою);
   наявному лише ставиться `role: "admin"`, пароль не перезаписується.
 - Категорії — дворівневі (`children` у `data.ts`), `order` — за позицією в масиві.
+- Товари: 43, з них 42 опубліковані й одна чернетка (перевірка, що чернетки не видно);
+  25 — у «Корм» (різні бренди, ціни, наявність, на вагу й з фасуваннями — для фільтрів
+  каталогу), наповнювачі — у підкатегоріях «Наповнювачів».
 - Товари: `status` за замовчуванням `published`, `unit` — `piece`; фасування зберігають
   наявні `id` (`keepVariantIds`, зіставлення за `sku`) — інакше журнал складу отримав би
   «списання + надходження» на кожен повторний seed.
@@ -60,5 +67,5 @@ paths:
   завжди `false`), щоб повторний seed повертав плитки головної до стану з `data.ts`.
 - `siteSettings` — з `siteSettings` у `src/seed/data.ts`.
 - Усі операції seed передають `context: DISABLE_REVALIDATE` (`src/hooks/revalidate.ts`):
-  seed іде поза Next і кеш сайту не скидає — при запущеному сервері головна оновиться за
+  seed іде поза Next і кеш сайту не скидає — при запущеному сервері сайт оновиться за
   годину або після збереження відповідного запису в адмінці (див. `home-and-cache.md`).

@@ -4,9 +4,7 @@
 import type { Product } from "@/payload-types";
 
 import { formatPrice } from "./format";
-
-/** Мінімум для товару на вагу, якщо в товарі не задано (як defaultValue поля minGrams) */
-export const DEFAULT_MIN_GRAMS = 100;
+import { isInStock } from "./productDerived";
 
 type Relation<T> = number | T | null | undefined;
 
@@ -76,16 +74,6 @@ export function productPrice(product: ProductCardSource): { price: string; oldPr
     price: formatPrice(product.priceKopiyky, unit),
     oldPrice: old && old > product.priceKopiyky ? formatPrice(old, unit) : null,
   };
-}
-
-/**
- * «В наявності»: є хоч одне фасування із залишком; для товару на вагу — залишку (г)
- * вистачає хоча б на мінімальну покупку; поштучно — хоча б одна штука.
- */
-export function isInStock(product: ProductCardSource): boolean {
-  if (hasVariants(product)) return product.variants!.some((v) => v.stockQuantity > 0);
-  if (product.unit === "kg") return product.stockQuantity >= (product.minGrams ?? DEFAULT_MIN_GRAMS);
-  return product.stockQuantity > 0;
 }
 
 /** Один бейдж на картці за пріоритетом: акція → новинка → хіт; товар на вагу без них — «На вагу» */
