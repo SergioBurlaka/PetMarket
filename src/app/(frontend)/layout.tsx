@@ -5,6 +5,7 @@ import { connection } from "next/server";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Sections";
 import { getSiteChrome } from "@/lib/queries/site";
+import { SITE_URL } from "@/lib/siteUrl";
 
 import "./globals.css";
 
@@ -15,6 +16,8 @@ const onest = Onest({
 });
 
 export const metadata: Metadata = {
+  // Відносні canonical і посилання в метаданих стають абсолютними від адреси сайту
+  metadataBase: new URL(SITE_URL),
   title: "My Pets Shop — зоомагазин у Запоріжжі",
   description:
     "Корми, смаколики, одяг і аксесуари для собак, котів, папуг, гризунів і рибок. Самовивіз з 3 магазинів у Запоріжжі та доставка Новою Поштою.",

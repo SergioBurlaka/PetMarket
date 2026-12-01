@@ -1,8 +1,10 @@
 // Спільне для сторінок каталогу: /catalog, /catalog/[...slug], /[animal].
 
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { type CatalogFilters, parseCatalogParams, type RawSearchParams } from "@/lib/catalog/params";
+import { catalogSeo } from "@/lib/catalog/seo";
 import { type CatalogData, getAnimalOptions, getBrandOptions } from "@/lib/queries/catalog";
 
 export type SearchParamsProp = { searchParams: Promise<RawSearchParams> };
@@ -25,4 +27,15 @@ export async function readFilters(searchParams: Promise<RawSearchParams>, { lock
  */
 export function assertPageExists(filters: CatalogFilters, data: CatalogData): void {
   if (filters.page > 1 && filters.page > data.totalPages) notFound();
+}
+
+/** Метадані сторінки каталогу: title, description, canonical; з фільтрами — noindex, follow */
+export function catalogMetadata(input: { name: string; basePath: string; filters: CatalogFilters }): Metadata {
+  const seo = catalogSeo(input);
+  return {
+    title: seo.title,
+    description: seo.description,
+    alternates: { canonical: seo.canonical },
+    ...(seo.index ? {} : { robots: { index: false, follow: true } }),
+  };
 }

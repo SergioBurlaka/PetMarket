@@ -8,9 +8,17 @@ import type { RawSearchParams } from "@/lib/catalog/params";
 import { getCatalogData, getCategoryTree } from "@/lib/queries/catalog";
 import { getSite } from "@/lib/queries/site";
 
-import { assertPageExists, readFilters } from "../shared";
+import { assertPageExists, catalogMetadata, readFilters } from "../shared";
 
 type Props = { params: Promise<{ slug: string[] }>; searchParams: Promise<RawSearchParams> };
+
+export async function generateMetadata({ params, searchParams }: Props) {
+  const [{ slug }, tree] = await Promise.all([params, getCategoryTree()]);
+  const category = findByPath(tree, slug);
+  // Невідомий шлях — сторінка сама віддасть 404
+  if (!category) return {};
+  return catalogMetadata({ name: category.name, basePath: categoryHref(tree, category.id), filters: await readFilters(searchParams) });
+}
 
 /** /catalog/litter/silica — категорія за повним шляхом slug, з товарами всіх підкатегорій */
 export default async function CategoryPage({ params, searchParams }: Props) {

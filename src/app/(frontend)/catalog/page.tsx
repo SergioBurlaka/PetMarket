@@ -6,7 +6,11 @@ import { categoryHref } from "@/lib/catalog/categoryTree";
 import { getCatalogData, getCategoryTree } from "@/lib/queries/catalog";
 import { getSite } from "@/lib/queries/site";
 
-import { assertPageExists, readFilters, type SearchParamsProp } from "./shared";
+import { assertPageExists, catalogMetadata, readFilters, type SearchParamsProp } from "./shared";
+
+export async function generateMetadata({ searchParams }: SearchParamsProp) {
+  return catalogMetadata({ name: "Товари для тварин", basePath: "/catalog", filters: await readFilters(searchParams) });
+}
 
 /** /catalog — усі опубліковані товари; сюди ведуть бренди й «Акції» з головної */
 export default async function CatalogPage({ searchParams }: SearchParamsProp) {

@@ -10,9 +10,18 @@ import { getCatalogData } from "@/lib/queries/catalog";
 import { icon } from "@/lib/queries/home";
 import { getAnimals, getSite } from "@/lib/queries/site";
 
-import { assertPageExists, readFilters } from "../catalog/shared";
+import { assertPageExists, catalogMetadata, readFilters } from "../catalog/shared";
 
 type Props = { params: Promise<{ animal: string }>; searchParams: Promise<RawSearchParams> };
+
+const titleOf = (animal: { slug: string; name: string }) => animalPageTitles[animal.slug] ?? `Товари: ${animal.name}`;
+
+export async function generateMetadata({ params, searchParams }: Props) {
+  const [{ animal: slug }, animals] = await Promise.all([params, getAnimals()]);
+  const animal = animals.find((a) => a.slug === slug);
+  if (!animal) return {};
+  return catalogMetadata({ name: titleOf(animal), basePath: `/${animal.slug}`, filters: await readFilters(searchParams, { lockAnimal: true }) });
+}
 
 /**
  * /dog, /cat … — сторінка тварини. Маршрут верхнього рівня: статичні сторінки (/catalog, /admin,
@@ -39,7 +48,7 @@ export default async function AnimalPage({ params, searchParams }: Props) {
 
   return (
     <CatalogView
-      title={animalPageTitles[animal.slug] ?? `Товари: ${animal.name}`}
+      title={titleOf(animal)}
       breadcrumbs={[
         { name: "Головна", href: "/" },
         { name: animal.name, href: basePath },

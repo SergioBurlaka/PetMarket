@@ -1,11 +1,24 @@
 import Link from "next/link";
 
+import { absoluteUrl } from "@/lib/siteUrl";
+
 export type Crumb = { name: string; href: string };
 
-/** Хлібні крихти; останній пункт — поточна сторінка (без посилання) */
+/** Хлібні крихти + JSON-LD BreadcrumbList; останній пункт — поточна сторінка (без посилання) */
 export function Breadcrumbs({ items }: { items: Crumb[] }) {
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((item, i) => ({ "@type": "ListItem", position: i + 1, name: item.name, item: absoluteUrl(item.href) })),
+  };
+
   return (
     <nav aria-label="Хлібні крихти" className="pb-2 pt-5 text-sm">
+      <script
+        type="application/ld+json"
+        // «<» екрануємо, щоб назва категорії не могла закрити тег script
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+      />
       <ol className="flex flex-wrap items-center gap-2">
         {items.map((item, i) => {
           const isLast = i === items.length - 1;
