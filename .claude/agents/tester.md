@@ -11,8 +11,9 @@ model: inherit
 ## Проєкт
 
 My Pets Shop — Next.js + Payload CMS 3 в одному застосунку. Dev: БД —
-`docker compose up -d` (PostgreSQL, коли з'явиться `docker-compose.yml`), застосунок —
+`npm run db:up` (PostgreSQL 17 у Docker, хост-порт 5434), застосунок —
 `npm run dev` (http://localhost:3000, адмінка `/admin`, REST API Payload — `/api/<колекція>`).
+Тестові дані — `npm run seed` (ідемпотентний; пише в живу dev-БД — запускай, лише якщо це частина задачі).
 
 Перевірки (перед запуском звір зі `scripts` у `package.json` — що реально є):
 - `npx tsc --noEmit` — типи;
@@ -51,6 +52,12 @@ My Pets Shop — Next.js + Payload CMS 3 в одному застосунку. D
   (Node ≥ 20, без залежностей), токен тримай у змінній JS, результат виводь `console.log`.
   Логін/пароль — аргументами (`node qa/x.mjs <email> <password>`), `.env` не читай.
 - **Простий GET без авторизації** — можна `curl -s http://localhost:3000/api/...` однією командою.
+  Запити Payload з `where[...]` / `select[...]` — з `curl -s -g`, інакше curl сприймає квадратні
+  дужки як шаблон і падає з exit 3.
+- **Хуки й доступи без HTTP** (як поводиться збереження, валідація, журнал складу) — скриптом на
+  Local API: `qa/<назва>.ts` з `getPayload({ config })` з `@payload-config`, запуск
+  `npx cross-env NODE_OPTIONS=--no-deprecation payload run qa/<назва>.ts`. Перевірку доступів
+  робити з `user` і `overrideAccess: false`; тестові записи наприкінці скрипта видаляти.
 - **Заборонено в Bash:** змінні shell (`T=...`, `$T`), підстановки `$(...)` і бектики,
   ланцюжки через `&&`/`;`/`|` з кількох програм, `node -e "..."`, `cd` у тимчасові
   папки і проміжні файли поза репо. Такі команди Claude Code не може перевірити
