@@ -1,10 +1,12 @@
 # My Pets Shop — нотатки для Claude Code
 
 - Інтернет-магазин зоотоварів (3 магазини, Запоріжжя). Проєкт для резюме — код має бути чистим і пояснюваним.
-- Стек: Next.js App Router + TypeScript + Tailwind v4 + Payload CMS 3 + PostgreSQL.
+- Стек: Next.js 16 App Router + React 19 + TypeScript + Tailwind v4 + Payload CMS 3 + PostgreSQL 17
+  (версії й запуск — `README.md`). Сайт — `src/app/(frontend)/`, адмінка `/admin` і API Payload —
+  `src/app/(payload)/`, колекції — `src/collections/`, конфіг — `src/payload.config.ts`.
 - Завдання лежать у `docs/tasks/` — виконувати по одному, починаючи з найменшого номера, що ще не виконаний
   (виконані переносяться в `docs/tasks/done/`).
-- Дизайн-токени — лише в `src/app/globals.css` (`@theme`). Нові кольори «на око» не додавати.
+- Дизайн-токени — лише в `src/app/(frontend)/globals.css` (`@theme`). Нові кольори «на око» не додавати.
 - Гроші — тільки копійки (integer). Ціни замовлення перераховуються на сервері.
 - Склад спільний на всі магазини: залишок — одне число на товар/фасування.
 - UI і коментарі — українською, ідентифікатори — англійською.
@@ -43,6 +45,11 @@
 | Тема | Де |
 | :-- | :-- |
 | Git-процес | `.claude/rules/git-workflow.md` (вантажиться завжди) |
+| Ролі, доступи Payload | `.claude/rules/cms-access.md` |
+| Каталог: товари, категорії, slug, SKU, ціни, фасування | `.claude/rules/catalog.md` |
+| Склад: залишки, журнал `stockMovements` | `.claude/rules/inventory.md` |
+| Замовлення, нумерація | `.claude/rules/orders.md` |
+| Конфіг Payload, БД, міграції, seed, згенеровані файли | `.claude/rules/db-and-seed.md` |
 | Специфікації завдань | `docs/tasks/` (виконані — `docs/tasks/done/`) |
 | Макети, дизайн-резюме, історія обговорення | `PetMarket-для-Claude/` |
 

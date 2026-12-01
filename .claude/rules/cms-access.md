@@ -1,0 +1,45 @@
+---
+paths:
+  - "src/access/**"
+  - "src/collections/Users.ts"
+---
+
+# Доступи Payload (ролі, access)
+
+## Ролі
+
+- Персонал — колекція `users` (`auth: true`), поле `role`: `admin` (власник) | `manager`
+  (продавець), за замовчуванням `manager`. `role` має `saveToJWT: true`. ← `src/collections/Users.ts`
+- Перший користувач (екран «Створити першого користувача» на порожній БД) отримує
+  `role: "admin"` — хук `beforeChange` при `create`, якщо `users` порожня. Інакше ніхто
+  не зміг би керувати користувачами.
+- Змінювати `role` (field access `create`/`update`) може лише admin — менеджер не підвищить
+  собі роль. ← `isAdminField`
+- `users`: create/delete — admin; read/update — admin усі, manager лише себе (`isAdminOrSelf`).
+- Покупці не мають акаунтів: увійти в адмінку може лише персонал.
+
+## Функції доступу — `src/access/index.ts`
+
+| Функція | Хто |
+| :-- | :-- |
+| `isAdmin` / `isAdminField` | лише `role === "admin"` (collection / field access) |
+| `isStaff` | будь-який залогінений користувач (у `users` — лише персонал) |
+| `anyone` | усі, включно з анонімом |
+| `isAdminOrSelf` | admin — усі записи; інакше — `where id = user.id` |
+
+## Матриця доступів
+
+| Колекція / global | read | create | update | delete |
+| :-- | :-- | :-- | :-- | :-- |
+| `products` | анонім — лише `status: published`; персонал — усі | staff | staff | staff |
+| `categories`, `animals`, `brands`, `media`, `stores` | anyone | staff | staff | staff |
+| `siteSettings` (global) | anyone | — | staff | — |
+| `orders` | staff | staff | staff | admin |
+| `stockMovements` | staff | ніхто | ніхто | ніхто |
+| `users` | admin / self | admin | admin / self | admin |
+
+- Фільтр опублікованих товарів — `publishedOrStaff` у `src/collections/Products/index.ts`.
+- `orders`: анонімне створення з сайту ще не відкрите (лише персонал).
+- `stockMovements` пишеться лише серверним кодом з `overrideAccess: true` — див. `inventory.md`.
+- Службові запити в хуках (`validateSkus`, `assignOrderNumber`) ідуть з `overrideAccess: true`
+  і тим самим `req` (та сама транзакція).
