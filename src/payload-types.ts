@@ -72,6 +72,7 @@ export interface Config {
     animals: Animal;
     brands: Brand;
     media: Media;
+    stockMovements: StockMovement;
     stores: Store;
     users: User;
     'payload-kv': PayloadKv;
@@ -86,6 +87,7 @@ export interface Config {
     animals: AnimalsSelect<false> | AnimalsSelect<true>;
     brands: BrandsSelect<false> | BrandsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    stockMovements: StockMovementsSelect<false> | StockMovementsSelect<true>;
     stores: StoresSelect<false> | StoresSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
@@ -320,21 +322,17 @@ export interface Animal {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "stores".
+ * via the `definition` "stockMovements".
  */
-export interface Store {
+export interface StockMovement {
   id: number;
-  name: string;
-  address: string;
-  /**
-   * Напр. «ТЦ «Айсберг», 2 поверх».
-   */
+  product: number | Product;
+  variantSku?: string | null;
+  delta: number;
+  quantityAfter: number;
+  reason: 'manual' | 'order' | 'inventory';
+  user?: (number | null) | User;
   note?: string | null;
-  hours?: string | null;
-  phone?: string | null;
-  lat?: number | null;
-  lng?: number | null;
-  order?: number | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -365,6 +363,26 @@ export interface User {
     | null;
   password?: string | null;
   collection: 'users';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "stores".
+ */
+export interface Store {
+  id: number;
+  name: string;
+  address: string;
+  /**
+   * Напр. «ТЦ «Айсберг», 2 поверх».
+   */
+  note?: string | null;
+  hours?: string | null;
+  phone?: string | null;
+  lat?: number | null;
+  lng?: number | null;
+  order?: number | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -409,6 +427,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'media';
         value: number | Media;
+      } | null)
+    | ({
+        relationTo: 'stockMovements';
+        value: number | StockMovement;
       } | null)
     | ({
         relationTo: 'stores';
@@ -598,6 +620,21 @@ export interface MediaSelect<T extends boolean = true> {
               filename?: T;
             };
       };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "stockMovements_select".
+ */
+export interface StockMovementsSelect<T extends boolean = true> {
+  product?: T;
+  variantSku?: T;
+  delta?: T;
+  quantityAfter?: T;
+  reason?: T;
+  user?: T;
+  note?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

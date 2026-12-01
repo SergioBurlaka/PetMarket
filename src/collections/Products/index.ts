@@ -3,6 +3,7 @@ import type { Access, CollectionConfig } from "payload";
 import { isStaff } from "@/access";
 import { kopiykyField, slugField, stockQuantityField } from "@/fields";
 
+import { logStockMovements } from "./hooks/logStockMovements";
 import { validateSkus } from "./hooks/validateSkus";
 
 // Відвідувачі сайту бачать лише опубліковані товари; персонал — усі, включно з чернетками
@@ -28,6 +29,7 @@ export const Products: CollectionConfig = {
   },
   hooks: {
     beforeValidate: [validateSkus],
+    afterChange: [logStockMovements],
   },
   fields: [
     { name: "title", type: "text", label: "Назва", required: true },

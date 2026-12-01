@@ -12,6 +12,7 @@ import { Brands } from "./collections/Brands";
 import { Categories } from "./collections/Categories";
 import { Media } from "./collections/Media";
 import { Products } from "./collections/Products";
+import { StockMovements } from "./collections/StockMovements";
 import { Stores } from "./collections/Stores";
 import { Users } from "./collections/Users";
 import { SiteSettings } from "./globals/SiteSettings";
@@ -29,7 +30,7 @@ export default buildConfig({
     supportedLanguages: { uk },
     fallbackLanguage: "uk",
   },
-  collections: [Products, Categories, Animals, Brands, Media, Stores, Users],
+  collections: [Products, Categories, Animals, Brands, Media, StockMovements, Stores, Users],
   globals: [SiteSettings],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || "",
