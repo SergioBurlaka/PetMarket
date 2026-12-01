@@ -20,9 +20,11 @@ export function telHref(phone: string | null | undefined): string | null {
 /** «https://www.instagram.com/my_pets_shop_zp/» → «@my_pets_shop_zp»; не посилання на профіль — null */
 export function instagramHandle(url: string | null | undefined): string | null {
   try {
-    const { hostname, pathname } = new URL(url ?? "");
+    const { protocol, hostname, pathname } = new URL(url ?? "");
     const handle = pathname.split("/").find(Boolean);
-    return hostname.endsWith("instagram.com") && handle ? `@${handle}` : null;
+    // Лише https і сам instagram.com чи його піддомен: «javascript:…» і «evilinstagram.com» не пройдуть
+    const isInstagram = hostname === "instagram.com" || hostname.endsWith(".instagram.com");
+    return protocol === "https:" && isInstagram && handle ? `@${handle}` : null;
   } catch {
     return null;
   }

@@ -19,7 +19,15 @@ export const TAGS = {
 export type CacheTag = (typeof TAGS)[keyof typeof TAGS];
 
 /**
- * Кешує результат асинхронної функції до інвалідації будь-якого з тегів.
+ * Страхувальний строк життя кешу, с. Основне оновлення — теги з хуків Payload, але хук
+ * спрацьовує ще всередині транзакції: запит, що встиг між скиданням і комітом, може покласти
+ * в кеш старі дані. Тоді вони проживуть не довше години, а не до наступної правки.
+ */
+const SAFETY_REVALIDATE_SECONDS = 3600;
+
+/**
+ * Кешує результат асинхронної функції до інвалідації будь-якого з тегів
+ * (або до SAFETY_REVALIDATE_SECONDS).
  * key — явний унікальний ключ запиту (напр. "home:hits"): на ім'я функції не покладаємось,
  * бо у продакшн-збірці імена можуть мінімізуватись.
  * Результат серіалізується в JSON: повертати прості об'єкти (view-моделі), не класи.
@@ -29,7 +37,7 @@ export function cached<Args extends unknown[], Result>(
   tags: CacheTag[],
   key: string,
 ): (...args: Args) => Promise<Result> {
-  return unstable_cache(fn, [key], { tags });
+  return unstable_cache(fn, [key], { tags, revalidate: SAFETY_REVALIDATE_SECONDS });
 }
 
 /**

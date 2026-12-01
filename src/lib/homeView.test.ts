@@ -49,6 +49,9 @@ describe("instagramHandle", () => {
     expect(instagramHandle("")).toBeNull();
     expect(instagramHandle("не посилання")).toBeNull();
     expect(instagramHandle("https://example.com/shop")).toBeNull();
+    expect(instagramHandle("https://evilinstagram.com/shop")).toBeNull();
+    expect(instagramHandle("javascript://instagram.com/%0aalert(1)")).toBeNull();
+    expect(instagramHandle("http://instagram.com/shop")).toBeNull();
   });
 });
 
