@@ -3,14 +3,14 @@
 import { useId } from "react";
 
 import { sortLabels } from "@/config/catalog";
-import { type CatalogFilters, type CatalogSort, SORTS } from "@/lib/catalog/params";
+import { type CatalogSort, SORTS } from "@/lib/catalog/params";
 
 import { Icon } from "../Icon";
-import { useCatalogUrl } from "./useCatalogUrl";
+import { useCatalogState } from "./CatalogState";
 
-export function SortSelect({ filters }: { filters: CatalogFilters }) {
+export function SortSelect() {
   const id = useId();
-  const { update } = useCatalogUrl(filters);
+  const { filters, update } = useCatalogState();
 
   return (
     <div className="flex items-center gap-2.5 text-sm text-muted">

@@ -1,21 +1,20 @@
 "use client";
 
-// Панель фільтрів каталогу (макет #artboard-Catalog). Стан — лише в URL: компонент читає
-// поточні фільтри з пропсів і на кожну зміну оновлює URL (useCatalogUrl).
+// Панель фільтрів каталогу (макет #artboard-Catalog). Стан — у URL; поточні фільтри
+// (з оптимістичним оновленням) і зміна URL — зі спільного CatalogStateProvider.
 
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 
 import { BRANDS_VISIBLE, unitLabels } from "@/config/catalog";
 import type { FacetOption } from "@/lib/catalog/facets";
-import { type CatalogFilters as Filters, hasActiveFilters, kopiykyToUahParam } from "@/lib/catalog/params";
+import { hasActiveFilters, kopiykyToUahParam } from "@/lib/catalog/params";
 import { uahToKopiyky } from "@/lib/money";
 
 import { Icon } from "../Icon";
-import { useCatalogUrl } from "./useCatalogUrl";
+import { useCatalogState } from "./CatalogState";
 
 type CatalogFiltersProps = {
-  filters: Filters;
   brands: FacetOption[];
   /** Порожньо — групу «Тварина» не показуємо (сторінка тварини) */
   animals: FacetOption[];
@@ -25,8 +24,8 @@ type CatalogFiltersProps = {
 
 const toggle = (list: string[], value: string) => (list.includes(value) ? list.filter((v) => v !== value) : [...list, value]);
 
-export function CatalogFilters({ filters, brands, animals, resetHref }: CatalogFiltersProps) {
-  const { update, isPending } = useCatalogUrl(filters);
+export function CatalogFilters({ brands, animals, resetHref }: CatalogFiltersProps) {
+  const { filters, update, isPending } = useCatalogState();
 
   return (
     <div aria-busy={isPending} className="flex flex-col">

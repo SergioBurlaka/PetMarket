@@ -6,7 +6,7 @@ import Link from "next/link";
 
 import { badgeLabels, unitLabels } from "@/config/catalog";
 import { toneAt } from "@/lib/homeView";
-import { activeFilterCount, type CatalogFilters as Filters, hasActiveFilters, toSearchParams } from "@/lib/catalog/params";
+import { type CatalogFilters as Filters, hasActiveFilters, toSearchParams } from "@/lib/catalog/params";
 import { paginationItems, productsCount } from "@/lib/catalog/text";
 import { formatPrice } from "@/lib/format";
 import type { CatalogData } from "@/lib/queries/catalog";
@@ -16,6 +16,7 @@ import { Icon } from "../Icon";
 import { ProductCard } from "../ProductCard";
 import { Breadcrumbs, type Crumb } from "./Breadcrumbs";
 import { CatalogFilters } from "./CatalogFilters";
+import { CatalogStateProvider } from "./CatalogState";
 import { FiltersDialog } from "./FiltersDialog";
 import { SortSelect } from "./SortSelect";
 
@@ -37,7 +38,7 @@ const hrefWith = (basePath: string, filters: Filters) => {
 };
 
 export function CatalogView({ title, breadcrumbs, basePath, filters, data, phone, subnav }: CatalogViewProps) {
-  const filtersPanel = <CatalogFilters filters={filters} brands={data.brands} animals={data.animals} resetHref={basePath} />;
+  const filtersPanel = <CatalogFilters brands={data.brands} animals={data.animals} resetHref={basePath} />;
 
   return (
     <main className="mx-auto max-w-[1360px] px-4 pb-16 sm:px-6">
@@ -48,36 +49,39 @@ export function CatalogView({ title, breadcrumbs, basePath, filters, data, phone
       </div>
       {subnav}
 
-      <div className="flex flex-col gap-10 lg:flex-row lg:items-start">
-        <aside aria-label="Фільтри" className="hidden w-[280px] shrink-0 lg:block">
-          {filtersPanel}
-        </aside>
+      {/* Панель (і в діалозі), сортування й «Фільтри (N)» ділять один оптимістичний стан */}
+      <CatalogStateProvider filters={filters}>
+        <div className="flex flex-col gap-10 lg:flex-row lg:items-start">
+          <aside aria-label="Фільтри" className="hidden w-[280px] shrink-0 lg:block">
+            {filtersPanel}
+          </aside>
 
-        <section aria-label="Товари" className="flex min-w-0 flex-1 flex-col gap-6">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-2">
-              <FiltersDialog activeCount={activeFilterCount(filters)}>{filtersPanel}</FiltersDialog>
-              <ActiveFilters basePath={basePath} filters={filters} data={data} />
+          <section aria-label="Товари" className="flex min-w-0 flex-1 flex-col gap-6">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <FiltersDialog>{filtersPanel}</FiltersDialog>
+                <ActiveFilters basePath={basePath} filters={filters} data={data} />
+              </div>
+              <SortSelect />
             </div>
-            <SortSelect filters={filters} />
-          </div>
 
-          {data.products.length > 0 ? (
-            <>
-              <ul className="grid grid-cols-2 gap-x-4 gap-y-7 sm:gap-x-5 md:grid-cols-3 xl:grid-cols-4">
-                {data.products.map((product, i) => (
-                  <li key={product.id}>
-                    <ProductCard product={product} tone={toneAt(i)} imageSizes="(min-width: 1280px) 260px, (min-width: 768px) 30vw, 50vw" />
-                  </li>
-                ))}
-              </ul>
-              <Pagination basePath={basePath} filters={filters} totalPages={data.totalPages} />
-            </>
-          ) : (
-            <EmptyState filtered={hasActiveFilters(filters)} resetHref={basePath} phone={phone} />
-          )}
-        </section>
-      </div>
+            {data.products.length > 0 ? (
+              <>
+                <ul className="grid grid-cols-2 gap-x-4 gap-y-7 sm:gap-x-5 md:grid-cols-3 xl:grid-cols-4">
+                  {data.products.map((product, i) => (
+                    <li key={product.id}>
+                      <ProductCard product={product} tone={toneAt(i)} imageSizes="(min-width: 1280px) 260px, (min-width: 768px) 30vw, 50vw" />
+                    </li>
+                  ))}
+                </ul>
+                <Pagination basePath={basePath} filters={filters} totalPages={data.totalPages} />
+              </>
+            ) : (
+              <EmptyState filtered={hasActiveFilters(filters)} resetHref={basePath} phone={phone} />
+            )}
+          </section>
+        </div>
+      </CatalogStateProvider>
     </main>
   );
 }

@@ -5,10 +5,14 @@
 
 import { useRef } from "react";
 
-import { Icon } from "../Icon";
+import { activeFilterCount } from "@/lib/catalog/params";
 
-export function FiltersDialog({ activeCount, children }: { activeCount: number; children: React.ReactNode }) {
+import { Icon } from "../Icon";
+import { useCatalogState } from "./CatalogState";
+
+export function FiltersDialog({ children }: { children: React.ReactNode }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const activeCount = activeFilterCount(useCatalogState().filters);
 
   return (
     <>
