@@ -6,6 +6,7 @@ import { revalidateCollection } from "@/hooks/revalidate";
 import { TAGS } from "@/lib/cache";
 
 import { logStockMovements } from "./hooks/logStockMovements";
+import { setDerivedFields } from "./hooks/setDerivedFields";
 import { validateSkus } from "./hooks/validateSkus";
 
 // Відвідувачі сайту бачать лише опубліковані товари; персонал — усі, включно з чернетками
@@ -33,6 +34,7 @@ export const Products: CollectionConfig = {
   },
   hooks: {
     beforeValidate: [validateSkus],
+    beforeChange: [setDerivedFields],
     afterChange: [logStockMovements, ...revalidate.afterChange],
     afterDelete: revalidate.afterDelete,
   },
@@ -156,6 +158,18 @@ export const Products: CollectionConfig = {
       type: "text",
       label: "Текст акції",
       admin: { position: "sidebar", placeholder: "3+1" },
+    },
+    // Похідні поля для фільтрів і сортування каталогу — заповнює хук setDerivedFields
+    {
+      type: "collapsible",
+      label: "Для каталогу (рахується автоматично)",
+      admin: { position: "sidebar", initCollapsed: true },
+      fields: [
+        { name: "minPriceKopiyky", type: "number", label: "Мінімальна ціна, коп.", index: true, admin: { readOnly: true } },
+        { name: "inStock", type: "checkbox", label: "В наявності", index: true, admin: { readOnly: true } },
+        { name: "hasDiscount", type: "checkbox", label: "Зі знижкою", admin: { readOnly: true } },
+        { name: "sortWeight", type: "number", label: "Вага в «популярних»", defaultValue: 0, index: true, admin: { readOnly: true } },
+      ],
     },
     {
       name: "seo",

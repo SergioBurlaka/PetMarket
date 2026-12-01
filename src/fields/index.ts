@@ -1,17 +1,19 @@
-import type { NumberField, TextField } from "payload";
+import type { NumberField, TextField, TextFieldSingleValidation } from "payload";
 
 import { slugify } from "@/lib/slugify";
 
 /**
  * Slug для URL: якщо менеджер його не ввів — генерується з поля-джерела
  * транслітерацією («Сухий корм» → «sukhyi-korm»).
+ * validate — додаткова перевірка вже нормалізованого slug (напр. зарезервовані слова).
  */
-export const slugField = (sourceField: string): TextField => ({
+export const slugField = (sourceField: string, validate?: TextFieldSingleValidation): TextField => ({
   name: "slug",
   type: "text",
   label: "Slug (для URL)",
   unique: true,
   index: true,
+  ...(validate ? { validate } : {}),
   admin: {
     position: "sidebar",
     description: "Заповнюється автоматично з назви, якщо лишити порожнім.",
