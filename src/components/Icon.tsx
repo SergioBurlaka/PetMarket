@@ -46,6 +46,9 @@ export type IconName = keyof typeof paths;
 export const isIconName = (name: unknown): name is IconName =>
   typeof name === "string" && Object.hasOwn(paths, name);
 
+/** Іконка з CMS або запасна, якщо такої нема */
+export const iconOr = (name: unknown, fallback: IconName): IconName => (isIconName(name) ? name : fallback);
+
 type IconProps = {
   name: IconName;
   size?: number;

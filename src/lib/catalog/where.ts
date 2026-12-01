@@ -27,7 +27,10 @@ export function buildProductsWhere(filters: CatalogFilters, { categoryIds, omit 
   if (filters.priceFrom !== null) and.push({ minPriceKopiyky: { greater_than_equal: filters.priceFrom } });
   if (filters.priceTo !== null) and.push({ minPriceKopiyky: { less_than_equal: filters.priceTo } });
   if (filters.inStock) and.push({ inStock: { equals: true } });
-  if (filters.badge) and.push({ badges: { contains: filters.badge } });
+  // «Акції» — бейдж акції або просто знижка (стара ціна більша за поточну), щоб закреслена ціна
+  // на картці завжди означала, що товар є в «Акціях»
+  if (filters.badge === "promo") and.push({ or: [{ badges: { contains: "promo" } }, { hasDiscount: { equals: true } }] });
+  else if (filters.badge) and.push({ badges: { contains: filters.badge } });
 
   return { and };
 }

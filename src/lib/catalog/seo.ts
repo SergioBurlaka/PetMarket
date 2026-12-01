@@ -1,6 +1,6 @@
 // SEO сторінок каталогу: заголовок, опис, canonical і robots. Чисті функції — тестуються без Next.
 
-import type { CatalogFilters } from "./params";
+import { type CatalogFilters, DEFAULT_SORT, hasActiveFilters } from "./params";
 
 export type CatalogSeo = {
   title: string;
@@ -12,15 +12,7 @@ export type CatalogSeo = {
 };
 
 export function catalogSeo({ name, basePath, filters }: { name: string; basePath: string; filters: CatalogFilters }): CatalogSeo {
-  const narrowed =
-    filters.animals.length > 0 ||
-    filters.brands.length > 0 ||
-    filters.unit !== null ||
-    filters.priceFrom !== null ||
-    filters.priceTo !== null ||
-    filters.inStock ||
-    filters.badge !== null ||
-    filters.sort !== "popular";
+  const narrowed = hasActiveFilters(filters) || filters.sort !== DEFAULT_SORT;
 
   return {
     title: `${name} — купити в Запоріжжі | My Pets Shop`,

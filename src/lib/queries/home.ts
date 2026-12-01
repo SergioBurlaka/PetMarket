@@ -5,13 +5,15 @@
 import config from "@payload-config";
 import { getPayload } from "payload";
 
-import { type IconName, isIconName } from "@/components/Icon";
+import { type IconName, iconOr } from "@/components/Icon";
 import { HOME_LIMITS, hitFilterLabels } from "@/config/home";
 import { cached, TAGS } from "@/lib/cache";
+import { categoryHref } from "@/lib/catalog/categoryTree";
 import { type HitFilter, hitFilters, type Tone, toneAt } from "@/lib/homeView";
 import { type ProductCardView, toProductCard } from "@/lib/productView";
 
 import { HOME_CATEGORIES_WHERE, HOME_HITS_WHERE } from "./filters";
+import { getCategoryTree } from "./catalog";
 import { PRODUCT_CARD_POPULATE, PRODUCT_CARD_SELECT } from "./productCard";
 import { AS_VISITOR, getAnimals, getSite, getStores, type SiteView, type StoreView } from "./site";
 
@@ -35,10 +37,8 @@ export type HomeData = {
   brands: BrandView[];
 };
 
-export const icon = (name: unknown, fallback: IconName): IconName => (isIconName(name) ? name : fallback);
-
 const getCategories = cached(
-  async (): Promise<NavTile[]> => {
+  async (): Promise<Omit<NavTile, "href">[]> => {
     const payload = await getPayload({ config });
     const { docs } = await payload.find({
       collection: "categories",
@@ -52,8 +52,7 @@ const getCategories = cached(
     return docs.map((c, i) => ({
       id: String(c.id),
       label: c.shortName?.trim() || c.name,
-      href: `/catalog/${c.slug}`,
-      icon: icon(c.icon, "box"),
+      icon: iconOr(c.icon, "box"),
       tone: toneAt(i),
     }));
   },
@@ -112,10 +111,11 @@ const getBrands = cached(
 
 /** Усі дані головної паралельними запитами */
 export async function getHomeData(): Promise<HomeData> {
-  const [site, animals, categories, hits, stores, brands] = await Promise.all([
+  const [site, animals, categories, tree, hits, stores, brands] = await Promise.all([
     getSite(),
     getAnimals(),
     getCategories(),
+    getCategoryTree(),
     getHits(),
     getStores(),
     getBrands(),
@@ -128,10 +128,11 @@ export async function getHomeData(): Promise<HomeData> {
       id: a.id,
       label: a.name,
       href: `/${a.slug}`,
-      icon: icon(a.icon, "star"),
+      icon: iconOr(a.icon, "star"),
       tone: toneAt(i),
     })),
-    categories,
+    // Повний шлях категорії (/catalog/litter/silica) — плиткою може бути й підкатегорія
+    categories: categories.map((c) => ({ ...c, href: categoryHref(tree, Number(c.id)) })),
     hits: { products: hits, filters: hitFilters(animals, hits, hitFilterLabels) },
     stores,
     brands,

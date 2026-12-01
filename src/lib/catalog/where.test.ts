@@ -25,9 +25,13 @@ describe("buildProductsWhere", () => {
         { minPriceKopiyky: { greater_than_equal: 4000 } },
         { minPriceKopiyky: { less_than_equal: 20000 } },
         { inStock: { equals: true } },
-        { badges: { contains: "promo" } },
+        { or: [{ badges: { contains: "promo" } }, { hasDiscount: { equals: true } }] },
       ],
     });
+  });
+
+  it("«Новинки» й «Хіти» — лише за бейджем", () => {
+    expect(buildProductsWhere({ ...EMPTY_FILTERS, badge: "new" }, { categoryIds: null }).and).toContainEqual({ badges: { contains: "new" } });
   });
 
   it("для лічильників групи її власний фільтр не застосовується, решта — так", () => {

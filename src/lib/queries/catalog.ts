@@ -68,50 +68,56 @@ export async function getAnimalOptions(): Promise<Option[]> {
 
 type ProductsPage = { products: ProductCardView[]; total: number; totalPages: number };
 
-const getProductsPage = cached(
-  async (where: Where, sort: string[], page: number): Promise<ProductsPage> => {
-    const payload = await getPayload({ config });
-    const result = await payload.find({
-      collection: "products",
-      where,
-      sort,
-      page,
-      limit: CATALOG_PAGE_SIZE,
-      depth: 1,
-      select: PRODUCT_CARD_SELECT,
-      populate: PRODUCT_CARD_POPULATE,
-      ...AS_VISITOR,
-    });
-    return { products: result.docs.map(toProductCard), total: result.totalDocs, totalPages: result.totalPages };
-  },
-  // Картка показує бренд і тварин — їхні зміни теж скидають сторінку
-  [TAGS.products, TAGS.brands, TAGS.animals],
-  "catalog:products",
-);
+async function loadProductsPage(where: Where, sort: string[], page: number): Promise<ProductsPage> {
+  const payload = await getPayload({ config });
+  const result = await payload.find({
+    collection: "products",
+    where,
+    sort,
+    page,
+    limit: CATALOG_PAGE_SIZE,
+    depth: 1,
+    select: PRODUCT_CARD_SELECT,
+    populate: PRODUCT_CARD_POPULATE,
+    ...AS_VISITOR,
+  });
+  return { products: result.docs.map(toProductCard), total: result.totalDocs, totalPages: result.totalPages };
+}
 
 /** Легкі рядки (лише id зв'язків) для лічильників фільтрів і пошуку категорій з товарами */
-const getFacetRows = cached(
-  async (where: Where): Promise<FacetRow[]> => {
-    const payload = await getPayload({ config });
-    const { docs } = await payload.find({
-      collection: "products",
-      where,
-      pagination: false,
-      depth: 0,
-      select: { brand: true, animals: true, category: true },
-      ...AS_VISITOR,
-    });
-    const id = (v: unknown) => (typeof v === "number" ? v : typeof v === "object" && v && "id" in v ? Number(v.id) : null);
-    return docs.map((p) => ({
-      brand: id(p.brand),
-      animals: (p.animals ?? []).flatMap((a) => id(a) ?? []),
-      category: id(p.category),
-    }));
-  },
-  // brand.slug / animals.slug у where — зміна slug бренду чи тварини теж впливає
-  [TAGS.products, TAGS.brands, TAGS.animals],
-  "catalog:facets",
-);
+async function loadFacetRows(where: Where): Promise<FacetRow[]> {
+  const payload = await getPayload({ config });
+  const { docs } = await payload.find({
+    collection: "products",
+    where,
+    pagination: false,
+    depth: 0,
+    select: { brand: true, animals: true, category: true },
+    ...AS_VISITOR,
+  });
+  const id = (v: unknown) => (typeof v === "number" ? v : typeof v === "object" && v && "id" in v ? Number(v.id) : null);
+  return docs.map((p) => ({
+    brand: id(p.brand),
+    animals: (p.animals ?? []).flatMap((a) => id(a) ?? []),
+    category: id(p.category),
+  }));
+}
+
+// Картка показує бренд і тварин, а where фільтрує за brand.slug / animals.slug — тож зміни
+// брендів і тварин теж скидають ці записи
+const PRODUCT_TAGS = [TAGS.products, TAGS.brands, TAGS.animals];
+const cachedProductsPage = cached(loadProductsPage, PRODUCT_TAGS, "catalog:products");
+const cachedFacetRows = cached(loadFacetRows, PRODUCT_TAGS, "catalog:facets");
+
+/**
+ * Ціна в URL — довільне число: кешувати кожну комбінацію означало б безмежно рости кешу на диску
+ * від простого перебору ?price_from=1..N. Тож запити з ціною йдуть у БД напряму, решта — з кешу
+ * (набір інших фільтрів скінченний: відомі тварини, бренди, сортування).
+ */
+const byCacheability = (filters: CatalogFilters) =>
+  filters.priceFrom === null && filters.priceTo === null
+    ? { productsPage: cachedProductsPage, facetRows: cachedFacetRows }
+    : { productsPage: loadProductsPage, facetRows: loadFacetRows };
 
 export type CatalogScope = {
   /** Категорія сторінки (з нащадками); null — увесь каталог */
@@ -143,14 +149,16 @@ export async function getCatalogData(scope: CatalogScope, filters: CatalogFilter
     ],
   };
 
+  const { productsPage, facetRows } = byCacheability(filters);
   const [tree, brandOptions, animalOptions, page, brandRows, animalRows, presenceRows] = await Promise.all([
     getCategoryTree(),
     getBrandOptions(),
     getAnimalOptions(),
-    getProductsPage(buildProductsWhere(effective, base), catalogSort(filters.sort), filters.page),
-    getFacetRows(buildProductsWhere(effective, { ...base, omit: "brand" })),
-    scope.animal ? Promise.resolve([]) : getFacetRows(buildProductsWhere(effective, { ...base, omit: "animal" })),
-    getFacetRows(presenceWhere),
+    productsPage(buildProductsWhere(effective, base), catalogSort(filters.sort), filters.page),
+    facetRows(buildProductsWhere(effective, { ...base, omit: "brand" })),
+    scope.animal ? Promise.resolve([]) : facetRows(buildProductsWhere(effective, { ...base, omit: "animal" })),
+    // Без фільтрів користувача — завжди з кешу
+    cachedFacetRows(presenceWhere),
   ]);
 
   return {

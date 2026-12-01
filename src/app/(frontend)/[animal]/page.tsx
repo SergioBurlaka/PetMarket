@@ -6,8 +6,8 @@ import { CategoryTiles } from "@/components/catalog/Subnav";
 import { animalPageTitles } from "@/config/catalog";
 import type { RawSearchParams } from "@/lib/catalog/params";
 import { toneAt } from "@/lib/homeView";
+import { iconOr } from "@/components/Icon";
 import { getCatalogData } from "@/lib/queries/catalog";
-import { icon } from "@/lib/queries/home";
 import { getAnimals, getSite } from "@/lib/queries/site";
 
 import { assertPageExists, catalogMetadata, readFilters } from "../catalog/shared";
@@ -44,7 +44,7 @@ export default async function AnimalPage({ params, searchParams }: Props) {
   const tiles = data.subcategories.map((c, i) => ({
     label: c.name,
     href: `/catalog/${c.slug}?animal=${animal.slug}`,
-    icon: icon(c.icon, "box"),
+    icon: iconOr(c.icon, "box"),
     tone: toneAt(i),
   }));
 
