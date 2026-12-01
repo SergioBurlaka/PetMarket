@@ -11,11 +11,13 @@ paths:
   - "src/lib/slugify*.ts"
   - "src/lib/skus*.ts"
   - "src/lib/money*.ts"
+  - "src/lib/productDerived*.ts"
 ---
 
 # Каталог (товари, категорії, тварини, бренди, магазини, налаштування сайту)
 
 Доступи до колекцій — `cms-access.md`. Залишки й журнал складу — `inventory.md`.
+Сторінки каталогу на сайті (маршрути, фільтри, SEO) — `catalog-pages.md`.
 
 ## Колекції
 
@@ -25,6 +27,7 @@ paths:
   `description` (richText), `composition`, `unit`, ціни, `minGrams`/`stepGrams`,
   `stockQuantity`, `variants`, `badges` (`hit` | `new` | `promo`), `promoLabel`, `seo.title`/`seo.description`.
   Адмін-пошук — за `title`, `sku`, `barcode`.
+  Похідні поля для каталогу — див. «Похідні поля» нижче.
 - `categories` — дерево через `parent` (не може бути батьком сама собі — `filterOptions`);
   плагін `nestedDocsPlugin` додає `breadcrumbs` з повним шляхом («Наповнювачі › Силікагелеві»),
   URL — склеєні slug предків. ← `src/collections/Categories.ts`, `src/payload.config.ts`
@@ -51,6 +54,22 @@ paths:
   `minGrams`/`stepGrams` (за замовчуванням 100) показуються лише для `kg`.
 - `oldPriceKopiyky` — закреслена ціна під час акції.
 
+## Похідні поля товару ← `src/lib/productDerived.ts`
+
+- `minPriceKopiyky`, `inStock`, `hasDiscount`, `sortWeight` зберігаються в документі, щоб
+  каталог фільтрував і сортував за ними в SQL. В адмінці — read-only, у згорнутій групі
+  сайдбару «Для каталогу (рахується автоматично)»; індекси — на всіх, крім `hasDiscount`.
+- Рахує хук `setDerivedFields` (`beforeChange`, `src/collections/Products/hooks/setDerivedFields.ts`)
+  через `deriveProductFields`; при частковому оновленні відсутні поля бере з `originalDoc`.
+  - `minPriceKopiyky` — найменша ціна фасувань, якщо вони є, інакше `priceKopiyky` (на вагу — за 1 кг);
+  - `inStock` — `isInStock`: є фасування із залишком; на вагу — залишку (г) вистачає на
+    `minGrams` (за замовчуванням `DEFAULT_MIN_GRAMS` = 100); поштучно — > 0. Ту саму функцію
+    бере картка товару (`toProductCard`);
+  - `hasDiscount` — стара ціна більша за поточну (товару або хоч одного фасування);
+  - `sortWeight` — 1 для бейджа `hit`, інакше 0 (сортування «Спочатку популярні»).
+- Gotcha: зміни повз Payload API (прямий SQL) поля не перераховують. Міграція, що їх додала,
+  робить бекфіл тими самими правилами (див. `db-and-seed.md`).
+
 ## Фасування (`variants`)
 
 - Рядок: `label` («400 г»), `sku` (required), `priceKopiyky`, `oldPriceKopiyky`, `stockQuantity`.
@@ -59,8 +78,10 @@ paths:
 
 ## Slug
 
-- `slugField(source)` (`src/fields/index.ts`): `unique`, `index`; хук `beforeValidate` —
+- `slugField(source, validate?)` (`src/fields/index.ts`): `unique`, `index`; хук `beforeValidate` —
   введене значення проганяється через `slugify`, порожнє генерується з поля-джерела.
+  `validate` — додаткова перевірка вже нормалізованого slug: так `animals` забороняє
+  зарезервовані slug сторінок верхнього рівня (`catalog-pages.md`).
 - `slugify` (`src/lib/slugify.ts`) — транслітерація за постановою КМУ № 55 (2010):
   є/ї/й/ю/я на початку слова — `ye`/`yi`/`y`/`yu`/`ya`, «зг» → `zgh`, апостроф і `ь` випадають,
   усе, що не `a-z0-9`, — дефіс.

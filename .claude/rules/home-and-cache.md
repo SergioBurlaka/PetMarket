@@ -8,25 +8,37 @@ paths:
   - "src/lib/homeView*.ts"
   - "src/lib/format.ts"
   - "src/config/**"
+  - "src/components/ProductCard.tsx"
 ---
 
-# Головна сторінка, кеш і ревалідація
+# Головна сторінка, шапка й підвал, кеш і ревалідація
 
-Колекції й поля — `catalog.md`. UI і токени — `docs/design-system.md`.
+Колекції й поля — `catalog.md`. Сторінки каталогу — `catalog-pages.md`. UI і токени — `docs/design-system.md`.
+
+## Спільні дані сайту ← `src/lib/queries/site.ts`
+
+- Кешовані getter-и: `getSite` (global `siteSettings` → `SiteView`, тег `site-settings`),
+  `getStores` (тег `stores`), `getAnimals` (усі тварини за `order` — меню, `/[animal]`,
+  фільтр каталогу; тег `animals`).
+- `getSiteChrome()` — `site`, `stores`, `storesHours` (`commonHours`) для шапки й підвалу.
+- Сайт читає дані як відвідувач: `overrideAccess: false` (константа `AS_VISITOR` тут же) —
+  застосовуються доступи колекцій. Статус товару все одно фільтрується явно в `where`.
 
 ## Дані головної ← `src/lib/queries/home.ts`
 
-- `getHomeData()` паралельно збирає блоки: `site` (global `siteSettings`), `animals`,
-  `categories`, `hits`, `stores` (+ `storesHours`), `brands`. Кожен блок — окремий
-  кешований getter (`getSite`, `getAnimals`, …) через Local API Payload.
-- Сайт читає дані як відвідувач: `overrideAccess: false` (константа `AS_VISITOR`) —
-  застосовуються доступи колекцій. Статус товару все одно фільтрується явно в `where`.
+- `getHomeData()` паралельно збирає блоки: `promos` і `instagram` (з `getSite`), `animals`,
+  `categories`, `hits`, `stores`, `brands`. Кожен блок — окремий кешований getter через
+  Local API Payload.
+- Плитки категорій ведуть на повний шлях (`categoryHref` з дерева `getCategoryTree`,
+  `src/lib/catalog/categoryTree.ts`) — плиткою може бути й підкатегорія; тварини — на `/<slug>`.
 - Умови відбору — `src/lib/queries/filters.ts` (окремо, щоб тестувати без БД):
   `PUBLISHED`; `HOME_HITS_WHERE` — опубліковані з бейджем `hit` (сортування `-updatedAt`);
   `HOME_CATEGORIES_WHERE` — `showOnHome: true` (сортування `order`).
 - Ліміти — `HOME_LIMITS` у `src/config/home.ts`: категорії 8, хіти 12, бренди 12.
 - Запити беруть лише потрібні поля (`select` / `populate`); для фото в `populate` потрібен
-  `filename` — без нього Payload не збирає `url` розміру.
+  `filename` — без нього Payload не збирає `url` розміру. Поля картки товару — спільні
+  `PRODUCT_CARD_SELECT` / `PRODUCT_CARD_POPULATE` (`src/lib/queries/productCard.ts`) для
+  головної й каталогу.
 - Getter повертає прості view-моделі (результат серіалізується в JSON), не документи Payload.
 
 ## View-моделі
@@ -34,8 +46,7 @@ paths:
 - `src/lib/productView.ts` — `toProductCard` → `ProductCardView`:
   - ціна (`productPrice`): з фасуваннями — «від» найдешевшого; на вагу — «₴/кг»; інакше «₴».
     Стара ціна — лише якщо більша за поточну;
-  - наявність (`isInStock`): є фасування із залишком; на вагу — залишку (г) вистачає на
-    `minGrams` (за замовчуванням `DEFAULT_MIN_GRAMS` = 100); поштучно — > 0;
+  - наявність — `isInStock` з `src/lib/productDerived.ts` (правило — `catalog.md`, «Похідні поля»);
   - бейдж (`productBadge`), один за пріоритетом: `promo` (текст `promoLabel` або «Акція») →
     `new` → `hit`; товар на вагу без них — «На вагу»;
   - фото — перше з розміром `card`, інакше `null` (плейсхолдер).
@@ -44,8 +55,8 @@ paths:
   `storeRouteUrl` (Google Maps за `lat`/`lng`, інакше за адресою), `hitFilters` («Усі» +
   тварини, для яких є хіти; підписи — `hitFilterLabels`), `commonHours` (спільний графік
   магазинів для підвалу або `null`), `toneAt` (ротація фонів pink → lavender → powder).
-- Іконки з CMS — рядки; перевірка `isIconName` (`src/components/Icon.tsx`), невідома →
-  запасна (`box` для категорій, `star` для тварин).
+- Іконки з CMS — рядки; `iconOr(name, fallback)` (`src/components/Icon.tsx`, через `isIconName`):
+  невідома → запасна (`box` для категорій, `star` для тварин).
 - `formatPrice` (`src/lib/format.ts`) приймає лише копійки (`number`), конвертує через `kopiykyToUah`.
 
 ## Статичні тексти ← `src/config/home.ts`
@@ -53,12 +64,23 @@ paths:
 Те, що не редагується в адмінці: `HOME_LIMITS`, `sidebarExtras` (Акції, Новинки),
 `hitFilterLabels`, `benefits`, `footerColumns`.
 
-## Сторінка ← `src/app/(frontend)/page.tsx`
+## Layout і сторінка ← `src/app/(frontend)/layout.tsx`, `src/app/(frontend)/page.tsx`
 
-- `await connection()` — сторінка динамічна: не пре-рендериться на build (build без БД),
-  дані на запиті беруться з кешу.
+- Шапка (`Header`) і підвал (`Footer` з `Sections.tsx`) — у layout, дані — `getSiteChrome()`.
+  Layout і головна викликають `await connection()` — рендер динамічний: не пре-рендериться
+  на build (build без БД), дані на запиті беруться з кешу.
+- Layout задає `metadataBase` з `SITE_URL` (`catalog-pages.md`) і метадані за замовчуванням.
 - Блоки з порожніми даними ховаються: хіти (`page.tsx`), промо й плитки категорій (`Hero`),
   магазини, бренди, Instagram (`Sections.tsx`), верхня смуга й телефон (`Header`).
+
+## Картка товару ← `src/components/ProductCard.tsx`
+
+- Спільна для «Хітів» головної (`BestSellers`) і сітки каталогу; приймає `ProductCardView`,
+  `tone` (фон квадрата) і `imageSizes` (`sizes` для `next/image` під свою сітку).
+- Фото — з відступом `inset-[12%]`, `object-contain` і `mix-blend-multiply`: білий фон
+  пекшоту зливається з кольором квадрата.
+- В наявності — «В наявності» (`text-success`) і кнопка «У кошик» (navy); інакше «Під
+  замовлення» і «Замовити» (lavender). Кошик і «обране» поки без збереження.
 
 ## Кешування ← `src/lib/cache.ts`
 
@@ -75,7 +97,8 @@ paths:
   транзакції, тож запит між скиданням і комітом може покласти в кеш старі дані — вони
   проживуть не довше години.
 - **Новий getter тегувати всіма колекціями, які він читає, включно з `populate`**
-  (напр. `getHits` — `products`, `brands`, `animals`).
+  (напр. `getHits` — `products`, `brands`, `animals`). Ключі: `home:*`, `site:*`
+  (`site.ts`), `catalog:*` (`catalog-pages.md`).
 - **Технічний борг:** перехід на "use cache" + cacheTag, коли Payload офіційно підтримає
   cacheComponents, змінюється лише `src/lib/cache.ts`.
 
@@ -89,5 +112,5 @@ paths:
 - `context: DISABLE_REVALIDATE` (`{ disableRevalidate: true }`) в операції вимикає скидання —
   так робить seed.
 - Gotcha: зміни в БД повз Payload API або з `disableRevalidate` (seed при запущеному сервері)
-  кеш не скидають — головна оновиться за годину (страхувальний строк) або одразу після
+  кеш не скидають — сайт оновиться за годину (страхувальний строк) або одразу після
   будь-якого збереження в адмінці відповідної колекції.
