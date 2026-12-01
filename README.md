@@ -1,36 +1,61 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# My Pets Shop
 
-## Getting Started
+Інтернет-магазин зоотоварів (3 магазини, Запоріжжя): сайт і адмінка для менеджерів в одному
+Next.js-застосунку.
 
-First, run the development server:
+## Стек
+
+| Що | Версія |
+| :-- | :-- |
+| Node.js | `^22.23.5 \|\| ^24.22.3` (`engines` у `package.json`) |
+| Next.js (App Router) | 16.4.6 |
+| React | 19.2.9 |
+| Payload CMS | 3.94.2 (адмінка й API всередині Next) |
+| PostgreSQL | 17 (`docker-compose.yml`) |
+| Tailwind CSS | 4 |
+| TypeScript, Vitest | 5, 5 |
+
+Сайт — `src/app/(frontend)/`, адмінка й API Payload — `src/app/(payload)/`,
+конфіг Payload — `src/payload.config.ts`.
+
+## Запуск локально
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run db:up          # PostgreSQL 17 у Docker, хост-порт 5434
+cp .env.example .env   # заповнити PAYLOAD_SECRET і SEED_ADMIN_*
+npm run dev            # http://localhost:3000, адмінка — /admin
+npm run seed           # тестові дані + адміністратор
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- БД слухає на **5434** (5432/5433 на машині розробника зайняті іншими проєктами);
+  `DATABASE_URI` у `.env.example` уже вказує на неї.
+- `npm run seed` ідемпотентний: повторний запуск оновлює наявні записи, а не дублює.
+  Адміністратора створює з `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD`; пароль наявного не змінює.
+- Без seed адмінка на порожній БД пропонує створити першого користувача — він стає адміністратором.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Скрипти
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Команда | Що робить |
+| :-- | :-- |
+| `npm run dev` / `build` / `start` | Next.js |
+| `npm run lint` | ESLint |
+| `npm test` / `npm run test:watch` | Vitest |
+| `npm run db:up` | підняти PostgreSQL (`docker compose up -d`) |
+| `npm run seed` | тестові дані (`src/seed/`) |
+| `npm run generate:types` | перегенерувати `src/payload-types.ts` після зміни колекцій |
+| `npm run generate:importmap` | перегенерувати `src/app/(payload)/admin/importMap.js` після зміни admin-компонентів |
+| `npm run migrate` | застосувати міграції з `src/migrations/` |
+| `npm run migrate:create -- <назва>` | створити міграцію з поточної схеми |
 
-## Learn More
+## База даних і міграції
 
-To learn more about Next.js, take a look at the following resources:
+- У dev Payload синхронізує схему автоматично (push) — міграції не потрібні.
+- Для продакшену схема — лише через закомічені міграції в `src/migrations/`:
+  змінив колекції → `npm run migrate:create -- <назва>` → закомітити → на сервері `npm run migrate`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Build
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+`npm run build` зараз не потребує БД: жодна сторінка не читає Payload під час збирання.
+Сторінки, що читатимуть дані з Payload, мають бути dynamic або ISR, а не статичними —
+інакше build почне вимагати БД. У CI БД буде service-контейнером.

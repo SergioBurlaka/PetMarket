@@ -1,0 +1,165 @@
+import type { Access, CollectionConfig } from "payload";
+
+import { isStaff } from "@/access";
+import { kopiykyField, slugField, stockQuantityField } from "@/fields";
+
+import { logStockMovements } from "./hooks/logStockMovements";
+import { validateSkus } from "./hooks/validateSkus";
+
+// Відвідувачі сайту бачать лише опубліковані товари; персонал — усі, включно з чернетками
+const publishedOrStaff: Access = ({ req: { user } }) =>
+  user ? true : { status: { equals: "published" } };
+
+const isSoldByWeight = (data: Partial<{ unit: string }> | undefined) => data?.unit === "kg";
+
+export const Products: CollectionConfig = {
+  slug: "products",
+  labels: { singular: "Товар", plural: "Товари" },
+  admin: {
+    useAsTitle: "title",
+    defaultColumns: ["title", "sku", "priceKopiyky", "stockQuantity", "status"],
+    listSearchableFields: ["title", "sku", "barcode"],
+    group: "Каталог",
+  },
+  access: {
+    read: publishedOrStaff,
+    create: isStaff,
+    update: isStaff,
+    delete: isStaff,
+  },
+  hooks: {
+    beforeValidate: [validateSkus],
+    afterChange: [logStockMovements],
+  },
+  fields: [
+    { name: "title", type: "text", label: "Назва", required: true },
+    slugField("title"),
+    {
+      name: "status",
+      type: "select",
+      label: "Статус",
+      required: true,
+      defaultValue: "draft",
+      options: [
+        { label: "Чернетка", value: "draft" },
+        { label: "Опубліковано", value: "published" },
+      ],
+      index: true,
+      admin: { position: "sidebar" },
+    },
+    {
+      type: "row",
+      fields: [
+        { name: "sku", type: "text", label: "Артикул", required: true, unique: true, index: true },
+        { name: "barcode", type: "text", label: "Штрихкод" },
+      ],
+    },
+    {
+      type: "row",
+      fields: [
+        { name: "brand", type: "relationship", label: "Бренд", relationTo: "brands" },
+        { name: "category", type: "relationship", label: "Категорія", relationTo: "categories", required: true },
+      ],
+    },
+    { name: "animals", type: "relationship", label: "Тварини", relationTo: "animals", hasMany: true },
+    { name: "images", type: "upload", label: "Фото", relationTo: "media", hasMany: true },
+    { name: "description", type: "richText", label: "Опис" },
+    { name: "composition", type: "textarea", label: "Склад" },
+
+    {
+      name: "unit",
+      type: "select",
+      label: "Як продається",
+      required: true,
+      defaultValue: "piece",
+      options: [
+        { label: "Поштучно", value: "piece" },
+        { label: "На вагу (кг)", value: "kg" },
+      ],
+    },
+    {
+      type: "row",
+      fields: [
+        kopiykyField("priceKopiyky", "Ціна, коп.", {
+          required: true,
+          description: "У копійках: 129,50 ₴ = 12950. Для товару на вагу — ціна за 1 кг.",
+        }),
+        kopiykyField("oldPriceKopiyky", "Стара ціна, коп.", {
+          description: "Закреслена ціна під час акції. У копійках.",
+        }),
+      ],
+    },
+    {
+      type: "row",
+      admin: { condition: isSoldByWeight },
+      fields: [
+        { name: "minGrams", type: "number", label: "Мінімум, г", defaultValue: 100, min: 1 },
+        { name: "stepGrams", type: "number", label: "Крок, г", defaultValue: 100, min: 1 },
+      ],
+    },
+    stockQuantityField(),
+    {
+      name: "variants",
+      type: "array",
+      label: "Варіанти фасування",
+      labels: { singular: "Варіант", plural: "Варіанти" },
+      admin: {
+        description: "Якщо є варіанти — ціна й залишок беруться з них, а не з полів товару.",
+      },
+      fields: [
+        {
+          type: "row",
+          fields: [
+            { name: "label", type: "text", label: "Фасування", required: true, admin: { placeholder: "400 г" } },
+            // Унікальність серед усіх товарів і варіантів перевіряє хук validateSkus
+            {
+              name: "sku",
+              type: "text",
+              label: "Артикул",
+              required: true,
+              index: true,
+              // Як Payload робить для unique-полів: копія отримує «- Copy», щоб дублювання не впало
+              hooks: { beforeDuplicate: [({ value }) => (value ? `${value} - Copy` : value)] },
+            },
+          ],
+        },
+        {
+          type: "row",
+          fields: [
+            kopiykyField("priceKopiyky", "Ціна, коп.", { required: true }),
+            kopiykyField("oldPriceKopiyky", "Стара ціна, коп."),
+            stockQuantityField(),
+          ],
+        },
+      ],
+    },
+
+    {
+      name: "badges",
+      type: "select",
+      label: "Бейджі",
+      hasMany: true,
+      options: [
+        { label: "Хіт", value: "hit" },
+        { label: "Новинка", value: "new" },
+        { label: "Акція", value: "promo" },
+      ],
+      admin: { position: "sidebar" },
+    },
+    {
+      name: "promoLabel",
+      type: "text",
+      label: "Текст акції",
+      admin: { position: "sidebar", placeholder: "3+1" },
+    },
+    {
+      name: "seo",
+      type: "group",
+      label: "SEO",
+      fields: [
+        { name: "title", type: "text", label: "Заголовок" },
+        { name: "description", type: "textarea", label: "Опис" },
+      ],
+    },
+  ],
+};
