@@ -113,7 +113,6 @@ function ActiveFilters({ basePath, filters, data }: { basePath: string; filters:
             {label}
             <Link
               href={hrefWith(basePath, { ...filters, ...without, page: 1 })}
-              replace
               scroll={false}
               aria-label={`Прибрати фільтр «${label}»`}
               className="flex size-[26px] items-center justify-center rounded-full hover:bg-lavender-line"
@@ -176,7 +175,7 @@ function EmptyState({ filtered, resetHref, phone }: { filtered: boolean; resetHr
       </div>
       <div className="flex flex-wrap gap-3">
         {filtered && (
-          <Link href={resetHref} replace scroll={false} className="flex h-[50px] items-center rounded-full bg-navy px-7 font-semibold text-white hover:bg-navy/90">
+          <Link href={resetHref} scroll={false} className="flex h-[50px] items-center rounded-full bg-navy px-7 font-semibold text-white hover:bg-navy/90">
             Скинути фільтри
           </Link>
         )}

@@ -33,7 +33,7 @@ export function CatalogFilters({ filters, brands, animals, resetHref }: CatalogF
       <div className="flex items-center justify-between pb-1.5">
         <h2 className="text-xl font-bold">Фільтри</h2>
         {hasActiveFilters(filters) && (
-          <Link href={resetHref} replace scroll={false} className="text-sm font-semibold text-coral-ink hover:underline">
+          <Link href={resetHref} scroll={false} className="text-sm font-semibold text-coral-ink hover:underline">
             Скинути
           </Link>
         )}
