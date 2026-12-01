@@ -335,10 +335,18 @@ export interface Category {
   slug?: string | null;
   parent?: (number | null) | Category;
   /**
+   * Для плитки на головній, якщо повна назва задовга. Порожньо — береться назва.
+   */
+  shortName?: string | null;
+  /**
    * Ім'я іконки з src/components/Icon.tsx.
    */
   icon?: string | null;
   order?: number | null;
+  /**
+   * Плитки швидких категорій: до 8 штук, за полем «Порядок».
+   */
+  showOnHome?: boolean | null;
   breadcrumbs?:
     | {
         doc?: (number | null) | Category;
@@ -621,8 +629,10 @@ export interface CategoriesSelect<T extends boolean = true> {
   name?: T;
   slug?: T;
   parent?: T;
+  shortName?: T;
   icon?: T;
   order?: T;
+  showOnHome?: T;
   breadcrumbs?:
     | T
     | {

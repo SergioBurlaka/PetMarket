@@ -3,8 +3,6 @@
 import config from "@payload-config";
 import { type CollectionSlug, getPayload, type Payload, type Where } from "payload";
 
-import { instagramUrl, promos } from "@/data/home";
-
 import * as data from "./data";
 
 type Stats = Record<string, { created: number; updated: number }>;
@@ -69,6 +67,9 @@ async function seedCategories(payload: Payload): Promise<Map<string, number>> {
   for (const [order, { children, ...category }] of data.categories.entries()) {
     const parent = await upsert<{ id: number }>(payload, "categories", { slug: { equals: category.slug } }, {
       ...category,
+      // Явні значення, щоб повторний seed повертав плитки головної до стану з data.ts
+      shortName: category.shortName ?? null,
+      showOnHome: category.showOnHome ?? false,
       order: order + 1,
       parent: null,
     });
@@ -76,6 +77,7 @@ async function seedCategories(payload: Payload): Promise<Map<string, number>> {
     for (const [childOrder, child] of (children ?? []).entries()) {
       const doc = await upsert<{ id: number }>(payload, "categories", { slug: { equals: child.slug } }, {
         ...child,
+        showOnHome: false,
         order: childOrder + 1,
         parent: parent.id,
       });
@@ -123,14 +125,7 @@ for (const product of data.products) {
   }));
 }
 
-await payload.updateGlobal({
-  slug: "siteSettings",
-  data: {
-    topBarText: "Самовивіз з 3 магазинів у Запоріжжі · Доставка Новою Поштою по всій Україні",
-    instagramUrl,
-    weeklyPromos: promos,
-  },
-});
+await payload.updateGlobal({ slug: "siteSettings", data: data.siteSettings });
 
 for (const [collection, { created, updated }] of Object.entries(stats)) {
   payload.logger.info(`${collection}: створено ${created}, оновлено ${updated}`);

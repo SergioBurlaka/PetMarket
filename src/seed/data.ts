@@ -9,17 +9,25 @@ export const animals = [
   { name: "Рибки", slug: "fish", icon: "fish", order: 5 },
 ];
 
-type CategorySeed = { name: string; slug: string; icon?: string; children?: { name: string; slug: string }[] };
+type CategorySeed = {
+  name: string;
+  slug: string;
+  icon?: string;
+  shortName?: string;
+  /** Плитка на головній; порядок плиток = порядок у цьому масиві */
+  showOnHome?: boolean;
+  children?: { name: string; slug: string }[];
+};
 
+// Перші 8 — плитки швидких категорій на головній, у порядку макета
 export const categories: CategorySeed[] = [
-  { name: "Корм", slug: "food", icon: "bowl" },
-  { name: "Смаколики", slug: "treats", icon: "bone" },
-  { name: "Іграшки", slug: "toys", icon: "ball" },
-  { name: "Ветеринарні препарати", slug: "vet", icon: "pill" },
+  { name: "Корм", slug: "food", icon: "bowl", showOnHome: true },
+  { name: "Смаколики", slug: "treats", icon: "bone", showOnHome: true },
   {
     name: "Наповнювачі",
     slug: "litter",
     icon: "sand",
+    showOnHome: true,
     children: [
       { name: "Силікагелеві", slug: "silica" },
       { name: "Бентонітові", slug: "bentonite" },
@@ -27,34 +35,23 @@ export const categories: CategorySeed[] = [
       { name: "Соєві", slug: "soy" },
     ],
   },
+  { name: "Іграшки", slug: "toys", icon: "ball", showOnHome: true },
   {
     name: "Амуніція",
     slug: "gear",
     icon: "leash",
+    showOnHome: true,
     children: [
       { name: "Нашийники", slug: "collars" },
       { name: "Шлейки", slug: "harnesses" },
     ],
   },
-  { name: "Одяг", slug: "clothes", icon: "tag" },
-  { name: "Миски", slug: "bowls", icon: "bowl" },
-  { name: "Клітки", slug: "cages", icon: "box" },
-  { name: "Аксесуари для кліток", slug: "cage-accessories", icon: "box" },
-  {
-    name: "Товари для відпочинку",
-    slug: "rest",
-    icon: "bed",
-    children: [
-      { name: "Лежанки", slug: "beds" },
-      { name: "Переноски", slug: "carriers" },
-      { name: "Дряпки", slug: "scratchers" },
-      { name: "М'які будиночки", slug: "houses" },
-    ],
-  },
+  { name: "Ветеринарні препарати", slug: "vet", icon: "pill", shortName: "Ветпрепарати", showOnHome: true },
   {
     name: "Догляд",
     slug: "grooming",
     icon: "brush",
+    showOnHome: true,
     children: [
       { name: "Розчіски", slug: "brushes" },
       { name: "Кігтерізи", slug: "nail-clippers" },
@@ -63,6 +60,23 @@ export const categories: CategorySeed[] = [
       { name: "Зубні щітки", slug: "toothbrushes" },
     ],
   },
+  {
+    name: "Товари для відпочинку",
+    slug: "rest",
+    icon: "bed",
+    shortName: "Лежанки й будиночки",
+    showOnHome: true,
+    children: [
+      { name: "Лежанки", slug: "beds" },
+      { name: "Переноски", slug: "carriers" },
+      { name: "Дряпки", slug: "scratchers" },
+      { name: "М'які будиночки", slug: "houses" },
+    ],
+  },
+  { name: "Одяг", slug: "clothes", icon: "tag" },
+  { name: "Миски", slug: "bowls", icon: "bowl" },
+  { name: "Клітки", slug: "cages", icon: "box" },
+  { name: "Аксесуари для кліток", slug: "cage-accessories", icon: "box" },
   {
     name: "Різне",
     slug: "misc",
@@ -74,6 +88,16 @@ export const categories: CategorySeed[] = [
     ],
   },
 ];
+
+export const siteSettings = {
+  topBarText: "Самовивіз з 3 магазинів у Запоріжжі · Доставка Новою Поштою по всій Україні",
+  instagramUrl: "https://www.instagram.com/my_pets_shop_zp/",
+  weeklyPromos: [
+    { label: "Корми Optimeal", badge: "3+1", accent: "navy" as const },
+    { label: "Корм на вагу", badge: "200 г + 200 г", accent: "navy" as const },
+    { label: "Ветпрепарати при корму від 2 кг", badge: "−10%", accent: "coral" as const },
+  ],
+};
 
 export const brands = [
   { name: "Royal Canin", slug: "royal-canin" },
@@ -193,10 +217,10 @@ export const products: ProductSeed[] = [
     badges: ["promo"],
     promoLabel: "3+1",
   },
-  { title: "Жувальні палички для собак", sku: "PM-0007", category: "treats", animals: ["dog"], brand: "klub-4-lapy", priceKopiyky: 8900, stockQuantity: 40, badges: ["new"] },
+  { title: "Жувальні палички для собак", sku: "PM-0007", category: "treats", animals: ["dog"], brand: "klub-4-lapy", priceKopiyky: 8900, stockQuantity: 40, badges: ["hit", "new"] },
   { title: "Гумовий м'ячик для собак", sku: "PM-0008", category: "toys", animals: ["dog"], priceKopiyky: 12500, stockQuantity: 0 },
   { title: "Іграшка-вудочка з пір'ям для котів", sku: "PM-0009", category: "toys", animals: ["cat"], priceKopiyky: 9900, stockQuantity: 15, badges: ["hit"] },
-  { title: "Шлейка для собак, розмір M", sku: "PM-0010", category: "harnesses", animals: ["dog"], priceKopiyky: 34900, stockQuantity: 6 },
+  { title: "Шлейка для собак, розмір M", sku: "PM-0010", category: "harnesses", animals: ["dog"], priceKopiyky: 34900, stockQuantity: 6, badges: ["hit"] },
   { title: "Нашийник для котів зі світловідбивачем", sku: "PM-0011", category: "collars", animals: ["cat"], priceKopiyky: 15900, stockQuantity: 0 },
   { title: "Зерновий корм для папуг, 500 г", sku: "PM-0012", category: "food", animals: ["parrot"], priceKopiyky: 7900, stockQuantity: 30, badges: ["hit"] },
   { title: "Сіно для гризунів, 500 г", sku: "PM-0013", category: "hay", animals: ["rodent"], priceKopiyky: 6500, stockQuantity: 25, badges: ["hit"] },

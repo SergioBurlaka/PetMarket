@@ -27,7 +27,20 @@ export const Categories: CollectionConfig = {
       // Категорія не може бути батьком сама собі
       filterOptions: ({ id }) => (id ? { id: { not_equals: id } } : true),
     },
+    {
+      name: "shortName",
+      type: "text",
+      label: "Коротка назва",
+      admin: { description: "Для плитки на головній, якщо повна назва задовга. Порожньо — береться назва." },
+    },
     { name: "icon", type: "text", label: "Іконка", admin: { description: "Ім'я іконки з src/components/Icon.tsx." } },
     { name: "order", type: "number", label: "Порядок", defaultValue: 0 },
+    {
+      name: "showOnHome",
+      type: "checkbox",
+      label: "Показувати на головній",
+      defaultValue: false,
+      admin: { position: "sidebar", description: "Плитки швидких категорій: до 8 штук, за полем «Порядок»." },
+    },
   ],
 };
