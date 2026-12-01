@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
-/* Палітра в стилі Wild One: пастельні фони + темно-синій для дій */
+/* Дизайн-система My Pets Shop (макет «Головна v2»).
+   Ротація фонів: pink → lavender → powder; дії — navy; знижки — coral. */
 @theme {
   --color-ink: #1b1b1f;
   --color-ink-soft: #3a3d4a;

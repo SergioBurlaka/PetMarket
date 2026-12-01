@@ -5,13 +5,13 @@ import "./globals.css";
 const onest = Onest({
   variable: "--font-onest",
   subsets: ["latin", "cyrillic"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "500", "600", "700", "800"],
 });
 
 export const metadata: Metadata = {
-  title: "PetMarket — зоомагазин для собак, котів і не тільки",
+  title: "My Pets Shop — зоомагазин у Запоріжжі",
   description:
-    "Корми, ласощі, амуніція та іграшки для домашніх тварин з доставкою по Україні.",
+    "Корми, смаколики, одяг і аксесуари для собак, котів, папуг, гризунів і рибок. Самовивіз з 3 магазинів у Запоріжжі та доставка Новою Поштою.",
 };
 
 export default function RootLayout({
