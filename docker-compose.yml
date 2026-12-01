@@ -1,0 +1,25 @@
+# Локальна PostgreSQL для розробки: npm run db:up
+# Облікові дані лише для локальної машини; продакшн-БД налаштовується окремо.
+name: petmarket
+
+services:
+  postgres:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: petmarket
+      POSTGRES_PASSWORD: petmarket
+      POSTGRES_DB: petmarket
+    # На хості 5434: 5432/5433 на цій машині зайняті БД інших проєктів
+    ports:
+      - "5434:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U petmarket -d petmarket"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres_data:
