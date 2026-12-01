@@ -28,9 +28,18 @@ describe("computeStockChanges", () => {
     expect(computeStockChanges(previous, next)).toEqual([]);
   });
 
-  it("нові й видалені фасування не вважаються рухом", () => {
+  it("додане фасування з залишком — надходження, видалене — списання до нуля", () => {
     const previous = { variants: [{ id: "a", sku: "A", stockQuantity: 3 }] };
     const next = { variants: [{ id: "b", sku: "B", stockQuantity: 9 }] };
+    expect(computeStockChanges(previous, next)).toEqual([
+      { variantSku: "B", delta: 9, quantityAfter: 9 },
+      { variantSku: "A", delta: -3, quantityAfter: 0 },
+    ]);
+  });
+
+  it("додане чи видалене фасування з нульовим залишком — не рух", () => {
+    const previous = { variants: [{ id: "a", sku: "A", stockQuantity: 0 }] };
+    const next = { variants: [{ id: "b", sku: "B", stockQuantity: 0 }] };
     expect(computeStockChanges(previous, next)).toEqual([]);
   });
 });

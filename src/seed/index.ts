@@ -10,21 +10,40 @@ import * as data from "./data";
 type Stats = Record<string, { created: number; updated: number }>;
 const stats: Stats = {};
 
-/** Знайти запис за умовою й оновити, або створити, якщо його нема */
+type SeedDoc = Record<string, unknown>;
+
+/**
+ * Знайти запис за умовою й оновити, або створити, якщо його нема.
+ * doc може бути функцією від наявного запису — щоб зберегти в ньому те, що треба.
+ */
 async function upsert<T extends { id: number }>(
   payload: Payload,
   collection: CollectionSlug,
   where: Where,
-  doc: Record<string, unknown>,
+  doc: SeedDoc | ((existing: SeedDoc | undefined) => SeedDoc),
 ): Promise<T> {
   stats[collection] ??= { created: 0, updated: 0 };
   const { docs } = await payload.find({ collection, where, limit: 1, depth: 0, pagination: false });
-  if (docs[0]) {
+  const existing = docs[0] as unknown as SeedDoc | undefined;
+  const data = typeof doc === "function" ? doc(existing) : doc;
+  if (existing) {
     stats[collection].updated++;
-    return (await payload.update({ collection, id: docs[0].id, data: doc })) as unknown as T;
+    return (await payload.update({ collection, id: existing.id as number, data })) as unknown as T;
   }
   stats[collection].created++;
-  return (await payload.create({ collection, data: doc })) as unknown as T;
+  return (await payload.create({ collection, data })) as unknown as T;
+}
+
+/**
+ * Фасування зберігають свої id: без них Payload створює нові рядки масиву,
+ * і журнал складу бачив би «списання + надходження» при кожному повторному seed.
+ */
+function keepVariantIds(variants: data.ProductSeed["variants"], existing: SeedDoc | undefined) {
+  const existingVariants = (existing?.variants ?? []) as { id: string; sku: string }[];
+  return variants?.map((variant) => ({
+    ...variant,
+    id: existingVariants.find((v) => v.sku === variant.sku)?.id,
+  }));
 }
 
 async function seedAdmin(payload: Payload) {
@@ -93,14 +112,15 @@ for (const store of data.stores) {
 }
 
 for (const product of data.products) {
-  await upsert(payload, "products", { sku: { equals: product.sku } }, {
+  await upsert(payload, "products", { sku: { equals: product.sku } }, (existing) => ({
     ...product,
+    variants: keepVariantIds(product.variants, existing),
     status: product.status ?? "published",
     unit: product.unit ?? "piece",
     category: idOf(categoryIds, product.category, "категорія"),
     animals: product.animals.map((slug) => idOf(animalIds, slug, "тварина")),
     brand: product.brand ? idOf(brandIds, product.brand, "бренд") : null,
-  });
+  }));
 }
 
 await payload.updateGlobal({

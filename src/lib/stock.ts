@@ -16,9 +16,10 @@ export type StockChange = {
 const qty = (value: number | null | undefined): number => value ?? 0;
 
 /**
- * Зміни залишку: товару і кожного фасування, що є в обох версіях.
- * Фасування зіставляються за id рядка масиву, а не за артикулом —
- * щоб перейменування артикула не виглядало як рух товару.
+ * Зміни залишку товару і кожного фасування. Фасування зіставляються за id рядка
+ * масиву, а не за артикулом — щоб перейменування артикула не виглядало як рух.
+ * Додане фасування з залишком — надходження, видалене — списання до нуля:
+ * інакше товар на складі з'являвся б чи зникав без сліду в журналі.
  */
 export function computeStockChanges(previous: StockSnapshot, next: StockSnapshot): StockChange[] {
   const changes: StockChange[] = [];
@@ -32,14 +33,18 @@ export function computeStockChanges(previous: StockSnapshot, next: StockSnapshot
   }
 
   const previousById = new Map((previous.variants ?? []).filter((v) => v.id).map((v) => [v.id, v]));
+  const nextIds = new Set((next.variants ?? []).map((v) => v.id).filter(Boolean));
+
   for (const variant of next.variants ?? []) {
     const before = variant.id ? previousById.get(variant.id) : undefined;
-    if (!before || qty(before.stockQuantity) === qty(variant.stockQuantity)) continue;
-    changes.push({
-      variantSku: variant.sku ?? null,
-      delta: qty(variant.stockQuantity) - qty(before.stockQuantity),
-      quantityAfter: qty(variant.stockQuantity),
-    });
+    const delta = qty(variant.stockQuantity) - qty(before?.stockQuantity);
+    if (delta === 0) continue;
+    changes.push({ variantSku: variant.sku ?? null, delta, quantityAfter: qty(variant.stockQuantity) });
+  }
+
+  for (const [id, removed] of previousById) {
+    if (nextIds.has(id) || qty(removed.stockQuantity) === 0) continue;
+    changes.push({ variantSku: removed.sku ?? null, delta: -qty(removed.stockQuantity), quantityAfter: 0 });
   }
   return changes;
 }
