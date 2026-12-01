@@ -17,6 +17,8 @@ type Props = { params: Promise<{ animal: string }>; searchParams: Promise<RawSea
 const titleOf = (animal: { slug: string; name: string }) => animalPageTitles[animal.slug] ?? `Товари: ${animal.name}`;
 
 export async function generateMetadata({ params, searchParams }: Props) {
+  // Як і сторінка: метадані читають Payload — лише на запиті, не під час build
+  await connection();
   const [{ animal: slug }, animals] = await Promise.all([params, getAnimals()]);
   const animal = animals.find((a) => a.slug === slug);
   if (!animal) return {};

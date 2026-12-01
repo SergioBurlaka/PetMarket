@@ -13,6 +13,8 @@ import { assertPageExists, catalogMetadata, readFilters } from "../shared";
 type Props = { params: Promise<{ slug: string[] }>; searchParams: Promise<RawSearchParams> };
 
 export async function generateMetadata({ params, searchParams }: Props) {
+  // Як і сторінка: метадані читають Payload — лише на запиті, не під час build
+  await connection();
   const [{ slug }, tree] = await Promise.all([params, getCategoryTree()]);
   const category = findByPath(tree, slug);
   // Невідомий шлях — сторінка сама віддасть 404

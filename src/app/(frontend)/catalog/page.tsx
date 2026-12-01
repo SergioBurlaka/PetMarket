@@ -9,6 +9,8 @@ import { getSite } from "@/lib/queries/site";
 import { assertPageExists, catalogMetadata, readFilters, type SearchParamsProp } from "./shared";
 
 export async function generateMetadata({ searchParams }: SearchParamsProp) {
+  // Як і сторінка: метадані читають Payload — лише на запиті, не під час build
+  await connection();
   return catalogMetadata({ name: "Товари для тварин", basePath: "/catalog", filters: await readFilters(searchParams) });
 }
 
