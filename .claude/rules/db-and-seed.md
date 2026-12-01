@@ -6,6 +6,7 @@ paths:
   - "docker-compose.yml"
   - ".env.example"
   - "next.config.ts"
+  - "vitest.config.ts"
 ---
 
 # Payload, БД, міграції, seed
@@ -18,6 +19,7 @@ paths:
   (`i18n` `uk`), заголовок « — My Pets Shop».
 - Адмінка й API — `src/app/(payload)/` (файли згенеровані Payload, руками не правити);
   сайт — `src/app/(frontend)/`. Alias `@payload-config` → `src/payload.config.ts` (`tsconfig.json`).
+  Alias `@/*` → `src/*` — у `tsconfig.json` і такий самий у `vitest.config.ts`.
 - `next.config.ts` обгорнутий у `withPayload`; webpack `extensionAlias` дає імпортувати
   TS-файли з розширенням `.js` (ESM у Payload).
 - Локальна БД — `postgres:17` з `docker-compose.yml`, хост-порт **5434** (5432/5433 на машині
@@ -34,11 +36,14 @@ paths:
 
 - У dev схема синхронізується автоматично (push). Продакшн — лише закомічені міграції з
   `src/migrations/` (`migrationDir`), застосування — `npm run migrate`.
+- Міграції: `20261201_173252_initial`, `20261201_190241_categories_home_fields`
+  (`categories.short_name`, `categories.show_on_home`).
 
 ## Build
 
 - `npm run build` не потребує БД: жодна сторінка не читає Payload під час збирання.
-  Сторінки, що читають Payload, робити dynamic/ISR, а не статичними.
+  Сторінки, що читають Payload, робити динамічними (`await connection()`, як головна),
+  а не статичними.
 
 ## Seed ← `src/seed/index.ts`, дані — `src/seed/data.ts`
 
@@ -51,4 +56,9 @@ paths:
 - Товари: `status` за замовчуванням `published`, `unit` — `piece`; фасування зберігають
   наявні `id` (`keepVariantIds`, зіставлення за `sku`) — інакше журнал складу отримав би
   «списання + надходження» на кожен повторний seed.
-- `siteSettings`: `topBarText`, а `instagramUrl` і `weeklyPromos` — з `src/data/home.ts`.
+- Категорії: `shortName` і `showOnHome` пишуться явно (`?? null` / `?? false`, дочірні —
+  завжди `false`), щоб повторний seed повертав плитки головної до стану з `data.ts`.
+- `siteSettings` — з `siteSettings` у `src/seed/data.ts`.
+- Усі операції seed передають `context: DISABLE_REVALIDATE` (`src/hooks/revalidate.ts`):
+  seed іде поза Next і кеш сайту не скидає — при запущеному сервері головна оновиться за
+  годину або після збереження відповідного запису в адмінці (див. `home-and-cache.md`).

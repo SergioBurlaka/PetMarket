@@ -1,35 +1,33 @@
 "use client";
 
+// Клієнтський: фільтр за твариною й «обране». Товари приходять пропсами з серверної сторінки.
+
+import Image from "next/image";
+import Link from "next/link";
 import { useState } from "react";
-import { products, type Animal, type Badge, type Product } from "@/data/home";
-import { formatPrice } from "@/lib/format";
+
+import { type HitFilter, toneAt } from "@/lib/homeView";
+import type { BadgeKind, ProductCardView } from "@/lib/productView";
+
 import { Icon } from "./Icon";
 import { toneSoftBg } from "./tones";
 
-const filters: { id: Animal | "all"; label: string }[] = [
-  { id: "all", label: "Усі" },
-  { id: "dog", label: "Собакам" },
-  { id: "cat", label: "Котам" },
-  { id: "rodent", label: "Гризунам" },
-  { id: "parrot", label: "Папугам" },
-];
-
-const badgeStyle: Record<Badge, { label: string; className: string }> = {
-  hit: { label: "Хіт", className: "bg-navy text-white" },
-  promo: { label: "Акція", className: "bg-navy text-white" },
-  new: { label: "Новинка", className: "bg-white text-navy" },
-  weight: { label: "На вагу", className: "bg-pink text-pink-ink" },
+const badgeClass: Record<BadgeKind, string> = {
+  hit: "bg-navy text-white",
+  promo: "bg-navy text-white",
+  new: "bg-white text-navy",
+  weight: "bg-pink text-pink-ink",
 };
 
-function badgeLabel(p: Product) {
-  return p.badgeText ?? badgeStyle[p.badge].label;
-}
+type BestSellersProps = { products: ProductCardView[]; filters: HitFilter[] };
 
-export function BestSellers() {
-  const [filter, setFilter] = useState<Animal | "all">("all");
+export function BestSellers({ products, filters }: BestSellersProps) {
+  const [filter, setFilter] = useState("all");
   const [favorites, setFavorites] = useState<Set<string>>(new Set());
 
-  const visible = filter === "all" ? products : products.filter((p) => p.animals.includes(filter));
+  // Фон картки — за позицією в повному списку, щоб не «стрибав» при фільтрі
+  const cards = products.map((product, index) => ({ product, tone: toneAt(index) }));
+  const visible = filter === "all" ? cards : cards.filter(({ product }) => product.animals.includes(filter));
 
   const toggleFavorite = (id: string) =>
     setFavorites((prev) => {
@@ -45,36 +43,51 @@ export function BestSellers() {
         <h2 id="hits" className="text-4xl font-bold tracking-tight">
           Хіти продажів
         </h2>
-        <div role="group" aria-label="Фільтр за твариною" className="flex flex-wrap gap-2">
-          {filters.map((f) => {
-            const active = f.id === filter;
-            return (
-              <button
-                key={f.id}
-                type="button"
-                aria-pressed={active}
-                onClick={() => setFilter(f.id)}
-                className={`h-10 rounded-full px-4.5 text-sm transition ${
-                  active ? "bg-navy font-semibold text-white" : "border border-line-strong bg-white font-medium text-navy hover:border-navy"
-                }`}
-              >
-                {f.label}
-              </button>
-            );
-          })}
-        </div>
+        {filters.length > 1 && (
+          <div role="group" aria-label="Фільтр за твариною" className="flex flex-wrap gap-2">
+            {filters.map((f) => {
+              const active = f.id === filter;
+              return (
+                <button
+                  key={f.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setFilter(f.id)}
+                  className={`h-10 rounded-full px-4.5 text-sm transition ${
+                    active ? "bg-navy font-semibold text-white" : "border border-line-strong bg-white font-medium text-navy hover:border-navy"
+                  }`}
+                >
+                  {f.label}
+                </button>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       <ul className="grid grid-cols-2 gap-5 md:grid-cols-3 xl:grid-cols-6">
-        {visible.map((p) => {
+        {visible.map(({ product: p, tone }) => {
           const isFav = favorites.has(p.id);
           return (
             <li key={p.id}>
               <article className="flex flex-col gap-3">
-                <div className={`relative flex aspect-square items-center justify-center rounded-3xl ${toneSoftBg[p.tone]}`}>
-                  <span className={`absolute left-3.5 top-3.5 rounded-full px-3 py-1 text-xs font-bold ${badgeStyle[p.badge].className}`}>
-                    {badgeLabel(p)}
-                  </span>
+                <div className={`relative flex aspect-square items-center justify-center overflow-hidden rounded-3xl ${toneSoftBg[tone]}`}>
+                  {p.image ? (
+                    <Image
+                      src={p.image.url}
+                      alt={p.image.alt}
+                      fill
+                      sizes="(min-width: 1280px) 220px, (min-width: 768px) 33vw, 50vw"
+                      className="object-cover"
+                    />
+                  ) : (
+                    <span className="text-[13px] text-muted">Фото товару</span>
+                  )}
+                  {p.badge && (
+                    <span className={`absolute left-3.5 top-3.5 rounded-full px-3 py-1 text-xs font-bold ${badgeClass[p.badge.kind]}`}>
+                      {p.badge.label}
+                    </span>
+                  )}
                   <button
                     type="button"
                     aria-label={isFav ? "Прибрати з обраного" : "Додати в обране"}
@@ -88,19 +101,25 @@ export function BestSellers() {
                       <path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z" />
                     </svg>
                   </button>
-                  {/* TODO: next/image з фото товару */}
-                  <span className="text-[13px] text-muted">Фото товару</span>
                 </div>
                 <div className="flex flex-col gap-1.5">
-                  <span className="text-[13px] text-subtle">{p.brand}</span>
-                  <h3 className="min-h-[43px] font-medium leading-snug">{p.name}</h3>
-                  <span className={`flex items-center gap-1.5 text-[13px] ${p.stockLabel === "В наявності" ? "text-[#1f7a3a]" : "text-muted"}`}>
-                    {p.stockLabel === "В наявності" && <Icon name="check" size={14} strokeWidth={2.2} />}
-                    {p.stockLabel}
+                  {p.brand && <span className="text-[13px] text-subtle">{p.brand}</span>}
+                  <h3 className="min-h-[43px] font-medium leading-snug">
+                    <Link href={p.href} className="hover:text-navy">
+                      {p.title}
+                    </Link>
+                  </h3>
+                  <span className={`flex items-center gap-1.5 text-[13px] ${p.inStock ? "text-[#1f7a3a]" : "text-subtle"}`}>
+                    {p.inStock && <Icon name="check" size={14} strokeWidth={2.2} />}
+                    {p.inStock ? "В наявності" : "Під замовлення"}
                   </span>
                 </div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xl font-bold">{formatPrice(p.priceKopiyky, p.unit)}</span>
+                  <span className="flex flex-col">
+                    {p.oldPrice && <s className="text-[13px] text-subtle">{p.oldPrice}</s>}
+                    <span className={`text-xl font-bold ${p.oldPrice ? "text-coral-ink" : ""}`}>{p.price}</span>
+                  </span>
+                  {/* Кошик — у наступних завданнях */}
                   <button type="button" className="flex h-11 items-center gap-2 rounded-full bg-navy px-4.5 text-sm font-semibold text-white hover:bg-navy/90">
                     <Icon name="plus" size={16} strokeWidth={2} />
                     У кошик

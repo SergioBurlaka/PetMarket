@@ -2,6 +2,8 @@ import type { CollectionConfig } from "payload";
 
 import { anyone, isStaff } from "@/access";
 import { slugField } from "@/fields";
+import { revalidateCollection } from "@/hooks/revalidate";
+import { TAGS } from "@/lib/cache";
 
 // Категорія — тип товару, дерево через parent. Плагін nested-docs додає breadcrumbs
 // (повний шлях «Наповнювачі › Силікагелеві») — див. payload.config.ts.
@@ -15,6 +17,7 @@ export const Categories: CollectionConfig = {
   },
   defaultSort: "order",
   access: { read: anyone, create: isStaff, update: isStaff, delete: isStaff },
+  hooks: revalidateCollection([TAGS.categories]),
   fields: [
     { name: "name", type: "text", label: "Назва", required: true },
     slugField("name"),

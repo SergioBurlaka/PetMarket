@@ -1,19 +1,24 @@
 import Link from "next/link";
+
+import type { SiteView } from "@/lib/queries/home";
+
 import { Icon } from "./Icon";
 import { Logo } from "./Logo";
 
 const utilityLinks = [
-  { label: "Наші магазини", href: "#stores" },
-  { label: "Доставка і оплата", href: "#" },
-  { label: "Про нас", href: "#" },
+  { label: "Наші магазини", href: "/#stores" },
+  { label: "Доставка і оплата", href: "/delivery" },
+  { label: "Про нас", href: "/about" },
 ];
 
-export function Header() {
+type HeaderProps = Pick<SiteView, "topBarText" | "phone">;
+
+export function Header({ topBarText, phone }: HeaderProps) {
   return (
     <>
-      <div className="bg-powder-strong px-4 py-2.5 text-center text-sm font-medium text-navy">
-        Самовивіз з 3 магазинів у Запоріжжі · Доставка Новою Поштою по всій Україні
-      </div>
+      {topBarText && (
+        <div className="bg-powder-strong px-4 py-2.5 text-center text-sm font-medium text-navy">{topBarText}</div>
+      )}
 
       <div className="mx-auto max-w-[1360px] px-4 sm:px-6">
         <div className="hidden flex-wrap items-center justify-between gap-3 border-b border-line py-3 text-sm text-muted md:flex">
@@ -30,10 +35,11 @@ export function Header() {
           </nav>
           <div className="flex items-center gap-4">
             <span>Щодня з 10:00</span>
-            {/* TODO: реальний номер у href="tel:+380..." */}
-            <a href="tel:" className="font-bold text-navy">
-              [телефон]
-            </a>
+            {phone && (
+              <a href={phone.href} className="font-bold text-navy">
+                {phone.label}
+              </a>
+            )}
           </div>
         </div>
 
@@ -72,21 +78,16 @@ export function Header() {
           </form>
 
           <div className="flex items-center gap-1.5">
-            <Link href="#" aria-label="Обране" className="flex size-12 items-center justify-center rounded-full text-navy hover:bg-mist-strong">
+            <Link href="/favorites" aria-label="Обране" className="flex size-12 items-center justify-center rounded-full text-navy hover:bg-mist-strong">
               <Icon name="heart" size={22} />
             </Link>
+            {/* Кошик — у наступних завданнях; поки без лічильника й суми */}
             <Link
-              href="#"
-              aria-label="Кошик, 2 товари"
+              href="/cart"
               className="flex h-12 items-center gap-2.5 rounded-full bg-lavender pl-3.5 pr-5 font-semibold text-navy hover:bg-lavender-line"
             >
-              <span className="relative flex">
-                <Icon name="bag" size={22} />
-                <span className="absolute -right-2 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-coral text-[11px] text-white">
-                  2
-                </span>
-              </span>
-              <span>[сума] ₴</span>
+              <Icon name="bag" size={22} />
+              <span>Кошик</span>
             </Link>
           </div>
         </header>

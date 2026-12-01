@@ -1,0 +1,64 @@
+// Дрібні правила відображення головної: телефон, Instagram, маршрут, фони карток.
+
+/** Ротація фонів карток з дизайн-системи: pink → lavender → powder */
+const TONES = ["pink", "lavender", "powder"] as const;
+export type Tone = (typeof TONES)[number];
+
+export const toneAt = (index: number): Tone => TONES[index % TONES.length];
+
+/**
+ * Посилання tel: з номера в будь-якому записі: «+38 (061) 123-45-67», «0611234567» → «tel:+380611234567».
+ * Нерозпізнаний номер — null (тоді телефон не показуємо).
+ */
+export function telHref(phone: string | null | undefined): string | null {
+  const digits = phone?.replace(/\D/g, "") ?? "";
+  if (/^380\d{9}$/.test(digits)) return `tel:+${digits}`;
+  if (/^0\d{9}$/.test(digits)) return `tel:+38${digits}`;
+  return null;
+}
+
+/** «https://www.instagram.com/my_pets_shop_zp/» → «@my_pets_shop_zp»; не посилання на профіль — null */
+export function instagramHandle(url: string | null | undefined): string | null {
+  try {
+    const { protocol, hostname, pathname } = new URL(url ?? "");
+    const handle = pathname.split("/").find(Boolean);
+    // Лише https і сам instagram.com чи його піддомен: «javascript:…» і «evilinstagram.com» не пройдуть
+    const isInstagram = hostname === "instagram.com" || hostname.endsWith(".instagram.com");
+    return protocol === "https:" && isInstagram && handle ? `@${handle}` : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Маршрут у Google Maps: точно за координатами, якщо вони є, інакше пошук за адресою */
+export function storeRouteUrl(store: { address: string; lat?: number | null; lng?: number | null }): string {
+  const query =
+    typeof store.lat === "number" && typeof store.lng === "number"
+      ? `${store.lat},${store.lng}`
+      : `Запоріжжя, ${store.address}`;
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+}
+
+export type HitFilter = { id: string; label: string };
+
+/**
+ * Вкладки фільтра хітів: «Усі» + тварини (у порядку з CMS), для яких серед хітів є товари.
+ * Вкладку без товарів не показуємо.
+ */
+export function hitFilters(
+  animals: { slug: string; name: string }[],
+  products: { animals: string[] }[],
+  labels: Record<string, string>,
+): HitFilter[] {
+  const present = new Set(products.flatMap((p) => p.animals));
+  return [
+    { id: "all", label: "Усі" },
+    ...animals.filter((a) => present.has(a.slug)).map((a) => ({ id: a.slug, label: labels[a.slug] ?? a.name })),
+  ];
+}
+
+/** Спільний графік, якщо всі магазини працюють однаково; інакше null (графік — у картці магазину) */
+export function commonHours(stores: { hours?: string | null }[]): string | null {
+  const first = stores[0]?.hours?.trim();
+  return first && stores.every((s) => s.hours?.trim() === first) ? first : null;
+}

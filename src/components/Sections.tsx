@@ -1,5 +1,9 @@
+import Image from "next/image";
 import Link from "next/link";
-import { benefits, brands, footerColumns, instagramUrl, stores } from "@/data/home";
+
+import { benefits, footerColumns } from "@/config/home";
+import type { BrandView, SiteView, StoreView } from "@/lib/queries/home";
+
 import { Icon } from "./Icon";
 import { Logo } from "./Logo";
 import { toneBg } from "./tones";
@@ -20,7 +24,8 @@ export function Benefits() {
   );
 }
 
-export function Stores() {
+export function Stores({ stores }: { stores: StoreView[] }) {
+  if (stores.length === 0) return null;
   return (
     <section id="stores" aria-labelledby="stores-title" className="scroll-mt-6 pb-10 pt-6">
       <h2 id="stores-title" className="mb-5 text-[32px] font-bold">
@@ -30,15 +35,15 @@ export function Stores() {
         {stores.map((s) => (
           <li key={s.id}>
             <article className="flex h-full flex-col gap-3 rounded-3xl border border-line bg-mist p-6">
-              {/* TODO: карта або фото магазину */}
+              {/* Карта або фото магазину — коли будуть фото */}
               <div className="stripes flex h-[140px] items-center justify-center rounded-2xl text-[13px] text-muted">
                 Карта / фото магазину
               </div>
               <h3 className="text-xl font-bold text-navy">{s.address}</h3>
-              <span className="text-[15px] text-ink-soft">{s.note}</span>
-              <span className="text-[15px] text-ink-soft">{s.hours}</span>
+              {s.note && <span className="text-[15px] text-ink-soft">{s.note}</span>}
+              {s.hours && <span className="text-[15px] text-ink-soft">{s.hours}</span>}
               <a
-                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`Запоріжжя, ${s.address}`)}`}
+                href={s.routeUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="mt-auto flex h-11 items-center gap-2 self-start rounded-full bg-pink px-5 font-semibold text-navy hover:bg-pink/80"
@@ -54,17 +59,25 @@ export function Stores() {
   );
 }
 
-export function Brands() {
+export function Brands({ brands }: { brands: BrandView[] }) {
+  if (brands.length === 0) return null;
   return (
     <section aria-labelledby="brands" className="pb-10 pt-6">
       <h2 id="brands" className="mb-5 text-[28px] font-bold">
         Бренди в наших магазинах
       </h2>
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-        {brands.map((b, i) => (
-          <li key={`${b}-${i}`}>
-            <Link href="#" className="flex h-[88px] items-center justify-center rounded-[20px] border border-line bg-mist text-base font-semibold text-ink-soft hover:border-navy hover:text-navy">
-              {b}
+        {brands.map((b) => (
+          <li key={b.id}>
+            <Link
+              href={b.href}
+              className="flex h-[88px] items-center justify-center rounded-[20px] border border-line bg-mist px-4 text-base font-semibold text-ink-soft hover:border-navy hover:text-navy"
+            >
+              {b.logo ? (
+                <Image src={b.logo.url} alt={b.logo.alt} width={b.logo.width} height={b.logo.height} className="max-h-14 w-auto object-contain" />
+              ) : (
+                b.name
+              )}
             </Link>
           </li>
         ))}
@@ -73,7 +86,8 @@ export function Brands() {
   );
 }
 
-export function Instagram() {
+export function Instagram({ instagram }: { instagram: SiteView["instagram"] }) {
+  if (!instagram) return null;
   return (
     <section aria-label="Instagram" className="mb-16 flex flex-wrap items-center justify-between gap-6 rounded-[32px] bg-lavender p-8 sm:p-12">
       <div className="flex flex-[1_1_360px] flex-col gap-2.5">
@@ -81,19 +95,21 @@ export function Instagram() {
         <p className="text-[17px] text-ink-soft">Відгуки покупців, улюбленці магазину й поради з догляду.</p>
       </div>
       <a
-        href={instagramUrl}
+        href={instagram.url}
         target="_blank"
         rel="noopener noreferrer"
         className="flex h-[54px] items-center gap-2.5 rounded-full bg-navy px-7.5 font-semibold text-white hover:bg-navy/90"
       >
         <Icon name="instagram" size={20} />
-        @my_pets_shop_zp
+        {instagram.handle}
       </a>
     </section>
   );
 }
 
-export function Footer() {
+type FooterProps = { phone: SiteView["phone"]; stores: StoreView[]; storesHours: string | null };
+
+export function Footer({ phone, stores, storesHours }: FooterProps) {
   return (
     <footer className="bg-navy text-navy-text">
       <div className="mx-auto flex max-w-[1360px] flex-col gap-10 px-4 pb-8 pt-14 sm:px-6">
@@ -101,27 +117,31 @@ export function Footer() {
           <div className="flex flex-col gap-3.5">
             <Logo variant="footer" />
             <p className="text-[15px] leading-relaxed">Зоомагазин у Запоріжжі для собак, котів, папуг, гризунів і рибок.</p>
-            <a href="tel:" className="text-lg font-semibold text-pink">
-              [телефон]
-            </a>
+            {phone && (
+              <a href={phone.href} className="text-lg font-semibold text-pink">
+                {phone.label}
+              </a>
+            )}
           </div>
           {footerColumns.map((col) => (
             <nav key={col.title} aria-label={col.title} className="flex flex-col gap-2.5 text-[15px]">
               <span className="mb-1 font-semibold text-white">{col.title}</span>
               {col.links.map((l) => (
-                <Link key={l} href="#" className="hover:text-white">
-                  {l}
+                <Link key={l.label} href={l.href} className="hover:text-white">
+                  {l.label}
                 </Link>
               ))}
             </nav>
           ))}
-          <div className="flex flex-col gap-2.5 text-[15px]">
-            <span className="mb-1 font-semibold text-white">Магазини</span>
-            {stores.map((s) => (
-              <span key={s.id}>{s.address}</span>
-            ))}
-            <span className="text-sm text-[#8fa0c4]">Пн–Пт 10–19 · Сб–Нд 10–17:30</span>
-          </div>
+          {stores.length > 0 && (
+            <div className="flex flex-col gap-2.5 text-[15px]">
+              <span className="mb-1 font-semibold text-white">Магазини</span>
+              {stores.map((s) => (
+                <span key={s.id}>{s.address}</span>
+              ))}
+              {storesHours && <span className="text-sm text-[#8fa0c4]">{storesHours}</span>}
+            </div>
+          )}
         </div>
         <div className="flex flex-wrap justify-between gap-3 border-t border-navy-line pt-6 text-sm text-[#a9b6d0]">
           <span>© {new Date().getFullYear()} My Pets Shop</span>

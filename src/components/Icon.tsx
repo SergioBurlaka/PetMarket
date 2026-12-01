@@ -39,6 +39,10 @@ const paths = {
 
 export type IconName = keyof typeof paths;
 
+/** Іконки з CMS приходять рядком — перевіряємо, що така є, перш ніж малювати */
+export const isIconName = (name: unknown): name is IconName =>
+  typeof name === "string" && Object.hasOwn(paths, name);
+
 type IconProps = {
   name: IconName;
   size?: number;

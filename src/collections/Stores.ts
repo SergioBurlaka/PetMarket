@@ -1,6 +1,8 @@
 import type { CollectionConfig } from "payload";
 
 import { anyone, isStaff } from "@/access";
+import { revalidateCollection } from "@/hooks/revalidate";
+import { TAGS } from "@/lib/cache";
 
 // Офлайн-магазини для самовивозу. Склад спільний — залишки тут не зберігаються.
 export const Stores: CollectionConfig = {
@@ -9,6 +11,7 @@ export const Stores: CollectionConfig = {
   admin: { useAsTitle: "name", defaultColumns: ["name", "address", "hours", "order"], group: "Магазин" },
   defaultSort: "order",
   access: { read: anyone, create: isStaff, update: isStaff, delete: isStaff },
+  hooks: revalidateCollection([TAGS.stores]),
   fields: [
     { name: "name", type: "text", label: "Назва", required: true },
     { name: "address", type: "text", label: "Адреса", required: true },

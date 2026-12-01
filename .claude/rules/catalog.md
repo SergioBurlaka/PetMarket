@@ -28,6 +28,8 @@ paths:
 - `categories` — дерево через `parent` (не може бути батьком сама собі — `filterOptions`);
   плагін `nestedDocsPlugin` додає `breadcrumbs` з повним шляхом («Наповнювачі › Силікагелеві»),
   URL — склеєні slug предків. ← `src/collections/Categories.ts`, `src/payload.config.ts`
+  Для плиток головної: `showOnHome` (checkbox, за замовчуванням `false`) — до 8 плиток за
+  `order`; `shortName` — підпис плитки, порожньо — `name` (див. `home-and-cache.md`).
 - `animals` — окремий від категорії вимір: товар може підходити кільком тваринам.
   `icon` у `animals`/`categories` — ім'я іконки з `src/components/Icon.tsx`.
 - `brands` (`name`, `slug`, `logo`), `stores` (офлайн-магазини для самовивозу: адреса,
@@ -37,6 +39,8 @@ paths:
   `/api/media/file/…` — цей шлях дозволено для `next/image` (`images.localPatterns` у `next.config.ts`).
 - `siteSettings` (global): `phone`, `topBarText`, `instagramUrl`, `weeklyPromos[]`
   (`label`, `badge`, `accent`: `navy` | `coral`).
+- Кожна з цих колекцій (і `siteSettings`) має хуки ревалідації кешу сайту
+  (`revalidateCollection` / `revalidateGlobal`, `src/hooks/revalidate.ts`) — див. `home-and-cache.md`.
 
 ## Ціни й одиниці
 
