@@ -49,6 +49,7 @@
 | Каталог: товари, категорії, slug, SKU, ціни, фасування | `.claude/rules/catalog.md` |
 | Склад: залишки, журнал `stockMovements` | `.claude/rules/inventory.md` |
 | Замовлення, нумерація | `.claude/rules/orders.md` |
+| Головна: дані з Payload, view-моделі, кеш і ревалідація | `.claude/rules/home-and-cache.md` |
 | Конфіг Payload, БД, міграції, seed, згенеровані файли | `.claude/rules/db-and-seed.md` |
 | Специфікації завдань | `docs/tasks/` (виконані — `docs/tasks/done/`) |
 | **Дизайн-система**: кольори-токени, типографіка, компоненти, посилання на макети сторінок — **читати перед будь-якою зміною UI** | `docs/design-system.md` (нагадування — `.claude/rules/design-system.md`) |
