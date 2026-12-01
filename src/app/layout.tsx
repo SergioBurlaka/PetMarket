@@ -20,8 +20,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="uk">
-      <body className={`${onest.variable} antialiased`}>{children}</body>
+    // Змінна шрифту — на <html>: --font-sans з @theme живе на :root і має бачити --font-onest
+    <html lang="uk" className={onest.variable}>
+      <body className="antialiased">{children}</body>
     </html>
   );
 }
