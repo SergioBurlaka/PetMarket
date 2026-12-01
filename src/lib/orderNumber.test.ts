@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 
-import { formatOrderNumber, nextOrderNumber } from "./orderNumber";
+import { formatOrderNumber, nextOrderNumber, yearInKyiv } from "./orderNumber";
+
+describe("yearInKyiv", () => {
+  it("рахує рік за київським часом, а не UTC", () => {
+    // 31.12.2026 22:30 UTC = 01.01.2027 00:30 у Києві (UTC+2 взимку)
+    expect(yearInKyiv(new Date("2026-12-31T22:30:00Z"))).toBe(2027);
+    expect(yearInKyiv(new Date("2026-12-31T21:30:00Z"))).toBe(2026);
+  });
+});
 
 describe("formatOrderNumber", () => {
   it("доповнює номер нулями до 6 цифр", () => {

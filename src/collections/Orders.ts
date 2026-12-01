@@ -2,14 +2,16 @@ import type { CollectionBeforeChangeHook, CollectionConfig } from "payload";
 
 import { isAdmin, isStaff } from "@/access";
 import { kopiykyField } from "@/fields";
-import { nextOrderNumber } from "@/lib/orderNumber";
+import { nextOrderNumber, yearInKyiv } from "@/lib/orderNumber";
 import type { Order } from "@/payload-types";
 
 // Лише схема замовлення. Оформлення з сайту (публічне створення, перерахунок цін
 // на сервері, списання зі складу) — у наступних завданнях.
 
-const assignOrderNumber: CollectionBeforeChangeHook<Order> = async ({ data, operation, req }) => {
-  if (operation !== "create" || data.orderNumber) return data;
+// Номер видає лише сервер: значення з запиту ігнорується, а при оновленні
+// лишається незмінним — інакше через API можна «перескочити» нумерацію
+const assignOrderNumber: CollectionBeforeChangeHook<Order> = async ({ data, operation, originalDoc, req }) => {
+  if (operation === "update") return { ...data, orderNumber: originalDoc?.orderNumber };
   // Найбільший номер (рядкове сортування = хронологічне завдяки формату «РРРР-NNNNNN»);
   // якщо він з минулого року, nextOrderNumber почне нумерацію з 000001
   const { docs } = await req.payload.find({
@@ -23,7 +25,7 @@ const assignOrderNumber: CollectionBeforeChangeHook<Order> = async ({ data, oper
   });
   // Одночасні замовлення можуть отримати однаковий номер — тоді збереження другого
   // впаде на unique-індексі orderNumber, а не створить дубль
-  return { ...data, orderNumber: nextOrderNumber(new Date().getFullYear(), docs[0]?.orderNumber) };
+  return { ...data, orderNumber: nextOrderNumber(yearInKyiv(), docs[0]?.orderNumber) };
 };
 
 const isNovaPoshta = (data: Partial<Order> | undefined) => data?.deliveryMethod === "nova_poshta";

@@ -3,6 +3,11 @@
 
 const SEQUENCE_DIGITS = 6;
 
+const kyivYear = new Intl.DateTimeFormat("en", { timeZone: "Europe/Kyiv", year: "numeric" });
+
+/** Рік за київським часом: сервер може жити в UTC, а 1 січня о 01:00 у Києві — вже новий рік */
+export const yearInKyiv = (date: Date = new Date()): number => Number(kyivYear.format(date));
+
 export const formatOrderNumber = (year: number, sequence: number): string =>
   `${year}-${String(sequence).padStart(SEQUENCE_DIGITS, "0")}`;
 
