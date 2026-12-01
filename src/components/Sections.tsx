@@ -2,7 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { benefits, footerColumns } from "@/config/home";
-import type { BrandView, SiteView, StoreView } from "@/lib/queries/home";
+import type { BrandView } from "@/lib/queries/home";
+import type { SiteView, StoreView } from "@/lib/queries/site";
 
 import { Icon } from "./Icon";
 import { Logo } from "./Logo";

@@ -8,30 +8,13 @@ import { getPayload } from "payload";
 import { type IconName, isIconName } from "@/components/Icon";
 import { HOME_LIMITS, hitFilterLabels } from "@/config/home";
 import { cached, TAGS } from "@/lib/cache";
-import {
-  commonHours,
-  type HitFilter,
-  hitFilters,
-  instagramHandle,
-  storeRouteUrl,
-  telHref,
-  type Tone,
-  toneAt,
-} from "@/lib/homeView";
+import { type HitFilter, hitFilters, type Tone, toneAt } from "@/lib/homeView";
 import { type ProductCardView, toProductCard } from "@/lib/productView";
 
 import { HOME_CATEGORIES_WHERE, HOME_HITS_WHERE } from "./filters";
+import { AS_VISITOR, getAnimals, getSite, getStores, type SiteView, type StoreView } from "./site";
 
 export type NavTile = { id: string; label: string; href: string; icon: IconName; tone: Tone };
-
-export type SiteView = {
-  topBarText: string | null;
-  phone: { label: string; href: string } | null;
-  instagram: { url: string; handle: string } | null;
-  promos: { label: string; badge: string | null; accent: "navy" | "coral" }[];
-};
-
-export type StoreView = { id: string; address: string; note: string | null; hours: string | null; routeUrl: string };
 
 export type BrandView = {
   id: string;
@@ -40,60 +23,18 @@ export type BrandView = {
   logo: { url: string; alt: string; width: number; height: number } | null;
 };
 
+/** Дані самої головної; шапка й підвал беруть свої з getSiteChrome() у layout */
 export type HomeData = {
-  site: SiteView;
+  promos: SiteView["promos"];
+  instagram: SiteView["instagram"];
   animals: NavTile[];
   categories: NavTile[];
   hits: { products: ProductCardView[]; filters: HitFilter[] };
   stores: StoreView[];
-  /** Графік для підвалу, якщо в усіх магазинів однаковий */
-  storesHours: string | null;
   brands: BrandView[];
 };
 
-// Сайт читає дані як анонімний відвідувач: overrideAccess: false застосовує доступи колекцій
-// (для товарів — лише published). Фільтр статусу в where все одно явний — подвійний захист.
-const AS_VISITOR = { overrideAccess: false } as const;
-
-const icon = (name: unknown, fallback: IconName): IconName => (isIconName(name) ? name : fallback);
-
-const getSite = cached(
-  async (): Promise<SiteView> => {
-    const payload = await getPayload({ config });
-    const settings = await payload.findGlobal({ slug: "siteSettings", depth: 0, ...AS_VISITOR });
-    const phoneHref = telHref(settings.phone);
-    const handle = instagramHandle(settings.instagramUrl);
-    return {
-      topBarText: settings.topBarText?.trim() || null,
-      phone: phoneHref && settings.phone ? { label: settings.phone.trim(), href: phoneHref } : null,
-      instagram: handle && settings.instagramUrl ? { url: settings.instagramUrl, handle } : null,
-      promos: (settings.weeklyPromos ?? []).map((p) => ({
-        label: p.label,
-        badge: p.badge?.trim() || null,
-        accent: p.accent === "coral" ? "coral" : "navy",
-      })),
-    };
-  },
-  [TAGS.siteSettings],
-  "home:site",
-);
-
-const getAnimals = cached(
-  async () => {
-    const payload = await getPayload({ config });
-    const { docs } = await payload.find({
-      collection: "animals",
-      sort: "order",
-      pagination: false,
-      depth: 0,
-      select: { name: true, slug: true, icon: true },
-      ...AS_VISITOR,
-    });
-    return docs.map((a) => ({ id: String(a.id), slug: a.slug ?? "", name: a.name, icon: a.icon }));
-  },
-  [TAGS.animals],
-  "home:animals",
-);
+export const icon = (name: unknown, fallback: IconName): IconName => (isIconName(name) ? name : fallback);
 
 const getCategories = cached(
   async (): Promise<NavTile[]> => {
@@ -159,29 +100,6 @@ const getHits = cached(
   "home:hits",
 );
 
-const getStores = cached(
-  async (): Promise<StoreView[]> => {
-    const payload = await getPayload({ config });
-    const { docs } = await payload.find({
-      collection: "stores",
-      sort: "order",
-      pagination: false,
-      depth: 0,
-      select: { address: true, note: true, hours: true, lat: true, lng: true },
-      ...AS_VISITOR,
-    });
-    return docs.map((s) => ({
-      id: String(s.id),
-      address: s.address,
-      note: s.note?.trim() || null,
-      hours: s.hours?.trim() || null,
-      routeUrl: storeRouteUrl(s),
-    }));
-  },
-  [TAGS.stores],
-  "home:stores",
-);
-
 const getBrands = cached(
   async (): Promise<BrandView[]> => {
     const payload = await getPayload({ config });
@@ -223,7 +141,8 @@ export async function getHomeData(): Promise<HomeData> {
   ]);
 
   return {
-    site,
+    promos: site.promos,
+    instagram: site.instagram,
     animals: animals.map((a, i) => ({
       id: a.id,
       label: a.name,
@@ -234,7 +153,6 @@ export async function getHomeData(): Promise<HomeData> {
     categories,
     hits: { products: hits, filters: hitFilters(animals, hits, hitFilterLabels) },
     stores,
-    storesHours: commonHours(stores),
     brands,
   };
 }

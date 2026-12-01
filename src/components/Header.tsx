@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import type { SiteView } from "@/lib/queries/home";
+import type { SiteView } from "@/lib/queries/site";
 
 import { Icon } from "./Icon";
 import { Logo } from "./Logo";

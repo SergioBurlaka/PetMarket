@@ -1,6 +1,7 @@
 import Link from "next/link";
 
-import type { NavTile, SiteView } from "@/lib/queries/home";
+import type { NavTile } from "@/lib/queries/home";
+import type { SiteView } from "@/lib/queries/site";
 
 import { Icon, StarSolid } from "./Icon";
 import { toneBg } from "./tones";
