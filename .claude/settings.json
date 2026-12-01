@@ -61,7 +61,9 @@
       "Bash(git remote:*)",
       "Bash(gh pr view:*)",
       "Bash(gh pr list:*)",
-      "Bash(gh pr create:*)"
+      "Bash(gh pr create:*)",
+      "Bash(npm view:*)",
+      "Bash(npm ls:*)"
     ]
   },
   "hooks": {
