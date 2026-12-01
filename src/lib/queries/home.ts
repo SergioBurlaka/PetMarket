@@ -12,6 +12,7 @@ import { type HitFilter, hitFilters, type Tone, toneAt } from "@/lib/homeView";
 import { type ProductCardView, toProductCard } from "@/lib/productView";
 
 import { HOME_CATEGORIES_WHERE, HOME_HITS_WHERE } from "./filters";
+import { PRODUCT_CARD_POPULATE, PRODUCT_CARD_SELECT } from "./productCard";
 import { AS_VISITOR, getAnimals, getSite, getStores, type SiteView, type StoreView } from "./site";
 
 export type NavTile = { id: string; label: string; href: string; icon: IconName; tone: Tone };
@@ -69,28 +70,8 @@ const getHits = cached(
       sort: "-updatedAt",
       limit: HOME_LIMITS.hits,
       depth: 1,
-      // Лише поля картки — без опису, складу й SEO
-      select: {
-        title: true,
-        slug: true,
-        unit: true,
-        priceKopiyky: true,
-        oldPriceKopiyky: true,
-        stockQuantity: true,
-        minGrams: true,
-        variants: true,
-        badges: true,
-        promoLabel: true,
-        brand: true,
-        images: true,
-        animals: true,
-      },
-      // filename потрібен Payload, щоб зібрати url розміру фото
-      populate: {
-        brands: { name: true },
-        animals: { slug: true },
-        media: { alt: true, sizes: { card: { url: true, width: true, height: true, filename: true } } },
-      },
+      select: PRODUCT_CARD_SELECT,
+      populate: PRODUCT_CARD_POPULATE,
       ...AS_VISITOR,
     });
     return docs.map(toProductCard);
