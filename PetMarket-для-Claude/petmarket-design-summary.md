@@ -26,6 +26,7 @@ _Оновлено: 2026-12-01. Джерело: чат claude.ai (проєкт «
 - Іконка: темно-синя лапка `navy` на рожевому заокругленому квадраті `pink` (52px, радіус 16px; у підвалі 44px, радіус 14px). Компонент `src/components/Logo.tsx`.
 - Поруч текст: «MY PETS» `navy` (Onest 800) + «SHOP» `coral` з розрядкою (у підвалі — `pink`).
 - Бірюзовий логотип власників з Instagram на сайті не використовуємо.
+- **Favicon і іконки застосунку** — та сама лапка на рожевому квадраті (радіус 64/256): `src/app/favicon.ico` (16/32/48), `src/app/icon.svg`, `src/app/apple-icon.png` (180), `src/app/manifest.webmanifest` + `public/icon-192.png`, `icon-512.png`, `maskable-512.png`. Next.js підключає їх автоматично (file conventions), `<head>` вручну не правити.
 
 ## Кольори
 Назва токена = змінна в `globals.css` (`--color-<токен>`, клас Tailwind `bg-<токен>` / `text-<токен>`).
