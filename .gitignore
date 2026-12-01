@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Throwaway API checks by the tester agent (tokens, responses)
+/qa/
+
+# Архів-знімок коду для чату Claude — дублює репозиторій
+/PetMarket-для-Claude/*.zip

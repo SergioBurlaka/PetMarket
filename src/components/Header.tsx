@@ -1,47 +1,45 @@
 import Link from "next/link";
-import { Icon, PawLogo } from "./Icon";
+import { Icon } from "./Icon";
+import { Logo } from "./Logo";
 
-const utilityLinks = ["Магазини", "Доставка і оплата", "Дисконтна програма", "Про нас"];
+const utilityLinks = [
+  { label: "Наші магазини", href: "#stores" },
+  { label: "Доставка і оплата", href: "#" },
+  { label: "Про нас", href: "#" },
+];
 
 export function Header() {
   return (
     <>
       <div className="bg-powder-strong px-4 py-2.5 text-center text-sm font-medium text-navy">
-        Безкоштовна доставка від [сума] ₴ · Замовте до [час] — отримайте сьогодні
+        Самовивіз з 3 магазинів у Запоріжжі · Доставка Новою Поштою по всій Україні
       </div>
 
       <div className="mx-auto max-w-[1360px] px-4 sm:px-6">
         <div className="hidden flex-wrap items-center justify-between gap-3 border-b border-line py-3 text-sm text-muted md:flex">
           <nav aria-label="Службове меню" className="flex flex-wrap items-center gap-x-6 gap-y-2">
-            <Link href="#" className="flex items-center gap-1.5 hover:text-coral">
+            <span className="flex items-center gap-1.5 font-semibold text-navy">
               <Icon name="pin" size={16} />
-              Обрати місто
-            </Link>
+              Запоріжжя
+            </span>
             {utilityLinks.map((l) => (
-              <Link key={l} href="#" className="hover:text-coral">
-                {l}
+              <Link key={l.label} href={l.href} className="hover:text-coral">
+                {l.label}
               </Link>
             ))}
           </nav>
-          <div className="flex items-center gap-5">
-            <a href="tel:" className="font-semibold text-navy">
+          <div className="flex items-center gap-4">
+            <span>Щодня з 10:00</span>
+            {/* TODO: реальний номер у href="tel:+380..." */}
+            <a href="tel:" className="font-bold text-navy">
               [телефон]
             </a>
-            <div className="flex gap-1 rounded-full bg-mist-strong p-[3px]">
-              <span className="rounded-full bg-white px-3 py-1 font-semibold text-navy">Укр</span>
-              <button type="button" className="rounded-full px-3 py-1 text-muted hover:text-navy">
-                Eng
-              </button>
-            </div>
           </div>
         </div>
 
         <header className="flex flex-wrap items-center gap-5 py-5">
-          <Link href="/" aria-label="PetMarket — на головну" className="flex items-center gap-2.5 text-navy">
-            <span className="flex size-11 items-center justify-center rounded-[14px] bg-pink">
-              <PawLogo />
-            </span>
-            <span className="text-[28px] font-bold tracking-tight">PetMarket</span>
+          <Link href="/" aria-label="My Pets Shop — на головну">
+            <Logo />
           </Link>
 
           <button
@@ -65,7 +63,7 @@ export function Header() {
               id="q"
               name="q"
               type="search"
-              placeholder="Корм для кошенят"
+              placeholder="Корм на вагу для котів"
               className="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-subtle"
             />
             <button type="submit" className="h-9 rounded-full bg-pink px-4 text-sm font-semibold text-navy hover:bg-pink/80">
@@ -76,9 +74,6 @@ export function Header() {
           <div className="flex items-center gap-1.5">
             <Link href="#" aria-label="Обране" className="flex size-12 items-center justify-center rounded-full text-navy hover:bg-mist-strong">
               <Icon name="heart" size={22} />
-            </Link>
-            <Link href="#" aria-label="Особистий кабінет" className="flex size-12 items-center justify-center rounded-full text-navy hover:bg-mist-strong">
-              <Icon name="user" size={22} />
             </Link>
             <Link
               href="#"

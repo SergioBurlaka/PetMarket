@@ -29,6 +29,12 @@ const paths = {
   pill: "M10 4l10 10a4 4 0 0 1-6 6L4 10a4 4 0 0 1 6-6zM7 13l6-6",
   brush: "M14 4l6 6-8 8-6-6zM6 12l-3 7 7-3",
   sand: "M4 20h16l-2-10H6zM8 10V6a4 4 0 0 1 8 0v4",
+  bed: "M3 18v-6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v6M3 15h18M7 9V7a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v2",
+  store: "M4 10l2-5h12l2 5M4 10v9h16v-9M4 10h16M9 19v-5h6v5",
+  scale: "M4 20h16M6 20l2-9h8l2 9M12 11V6M9 6h6M12 3v3",
+  check: "M5 12l5 5L20 7",
+  instagram: "M8 3h8a5 5 0 0 1 5 5v8a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5V8a5 5 0 0 1 5-5zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM17.5 6.5h.01",
+  route: "M6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM6 15V9a4 4 0 0 1 4-4h6M18 9v6a4 4 0 0 1-4 4H8",
 } as const;
 
 export type IconName = keyof typeof paths;

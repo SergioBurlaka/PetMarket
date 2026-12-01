@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { deals, quickCategories } from "@/data/home";
+import { promos, quickCategories } from "@/data/home";
 import { Icon, StarSolid } from "./Icon";
 import { toneBg } from "./tones";
 
@@ -8,18 +8,17 @@ export function Hero() {
     <div className="flex min-w-0 flex-1 flex-col gap-6">
       <div className="flex flex-wrap gap-6">
         {/* Головний банер: рожева половина + смугаста половина під фото */}
-        <section aria-label="Головна акція" className="flex min-h-[420px] min-w-0 flex-[3_1_560px] flex-wrap overflow-hidden rounded-[28px]">
+        <section aria-label="Головний банер" className="flex min-h-[420px] min-w-0 flex-[3_1_560px] flex-wrap overflow-hidden rounded-[28px]">
           <div className="relative flex flex-[1_1_300px] flex-col justify-center gap-5 bg-pink px-8 py-12 sm:px-10">
             <StarSolid size={34} className="absolute right-9 top-7 text-gold" />
-            <StarSolid size={22} className="absolute bottom-9 left-8 text-gold" />
             <span className="self-start rounded-full bg-white px-3.5 py-1.5 text-[13px] font-semibold text-navy">
-              Зимова колекція
+              Турбота · Якість · Довіра
             </span>
-            <h1 className="text-[40px] font-semibold leading-[1.05] tracking-tight text-ink sm:text-[52px]">
-              Тепло для улюблених
+            <h1 className="text-[40px] font-bold leading-[1.05] tracking-tight text-ink sm:text-[50px]">
+              Все для улюбленців — поруч з домом
             </h1>
-            <p className="max-w-[380px] text-lg leading-normal text-ink-soft">
-              Светри, лежанки й шлейки до −[X]% на все для собак і котів.
+            <p className="max-w-[400px] text-lg leading-normal text-ink-soft">
+              Корми, смаколики, одяг і аксесуари. Замовте онлайн і заберіть у найближчому з трьох магазинів.
             </p>
             <div className="flex flex-wrap gap-3">
               <Link href="#" className="flex h-[50px] items-center rounded-full bg-navy px-7 font-semibold text-white hover:bg-navy/90">
@@ -31,30 +30,36 @@ export function Hero() {
             </div>
           </div>
           <div className="stripes flex min-h-[320px] flex-[1_1_300px] items-center justify-center p-8">
-            {/* TODO: замінити на next/image з фото тварин без фону */}
+            {/* TODO: next/image — фото тварин з магазину (за згодою власників) */}
             <div className="flex aspect-square w-full max-w-[360px] flex-col items-center justify-center gap-2.5 rounded-3xl border-2 border-dashed border-powder-dash bg-white/55 p-6 text-center text-navy">
               <Icon name="image" size={40} strokeWidth={1.6} />
-              <span className="text-[15px] font-semibold">Фото: собака і кіт у зимових шлейках</span>
-              <span className="text-[13px] text-muted">вирізані з фону, на смугастому тлі</span>
+              <span className="text-[15px] font-semibold">Фото: тварини покупців або з магазину</span>
+              <span className="text-[13px] text-muted">з Instagram @my_pets_shop_zp</span>
             </div>
           </div>
         </section>
 
-        <section aria-label="Вигідні пропозиції" className="flex flex-[1_1_260px] flex-col justify-between gap-4 rounded-[28px] bg-lavender px-7 py-8">
+        <section aria-label="Акції тижня" className="flex flex-[1_1_260px] flex-col justify-between gap-4 rounded-[28px] bg-lavender px-7 py-8">
           <div className="flex flex-col gap-3">
-            <h2 className="text-[28px] font-semibold leading-tight text-navy">Вигідні пропозиції</h2>
-            <p className="leading-normal text-ink-soft">Корми, ласощі й аксесуари зі знижками для ваших улюбленців.</p>
+            <h2 className="text-[28px] font-bold leading-tight text-navy">Акції тижня</h2>
+            <p className="leading-normal text-ink-soft">Діють і на сайті, і в магазинах.</p>
           </div>
           <ul className="flex flex-col gap-2.5">
-            {deals.map((d) => (
-              <li key={d.label} className="flex items-center justify-between rounded-[18px] bg-white px-4 py-3.5">
-                <span className="font-medium">{d.label}</span>
-                <span className="rounded-full bg-pink px-2.5 py-1 text-[13px] font-semibold text-pink-ink">{d.discount}</span>
+            {promos.map((p) => (
+              <li key={p.label} className="flex items-center justify-between gap-2 rounded-[18px] bg-white px-4 py-3.5">
+                <span className="font-medium">{p.label}</span>
+                <span
+                  className={`shrink-0 rounded-full px-2.5 py-1 text-[13px] font-bold text-white ${
+                    p.accent === "coral" ? "bg-coral" : "bg-navy"
+                  }`}
+                >
+                  {p.badge}
+                </span>
               </li>
             ))}
           </ul>
           <Link href="#" className="flex h-[50px] items-center justify-center gap-2 rounded-full bg-navy font-semibold text-white hover:bg-navy/90">
-            Дивитись усі
+            Усі акції
             <Icon name="arrow" size={16} strokeWidth={2} />
           </Link>
         </section>

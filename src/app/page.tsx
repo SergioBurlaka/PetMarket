@@ -2,7 +2,7 @@ import { BestSellers } from "@/components/BestSellers";
 import { CategorySidebar } from "@/components/CategorySidebar";
 import { Header } from "@/components/Header";
 import { Hero } from "@/components/Hero";
-import { Benefits, Brands, Footer, Newsletter } from "@/components/Sections";
+import { Benefits, Brands, Footer, Instagram, Stores } from "@/components/Sections";
 
 export default function Home() {
   return (
@@ -15,8 +15,9 @@ export default function Home() {
         </div>
         <BestSellers />
         <Benefits />
+        <Stores />
         <Brands />
-        <Newsletter />
+        <Instagram />
       </main>
       <Footer />
     </>
