@@ -67,6 +67,7 @@ export interface Config {
   };
   blocks: {};
   collections: {
+    orders: Order;
     products: Product;
     categories: Category;
     animals: Animal;
@@ -82,6 +83,7 @@ export interface Config {
   };
   collectionsJoins: {};
   collectionsSelect: {
+    orders: OrdersSelect<false> | OrdersSelect<true>;
     products: ProductsSelect<false> | ProductsSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
     animals: AnimalsSelect<false> | AnimalsSelect<true>;
@@ -132,6 +134,53 @@ export interface UserAuthOperations {
     email: string;
     password: string;
   };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "orders".
+ */
+export interface Order {
+  id: number;
+  /**
+   * Генерується автоматично.
+   */
+  orderNumber?: string | null;
+  status: 'new' | 'confirmed' | 'ready' | 'shipped' | 'done' | 'cancelled';
+  customerName: string;
+  phone: string;
+  /**
+   * Знімок на момент замовлення: назва й ціна не змінюються разом із товаром.
+   */
+  items: {
+    product?: (number | null) | Product;
+    title: string;
+    sku: string;
+    unit: 'piece' | 'kg';
+    quantity: number;
+    /**
+     * За штуку або за 1 кг.
+     */
+    priceKopiyky: number;
+    /**
+     * У копійках: 129,50 ₴ = 12950.
+     */
+    totalKopiyky: number;
+    id?: string | null;
+  }[];
+  /**
+   * У копійках: 129,50 ₴ = 12950.
+   */
+  totalKopiyky: number;
+  deliveryMethod: 'nova_poshta' | 'pickup';
+  npCity?: string | null;
+  npCityRef?: string | null;
+  npWarehouse?: string | null;
+  npWarehouseRef?: string | null;
+  store?: (number | null) | Store;
+  comment?: string | null;
+  managerNote?: string | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -322,6 +371,26 @@ export interface Animal {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "stores".
+ */
+export interface Store {
+  id: number;
+  name: string;
+  address: string;
+  /**
+   * Напр. «ТЦ «Айсберг», 2 поверх».
+   */
+  note?: string | null;
+  hours?: string | null;
+  phone?: string | null;
+  lat?: number | null;
+  lng?: number | null;
+  order?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "stockMovements".
  */
 export interface StockMovement {
@@ -366,26 +435,6 @@ export interface User {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "stores".
- */
-export interface Store {
-  id: number;
-  name: string;
-  address: string;
-  /**
-   * Напр. «ТЦ «Айсберг», 2 поверх».
-   */
-  note?: string | null;
-  hours?: string | null;
-  phone?: string | null;
-  lat?: number | null;
-  lng?: number | null;
-  order?: number | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -408,6 +457,10 @@ export interface PayloadKv {
 export interface PayloadLockedDocument {
   id: number;
   document?:
+    | ({
+        relationTo: 'orders';
+        value: number | Order;
+      } | null)
     | ({
         relationTo: 'products';
         value: number | Product;
@@ -481,6 +534,39 @@ export interface PayloadMigration {
   batch?: number | null;
   updatedAt: string;
   createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "orders_select".
+ */
+export interface OrdersSelect<T extends boolean = true> {
+  orderNumber?: T;
+  status?: T;
+  customerName?: T;
+  phone?: T;
+  items?:
+    | T
+    | {
+        product?: T;
+        title?: T;
+        sku?: T;
+        unit?: T;
+        quantity?: T;
+        priceKopiyky?: T;
+        totalKopiyky?: T;
+        id?: T;
+      };
+  totalKopiyky?: T;
+  deliveryMethod?: T;
+  npCity?: T;
+  npCityRef?: T;
+  npWarehouse?: T;
+  npWarehouseRef?: T;
+  store?: T;
+  comment?: T;
+  managerNote?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
