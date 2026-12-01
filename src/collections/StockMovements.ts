@@ -4,12 +4,14 @@ import { isStaff } from "@/access";
 
 // Журнал руху складу. Записи створюються лише хуком товару (та в наступних
 // завданнях — оформленням замовлення) і не змінюються: журнал має бути незмінним.
+// Назва й артикул товару зберігаються знімком: після видалення товару посилання
+// стає порожнім (ON DELETE SET NULL), а запис у журналі лишається зрозумілим.
 export const StockMovements: CollectionConfig = {
   slug: "stockMovements",
   labels: { singular: "Рух складу", plural: "Рух складу" },
   admin: {
-    useAsTitle: "id",
-    defaultColumns: ["createdAt", "product", "variantSku", "delta", "quantityAfter", "reason", "user"],
+    useAsTitle: "productTitle",
+    defaultColumns: ["createdAt", "productTitle", "productSku", "variantSku", "delta", "quantityAfter", "reason", "user"],
     group: "Магазин",
   },
   defaultSort: "-createdAt",
@@ -20,7 +22,14 @@ export const StockMovements: CollectionConfig = {
     delete: () => false,
   },
   fields: [
-    { name: "product", type: "relationship", label: "Товар", relationTo: "products", required: true, index: true },
+    { name: "product", type: "relationship", label: "Товар", relationTo: "products", index: true },
+    {
+      type: "row",
+      fields: [
+        { name: "productTitle", type: "text", label: "Назва товару", required: true },
+        { name: "productSku", type: "text", label: "Артикул товару", required: true },
+      ],
+    },
     { name: "variantSku", type: "text", label: "Артикул фасування" },
     { name: "delta", type: "number", label: "Зміна (+/−)", required: true },
     { name: "quantityAfter", type: "number", label: "Залишок після", required: true },

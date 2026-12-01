@@ -1801,6 +1801,18 @@
           "name": "product_id",
           "type": "integer",
           "primaryKey": false,
+          "notNull": false
+        },
+        "product_title": {
+          "name": "product_title",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "product_sku": {
+          "name": "product_sku",
+          "type": "varchar",
+          "primaryKey": false,
           "notNull": true
         },
         "variant_sku": {
@@ -3363,6 +3375,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "d04dcee3-5fb3-4dae-9fd3-b88c7c19afb3",
+  "id": "a0766da0-37d1-411a-8f0a-0e93e0fe5ce9",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

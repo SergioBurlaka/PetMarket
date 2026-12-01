@@ -169,7 +169,9 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   
   CREATE TABLE "stock_movements" (
   	"id" serial PRIMARY KEY NOT NULL,
-  	"product_id" integer NOT NULL,
+  	"product_id" integer,
+  	"product_title" varchar NOT NULL,
+  	"product_sku" varchar NOT NULL,
   	"variant_sku" varchar,
   	"delta" numeric NOT NULL,
   	"quantity_after" numeric NOT NULL,

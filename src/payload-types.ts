@@ -395,7 +395,9 @@ export interface Store {
  */
 export interface StockMovement {
   id: number;
-  product: number | Product;
+  product?: (number | null) | Product;
+  productTitle: string;
+  productSku: string;
   variantSku?: string | null;
   delta: number;
   quantityAfter: number;
@@ -713,6 +715,8 @@ export interface MediaSelect<T extends boolean = true> {
  */
 export interface StockMovementsSelect<T extends boolean = true> {
   product?: T;
+  productTitle?: T;
+  productSku?: T;
   variantSku?: T;
   delta?: T;
   quantityAfter?: T;

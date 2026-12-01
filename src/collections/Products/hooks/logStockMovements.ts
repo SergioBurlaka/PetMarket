@@ -21,6 +21,8 @@ export const logStockMovements: CollectionAfterChangeHook<Product> = async ({
       collection: "stockMovements",
       data: {
         product: doc.id,
+        productTitle: doc.title,
+        productSku: doc.sku,
         variantSku: change.variantSku,
         delta: change.delta,
         quantityAfter: change.quantityAfter,
