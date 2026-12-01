@@ -63,4 +63,6 @@ export const stockQuantityField = (): NumberField => ({
     step: 1,
   },
   validate: (value: number | null | undefined) => mustBeInteger(value, "Залишок"),
+  // Копія товару не отримує чужий залишок «з нічого» — товар на складі не подвоюється
+  hooks: { beforeDuplicate: [() => 0] },
 });

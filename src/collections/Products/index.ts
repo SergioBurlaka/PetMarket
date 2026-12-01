@@ -112,7 +112,15 @@ export const Products: CollectionConfig = {
           fields: [
             { name: "label", type: "text", label: "Фасування", required: true, admin: { placeholder: "400 г" } },
             // Унікальність серед усіх товарів і варіантів перевіряє хук validateSkus
-            { name: "sku", type: "text", label: "Артикул", required: true, index: true },
+            {
+              name: "sku",
+              type: "text",
+              label: "Артикул",
+              required: true,
+              index: true,
+              // Як Payload робить для unique-полів: копія отримує «- Copy», щоб дублювання не впало
+              hooks: { beforeDuplicate: [({ value }) => (value ? `${value} - Copy` : value)] },
+            },
           ],
         },
         {
