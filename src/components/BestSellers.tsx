@@ -109,7 +109,7 @@ export function BestSellers({ products, filters }: BestSellersProps) {
                       {p.title}
                     </Link>
                   </h3>
-                  <span className={`flex items-center gap-1.5 text-[13px] ${p.inStock ? "text-[#1f7a3a]" : "text-subtle"}`}>
+                  <span className={`flex items-center gap-1.5 text-[13px] ${p.inStock ? "text-success" : "text-subtle"}`}>
                     {p.inStock && <Icon name="check" size={14} strokeWidth={2.2} />}
                     {p.inStock ? "В наявності" : "Під замовлення"}
                   </span>
