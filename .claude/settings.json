@@ -47,7 +47,21 @@
       "Bash(node qa/*)",
       "Bash(node ./qa/*)",
       "Bash(curl -s localhost:3000/*)",
-      "Bash(curl -s http://localhost:3000/*)"
+      "Bash(curl -s http://localhost:3000/*)",
+      "Bash(ls:*)",
+      "Bash(cat:*)",
+      "Bash(head:*)",
+      "Bash(tail:*)",
+      "Bash(wc:*)",
+      "Bash(grep:*)",
+      "Bash(rg:*)",
+      "Bash(find:*)",
+      "Bash(pwd)",
+      "Bash(git fetch:*)",
+      "Bash(git remote:*)",
+      "Bash(gh pr view:*)",
+      "Bash(gh pr list:*)",
+      "Bash(gh pr create:*)"
     ]
   },
   "hooks": {
@@ -55,7 +69,10 @@
       {
         "matcher": "Bash|Read|Edit|Write|MultiEdit|Grep|Glob",
         "hooks": [
-          { "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard.mjs\"" }
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard.mjs\""
+          }
         ]
       }
     ]
