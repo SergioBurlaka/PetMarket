@@ -2,6 +2,8 @@ import type { Access, CollectionConfig } from "payload";
 
 import { isStaff } from "@/access";
 import { kopiykyField, slugField, stockQuantityField } from "@/fields";
+import { revalidateCollection } from "@/hooks/revalidate";
+import { TAGS } from "@/lib/cache";
 
 import { logStockMovements } from "./hooks/logStockMovements";
 import { validateSkus } from "./hooks/validateSkus";
@@ -11,6 +13,8 @@ const publishedOrStaff: Access = ({ req: { user } }) =>
   user ? true : { status: { equals: "published" } };
 
 const isSoldByWeight = (data: Partial<{ unit: string }> | undefined) => data?.unit === "kg";
+
+const revalidate = revalidateCollection([TAGS.products]);
 
 export const Products: CollectionConfig = {
   slug: "products",
@@ -29,7 +33,8 @@ export const Products: CollectionConfig = {
   },
   hooks: {
     beforeValidate: [validateSkus],
-    afterChange: [logStockMovements],
+    afterChange: [logStockMovements, ...revalidate.afterChange],
+    afterDelete: revalidate.afterDelete,
   },
   fields: [
     { name: "title", type: "text", label: "Назва", required: true },

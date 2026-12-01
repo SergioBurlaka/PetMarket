@@ -2,6 +2,8 @@ import type { CollectionConfig } from "payload";
 
 import { anyone, isStaff } from "@/access";
 import { slugField } from "@/fields";
+import { revalidateCollection } from "@/hooks/revalidate";
+import { TAGS } from "@/lib/cache";
 
 // Тварина — окремий від категорії вимір каталогу: товар може підходити кільком тваринам
 export const Animals: CollectionConfig = {
@@ -14,6 +16,7 @@ export const Animals: CollectionConfig = {
   },
   defaultSort: "order",
   access: { read: anyone, create: isStaff, update: isStaff, delete: isStaff },
+  hooks: revalidateCollection([TAGS.animals]),
   fields: [
     { name: "name", type: "text", label: "Назва", required: true },
     slugField("name"),

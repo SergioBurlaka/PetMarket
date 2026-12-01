@@ -1,12 +1,15 @@
 import type { GlobalConfig } from "payload";
 
 import { anyone, isStaff } from "@/access";
+import { revalidateGlobal } from "@/hooks/revalidate";
+import { TAGS } from "@/lib/cache";
 
 export const SiteSettings: GlobalConfig = {
   slug: "siteSettings",
   label: "Налаштування сайту",
   admin: { group: "Налаштування" },
   access: { read: anyone, update: isStaff },
+  hooks: { afterChange: revalidateGlobal([TAGS.siteSettings]) },
   fields: [
     { name: "phone", type: "text", label: "Телефон" },
     { name: "topBarText", type: "text", label: "Текст верхньої смуги" },

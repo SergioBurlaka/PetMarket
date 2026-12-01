@@ -3,7 +3,12 @@
 import config from "@payload-config";
 import { type CollectionSlug, getPayload, type Payload, type Where } from "payload";
 
+import { DISABLE_REVALIDATE } from "@/hooks/revalidate";
+
 import * as data from "./data";
+
+// Seed працює поза Next (payload run) — скидати кеш сайту тут нема чим і нема потреби
+const context = DISABLE_REVALIDATE;
 
 type Stats = Record<string, { created: number; updated: number }>;
 const stats: Stats = {};
@@ -26,10 +31,10 @@ async function upsert<T extends { id: number }>(
   const data = typeof doc === "function" ? doc(existing) : doc;
   if (existing) {
     stats[collection].updated++;
-    return (await payload.update({ collection, id: existing.id as number, data })) as unknown as T;
+    return (await payload.update({ collection, id: existing.id as number, data, context })) as unknown as T;
   }
   stats[collection].created++;
-  return (await payload.create({ collection, data })) as unknown as T;
+  return (await payload.create({ collection, data, context })) as unknown as T;
 }
 
 /**
@@ -54,10 +59,10 @@ async function seedAdmin(payload: Payload) {
   stats.users = { created: 0, updated: 0 };
   if (docs[0]) {
     // Пароль наявного адміна не перезаписуємо — його могли змінити в адмінці
-    await payload.update({ collection: "users", id: docs[0].id, data: { role: "admin" } });
+    await payload.update({ collection: "users", id: docs[0].id, data: { role: "admin" }, context });
     stats.users.updated++;
   } else {
-    await payload.create({ collection: "users", data: { email, password, role: "admin", name: "Адміністратор" } });
+    await payload.create({ collection: "users", data: { email, password, role: "admin", name: "Адміністратор" }, context });
     stats.users.created++;
   }
 }
@@ -125,7 +130,7 @@ for (const product of data.products) {
   }));
 }
 
-await payload.updateGlobal({ slug: "siteSettings", data: data.siteSettings });
+await payload.updateGlobal({ slug: "siteSettings", data: data.siteSettings, context });
 
 for (const [collection, { created, updated }] of Object.entries(stats)) {
   payload.logger.info(`${collection}: створено ${created}, оновлено ${updated}`);
