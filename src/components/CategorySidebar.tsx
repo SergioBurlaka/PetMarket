@@ -1,14 +1,20 @@
 import Link from "next/link";
-import { animalNav } from "@/data/home";
+
+import { sidebarExtras } from "@/config/home";
+import type { NavTile } from "@/lib/queries/home";
+
 import { Icon } from "./Icon";
 import { toneBg } from "./tones";
 
-export function CategorySidebar() {
+export function CategorySidebar({ animals }: { animals: NavTile[] }) {
+  // Тварини з CMS + статичні «Акції» й «Новинки»
+  const items = [...animals, ...sidebarExtras.map((e) => ({ ...e, id: e.href }))];
+
   return (
     <nav aria-label="Тварини" className="w-full rounded-3xl bg-mist p-3 lg:w-[280px] lg:shrink-0">
       <ul className="grid grid-cols-2 gap-1 sm:grid-cols-3 lg:grid-cols-1">
-        {animalNav.map((c) => (
-          <li key={c.label}>
+        {items.map((c) => (
+          <li key={c.id}>
             <Link
               href={c.href}
               className={`flex items-center gap-3 rounded-[14px] px-3 py-3 text-base font-medium transition hover:bg-white ${

@@ -37,6 +37,24 @@ export function storeRouteUrl(store: { address: string; lat?: number | null; lng
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
 }
 
+export type HitFilter = { id: string; label: string };
+
+/**
+ * Вкладки фільтра хітів: «Усі» + тварини (у порядку з CMS), для яких серед хітів є товари.
+ * Вкладку без товарів не показуємо.
+ */
+export function hitFilters(
+  animals: { slug: string; name: string }[],
+  products: { animals: string[] }[],
+  labels: Record<string, string>,
+): HitFilter[] {
+  const present = new Set(products.flatMap((p) => p.animals));
+  return [
+    { id: "all", label: "Усі" },
+    ...animals.filter((a) => present.has(a.slug)).map((a) => ({ id: a.slug, label: labels[a.slug] ?? a.name })),
+  ];
+}
+
 /** Спільний графік, якщо всі магазини працюють однаково; інакше null (графік — у картці магазину) */
 export function commonHours(stores: { hours?: string | null }[]): string | null {
   const first = stores[0]?.hours?.trim();

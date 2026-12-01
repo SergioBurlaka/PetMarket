@@ -1,6 +1,29 @@
 import { describe, expect, it } from "vitest";
 
-import { commonHours, instagramHandle, storeRouteUrl, telHref, toneAt } from "./homeView";
+import { commonHours, hitFilters, instagramHandle, storeRouteUrl, telHref, toneAt } from "./homeView";
+
+describe("hitFilters", () => {
+  const animals = [
+    { slug: "dog", name: "Собаки" },
+    { slug: "cat", name: "Коти" },
+    { slug: "fish", name: "Рибки" },
+    { slug: "hamster", name: "Хом'яки" },
+  ];
+
+  it("«Усі» + лише тварини, що є серед хітів, у порядку з CMS", () => {
+    const products = [{ animals: ["cat"] }, { animals: ["dog", "cat"] }, { animals: ["hamster"] }];
+    expect(hitFilters(animals, products, { dog: "Собакам", cat: "Котам" })).toEqual([
+      { id: "all", label: "Усі" },
+      { id: "dog", label: "Собакам" },
+      { id: "cat", label: "Котам" },
+      { id: "hamster", label: "Хом'яки" },
+    ]);
+  });
+
+  it("без хітів — лише «Усі»", () => {
+    expect(hitFilters(animals, [], {})).toEqual([{ id: "all", label: "Усі" }]);
+  });
+});
 
 describe("telHref", () => {
   it("нормалізує український номер у будь-якому записі", () => {
