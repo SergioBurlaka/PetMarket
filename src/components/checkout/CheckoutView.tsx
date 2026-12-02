@@ -363,7 +363,9 @@ function CheckoutForm({ stores, formToken, items, onPlaced }: CheckoutFormProps)
             <GroupError name="deliveryMethod" error={errors.deliveryMethod} />
           </fieldset>
 
-          {values.deliveryMethod === "nova_poshta" ? (
+          {/* Блок НП лишається змонтованим і при самовивозі (лише ховається): його стан — те, що бачить покупець,
+              і він має збігатися з полями форми після перемикання туди й назад */}
+          <div hidden={values.deliveryMethod !== "nova_poshta"}>
             <NovaPoshtaFields
               values={values}
               initial={saved.np}
@@ -373,7 +375,8 @@ function CheckoutForm({ stores, formToken, items, onPlaced }: CheckoutFormProps)
                 npSelection.current = selection;
               }}
             />
-          ) : (
+          </div>
+          {values.deliveryMethod === "pickup" && (
             <fieldset aria-describedby={groupDescribedBy("storeId", errors.storeId)} className="flex flex-col gap-2.5">
               <legend className="mb-2.5 text-sm font-semibold">Магазин</legend>
               <div className="flex flex-wrap gap-2.5">

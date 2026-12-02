@@ -1,6 +1,8 @@
-// Пошук у НП з кешем — для проксі /np/* і перевірки відділення при оформленні.
+// Пошук у НП з кешем — для проксі /np/*; перевірка пункту при оформленні — без кешу (findWarehouse).
 // Кешуються лише повні непорожні відповіді: порожній результат, помилка чи частковий збій НП
 // не кешуються — інакше бот заповнив би кеш сміттям, а тимчасовий збій «застряг» би на добу.
+// Обмеження unstable_cache: після строку запис віддається застарілим, поки фонове оновлення не вдасться,
+// тож результат, що став порожнім, живе до наступної непорожньої відповіді (для підказок це прийнятно).
 // Ключ кешу — лише нормалізовані параметри (npCacheKey), тож варіанти одного запиту ділять запис.
 
 import { cached, TAGS } from "../cache";
@@ -114,14 +116,15 @@ export async function searchWarehouses(cityRef: string, kind: WarehouseKind, raw
   });
 }
 
-/** Пункт за Ref разом із містом; null — НП такого пункту не знає (чи він недоступний для вибору) */
+/**
+ * Пункт за Ref разом із містом — для перевірки при оформленні; null — НП такого пункту не знає
+ * (або він зачинений / недоступний для вибору). Без кешу: оформлень мало, а закешоване «знайдено»
+ * пережило б закриття пункту (Next віддає застарілий запис, поки фонове оновлення падає).
+ */
 export async function findWarehouse(rawRef: string): Promise<WarehouseWithCity | null> {
   const ref = rawRef.toLowerCase();
-  return cachedUnlessUncached(`np:warehouse:${ref}`, WAREHOUSES_TTL, async () => {
-    const types = await getWarehouseTypes();
-    const { data } = await callNovaPoshta("Address", "getWarehouses", { Ref: ref, Limit: "1", Page: "1" });
-    const found = warehousesFrom(data, types).find((w) => w.ref.toLowerCase() === ref) ?? null;
-    if (!found) throw new Uncached(null);
-    return found;
-  });
+  const types = await getWarehouseTypes();
+  const { data } = await callNovaPoshta("Address", "getWarehouses", { Ref: ref, Limit: "1", Page: "1" });
+  // Порівнюємо Ref: якби НП проігнорувала фільтр і віддала інший пункт, це не має стати «знайдено»
+  return warehousesFrom(data, types).find((w) => w.ref.toLowerCase() === ref) ?? null;
 }

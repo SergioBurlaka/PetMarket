@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import cargoResponse from "./__fixtures__/getWarehouses-cargo.json";
 import branchResponse from "./__fixtures__/getWarehouses-branch.json";
+import byRefResponse from "./__fixtures__/getWarehouses-by-ref.json";
 import typesResponse from "./__fixtures__/getWarehouseTypes.json";
 import settlementsResponse from "./__fixtures__/searchSettlements.json";
 
@@ -118,10 +119,30 @@ describe("searchCities", () => {
 });
 
 describe("findWarehouse", () => {
-  it("пункт разом із містом; невідомий — null без кешу", async () => {
-    const ref = cargoResponse.data[0].Ref;
-    respond({ [ref]: cargoResponse });
-    expect(await findWarehouse(ref.toUpperCase())).toMatchObject({ ref, cityRef: CITY, cityName: "Запоріжжя" });
+  // Фікстура — жива відповідь getWarehouses з фільтром Ref (НП повертає рівно цей пункт, totalCount: 1)
+  const ref = byRefResponse.data[0].Ref;
+
+  it("пункт разом із містом (Ref у будь-якому регістрі)", async () => {
+    respond({ [ref]: byRefResponse });
+    expect(await findWarehouse(ref.toUpperCase())).toMatchObject({ ref, number: "12", cityRef: CITY, cityName: "Запоріжжя" });
+  });
+
+  it("НП віддала інший пункт чи нічого — null", async () => {
+    respond({ [ref]: byRefResponse });
     expect(await findWarehouse("00000000-0000-0000-0000-000000000000")).toBeNull();
+    respond({}, byRefResponse); // фільтр проігноровано — чужий пункт не вважається знайденим
+    expect(await findWarehouse("82f38f68-0eac-11e5-add9-005056887b8d")).toBeNull();
+  });
+
+  it("без кешу: кожна перевірка при оформленні — свіжий запит", async () => {
+    respond({ [ref]: byRefResponse });
+    await findWarehouse(ref);
+    await findWarehouse(ref);
+    expect(warehouseCalls()).toBe(2);
+  });
+
+  it("НП недоступна — помилка (оформлення прийме замовлення без перевірки)", async () => {
+    respond({ [ref]: unavailable() });
+    await expect(findWarehouse(ref)).rejects.toBeInstanceOf(NovaPoshtaError);
   });
 });

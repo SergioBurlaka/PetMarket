@@ -131,8 +131,10 @@ export function Combobox<T>({
         </span>
 
         {/* Список завжди в DOM (aria-controls указує на нього), прихований — коли закритий */}
+        {/* mousedown усередині списку (і по смузі прокрутки) не знімає фокус з поля — інакше список закрився б */}
         <div
           hidden={!visible}
+          onMouseDown={(e) => e.preventDefault()}
           className="absolute inset-x-0 top-full z-20 mt-1.5 max-h-[min(340px,55vh)] overflow-y-auto overscroll-contain rounded-2xl border border-line bg-white p-1.5 shadow-popover"
         >
           {caption && options.length > 0 && <p className="px-3.5 pb-1 pt-2 text-xs font-semibold uppercase tracking-wide text-subtle">{caption}</p>}
@@ -143,11 +145,8 @@ export function Combobox<T>({
                 id={optionId(index)}
                 role="option"
                 aria-selected={index === state.active}
-                // mousedown, а не click: інакше поле втратить фокус і список закриється до вибору
-                onMouseDown={(e) => {
-                  e.preventDefault();
-                  choose(option);
-                }}
+                // mousedown, а не click: вибір до того, як поле могло б втратити фокус
+                onMouseDown={() => choose(option)}
                 onMouseMove={() => state.active !== index && dispatch({ type: "hover", index })}
                 className={`flex min-h-11 cursor-pointer items-center rounded-xl px-3.5 py-2.5 text-[15px] leading-snug ${
                   index === state.active ? "bg-mist-strong" : ""
