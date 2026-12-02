@@ -225,7 +225,7 @@ function PackPicker({ packs, selected, onSelect }: PackPickerProps) {
                 onChange={() => onSelect(p.sku)}
                 className="sr-only"
               />
-              <span className="text-base font-bold">{p.label}</span>
+              <span className="text-base font-bold">{bindUnits(p.label)}</span>
               <span className="flex flex-wrap items-baseline gap-x-1.5 text-[15px] text-navy">
                 {formatPrice(p.priceKopiyky)}
                 {p.oldPriceKopiyky && <s className="text-[13px] text-subtle">{formatPrice(p.oldPriceKopiyky)}</s>}

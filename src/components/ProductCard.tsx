@@ -47,7 +47,12 @@ export function ProductCard({ product: p, tone, imageSizes }: ProductCardProps) 
         {/* Рядок бренду є завжди (порожній — без бренду), а назва — рівно 2 рядки: картки в ряду однакові */}
         <span className="min-h-5 truncate text-[13px] leading-5 text-subtle">{p.brand}</span>
         <h3 className="line-clamp-2 min-h-[43px] font-medium leading-snug">
-          <Link href={p.href} title={p.title} className="hover:text-navy">
+          {/* Рамка фокусу всередині: line-clamp дає h3 overflow: hidden і обрізав би зовнішню */}
+          <Link
+            href={p.href}
+            title={p.title}
+            className="rounded-sm hover:text-navy focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-navy"
+          >
             {bindUnits(p.title)}
           </Link>
         </h3>
@@ -57,7 +62,8 @@ export function ProductCard({ product: p, tone, imageSizes }: ProductCardProps) 
         </span>
       </div>
       {/* Ціна й кнопка не розриваються всередині; у вузькій картці кнопка переходить під ціну */}
-      <div className="mt-auto flex flex-wrap items-center justify-between gap-2">
+      {/* items-end: картка зі старою ціною (вищий блок ціни) не піднімає кнопку над сусідніми */}
+      <div className="mt-auto flex flex-wrap items-end justify-between gap-2">
         <span className="flex flex-col whitespace-nowrap">
           {p.oldPrice && <s className="text-[13px] text-subtle">{p.oldPrice}</s>}
           <span className={`text-xl font-bold ${p.oldPrice ? "text-coral-ink" : ""}`}>{p.price}</span>

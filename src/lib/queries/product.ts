@@ -66,8 +66,8 @@ export const getProductBySlug = cached(
     });
     return docs[0] ? toProductPage(docs[0]) : null;
   },
-  // media скидає тег products (src/hooks/revalidate.ts), тож фото теж оновляться
-  [TAGS.products, TAGS.brands],
+  // Усі колекції з populate; media скидає тег products (src/hooks/revalidate.ts), тож фото теж оновляться
+  [TAGS.products, TAGS.brands, TAGS.categories, TAGS.animals],
   "product:bySlug",
 );
 
