@@ -101,7 +101,7 @@ export const Products: CollectionConfig = {
       admin: { condition: isSoldByWeight },
       fields: [
         { name: "minGrams", type: "number", label: "Мінімум, г", defaultValue: 100, min: 1 },
-        { name: "stepGrams", type: "number", label: "Крок, г", defaultValue: 100, min: 1 },
+        { name: "stepGrams", type: "number", label: "Крок, г (зазвичай 10)", defaultValue: 10, min: 1 },
       ],
     },
     stockQuantityField(),
@@ -136,6 +136,29 @@ export const Products: CollectionConfig = {
             kopiykyField("priceKopiyky", "Ціна, коп.", { required: true }),
             kopiykyField("oldPriceKopiyky", "Стара ціна, коп."),
             stockQuantityField(),
+          ],
+        },
+        // Обсяг фасування — для ціни за кг / л на сторінці товару; порожньо — ціна за одиницю не показується
+        {
+          type: "row",
+          fields: [
+            {
+              name: "packAmount",
+              type: "number",
+              label: "Обсяг фасування",
+              min: 1,
+              admin: { description: "У грамах або мілілітрах: 2 кг = 2000, 3,8 л = 3800." },
+            },
+            {
+              name: "packUnit",
+              type: "select",
+              label: "Одиниця",
+              defaultValue: "g",
+              options: [
+                { label: "г", value: "g" },
+                { label: "мл", value: "ml" },
+              ],
+            },
           ],
         },
       ],

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Onest } from "next/font/google";
 import { connection } from "next/server";
 
+import { CartToast } from "@/components/CartToast";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Sections";
 import { getSiteChrome } from "@/lib/queries/site";
@@ -36,10 +37,12 @@ export default async function RootLayout({
   return (
     // Змінна шрифту — на <html>: --font-sans з @theme живе на :root і має бачити --font-onest
     <html lang="uk" className={onest.variable}>
-      <body className="antialiased">
+      {/* Липка панель «У кошик» сторінки товару (data-sticky-buy) на мобільному — відступ, щоб не закривала підвал */}
+      <body className="antialiased max-lg:has-[[data-sticky-buy]]:pb-20">
         <Header topBarText={site.topBarText} phone={site.phone} />
         {children}
         <Footer phone={site.phone} stores={stores} storesHours={storesHours} />
+        <CartToast />
       </body>
     </html>
   );

@@ -48,6 +48,7 @@
 | Ролі, доступи Payload | `.claude/rules/cms-access.md` |
 | Каталог: товари, категорії, slug, SKU, ціни, фасування | `.claude/rules/catalog.md` |
 | Сторінки каталогу: маршрути, фільтри в URL, фасети, SEO, `SITE_URL`, зарезервовані slug | `.claude/rules/catalog-pages.md` |
+| Сторінка товару, вага й ціна за кг/л, кошик і обране в браузері (`localStorage`) | `.claude/rules/product-and-cart.md` |
 | Склад: залишки, журнал `stockMovements` | `.claude/rules/inventory.md` |
 | Замовлення, нумерація | `.claude/rules/orders.md` |
 | Головна, шапка й підвал, картка товару: дані з Payload, view-моделі, кеш і ревалідація | `.claude/rules/home-and-cache.md` |

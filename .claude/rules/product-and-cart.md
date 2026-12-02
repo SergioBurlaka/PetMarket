@@ -1,0 +1,142 @@
+---
+paths:
+  - "src/app/(frontend)/product/**"
+  - "src/components/product/**"
+  - "src/components/CartButton.tsx"
+  - "src/components/CartToast.tsx"
+  - "src/components/FavoriteButton.tsx"
+  - "src/lib/productPage*.ts"
+  - "src/lib/queries/product.ts"
+  - "src/config/product.ts"
+  - "src/lib/weight*.ts"
+  - "src/lib/cart/**"
+  - "src/lib/favorites/**"
+  - "src/lib/localStore*.ts"
+---
+
+# Сторінка товару, кошик і обране в браузері
+
+Поля товару (`variants`, `packAmount`/`packUnit`, `minGrams`/`stepGrams`) — `catalog.md`.
+Картка товару, шапка, кеш — `home-and-cache.md`. Крихти, `SITE_URL`, зарезервовані slug —
+`catalog-pages.md`. UI — `docs/design-system.md`.
+
+## Маршрут ← `src/app/(frontend)/product/[slug]/page.tsx`
+
+- `/product/{slug}`; `?pack={sku}` відкриває потрібне фасування. Сторінка й `generateMetadata`
+  викликають `await connection()` (build не ходить у БД).
+- Чернетка чи невідомий slug → `notFound()`; `generateMetadata` тоді повертає `{}`.
+- Крихти — «Головна» + предки категорії з кешованого дерева (`getCategoryTree`, `ancestry`,
+  `categoryHref`) + назва товару; той самий список дає JSON-LD `BreadcrumbList` (спільний
+  `Breadcrumbs` з `src/components/catalog/`).
+- Вкладки «Опис» (`RichText` з `@payloadcms/richtext-lexical/react`), «Склад», «Доставка і
+  оплата» (`deliveryTab`): порожні опис/склад — без вкладки.
+- Бічна плашка `helpAside` — лише якщо в `siteSettings` є телефон.
+- «Схожі товари» — спільний `ProductCard`; порожньо — секції нема.
+
+## Дані ← `src/lib/queries/product.ts`
+
+- `getProductBySlug(slug)` — опублікований товар (`PUBLISHED` + `slug`), лише потрібні поля;
+  категорія — лише id. Ключ `product:bySlug`, теги `products`, `brands` (`media` скидає
+  `products`). Окремого тегу на товар модуль кешу не має: будь-яка зміна товарів скидає всі записи.
+- `getSimilarProducts(productId, categoryId)` — до `SIMILAR_LIMIT` = 5 опублікованих з тієї ж
+  категорії, крім поточного, сортування як «популярні» (`-sortWeight`, `-updatedAt`, `id`);
+  менше 3 — доповнення з батьківської категорії з усіма її нащадками (`descendantIds`), без
+  повторів (`pickSimilar`). Ключ `product:similar`, теги `products`, `brands`, `animals`, `categories`.
+- **Обмеження:** ключ `getProductBySlug` містить довільний slug з URL — кожен невідомий slug
+  кешує `null` до години (`SAFETY_REVALIDATE_SECONDS`). Кеш росте від запитів до неіснуючих
+  адрес (на відміну від ціни в каталозі, яку не кешують).
+
+## View-модель ← `src/lib/productPage.ts`
+
+- `toProductPage` → `ProductPageView`; компоненти не знають структури Payload.
+- `productSale` → `Sale` трьох видів:
+  - `packs` — є `variants`: кожне фасування з `sku`, ціною, старою ціною (лише якщо більша),
+    `inStock` (залишок > 0) і `unitPrice` (`unitPriceKopiyky`, нема `packAmount` — `null`);
+  - `weight` — `unit = kg`: ціна за 1 кг, `minGrams` (порожньо — `DEFAULT_MIN_GRAMS` = 100),
+    `stepGrams` (порожньо — `DEFAULT_STEP_GRAMS` = 10), `inStock` — `isInStock`;
+  - `piece` — решта.
+- `selectPack(packs, ?pack)` — фасування з `?pack`, інакше перше із залишком, інакше перше.
+  Фасування без залишку можна вибрати — кнопка «Замовити».
+- `galleryImages` — велике фото `full` (запасне `card`), мініатюра `thumbnail` (запасне `card`);
+  фото без жодного розміру пропускається; `alt` порожній — назва товару.
+- `hasRichText` — опис без тексту (порожній абзац редактора) вважається порожнім.
+- Бренд веде на `/catalog?brand=<slug>`.
+
+## SEO ← `productSeo`, `productJsonLd`, `generateMetadata`
+
+- title — `seo.title` або «{Назва} — купити в Запоріжжі | My Pets Shop»; description —
+  `seo.description` або шаблон з брендом і ціною (`priceText`: «від …» для фасувань, «… ₴/кг»).
+- canonical — `/product/{slug}` без `?pack`; Open Graph — перше фото розміру `full`.
+- JSON-LD `Product` (name, sku, brand, description): фасування — `AggregateOffer`
+  (lowPrice/highPrice, offerCount), інакше `Offer`; на вагу — ще `UnitPriceSpecification`
+  за 1 `KGM`. `availability` — `InStock` / `PreOrder`. Ціни — гривні рядком з 2 знаками.
+  Без фото поле `image` не пишеться (порожній масив Rich Results вважає помилкою). `<` екранується.
+
+## Компоненти ← `src/components/product/`, тексти — `src/config/product.ts`
+
+- `BuyBox` (клієнтський): бренд, H1, артикул обраного фасування/товару, наявність, фасування
+  або вага, ціна (для фасування — ще «… ₴ за кг/л»), кількість, кнопка, «обране», блок
+  доставки (`deliveryOptions`). Отримує з сервера лише потрібні поля й `initialPackSku`.
+- Вибір фасування пише `?pack` через `window.history.replaceState` — без серверного рендеру,
+  інші параметри URL зберігаються.
+- `PackPicker` — нативні radio в `fieldset role="radiogroup"`. Кількість — `Stepper`, 1…`MAX_QUANTITY`
+  (залишком не обмежується: наявність підтверджує менеджер).
+- Мобільна липка панель (ціна + кнопка) з атрибутом `data-sticky-buy`; layout додає `body`
+  нижній відступ, коли такий елемент є (`has-[[data-sticky-buy]]`).
+- `WeightPicker`: швидкі кнопки, поле грамів (застосовується на blur/Enter через
+  `normalizeGrams`, підказка «Округлили до …» в `aria-live`), −/+ на `stepGrams`, «мін. … · крок … г».
+  Стартова вага — 500 г, якщо дозволено, інакше мінімум. Під сумою — `weightNote`.
+- `ProductGallery`: до 6 фото, тон фону — за id товару; ←/→ на головному фото гортають;
+  мініатюри — кнопки з `aria-current`. Фото — спільний `ProductImage` (`inset="page"`).
+- `ProductTabs` — WAI-ARIA Tabs (←/→, Home/End); усі панелі в HTML з сервера, неактивні `hidden`.
+
+## Вага й ціна за одиницю ← `src/lib/weight.ts`
+
+- `MAX_GRAMS` = 10 000 — більше на одну позицію не продається.
+- Межі: мінімум — `minGrams`, вирівняний вгору до кроку; максимум — `MAX_GRAMS`, вирівняний вниз.
+- `normalizeGrams` — округлення до найближчого кратного `stepGrams`, потім обмеження межами;
+  не число — мінімум. `parseGrams` — лише цифри (пробіли ігноруються), інакше `null`.
+- `quickWeights` — з 300/500/1000/2000 г лише ті, що в межах і кратні кроку.
+- `formatWeight`: «750 г», «1,25 кг», «2 кг».
+- `weightTotalKopiyky` = `Math.round(ціна за кг × г / 1000)`.
+- `unitPriceKopiyky(price, packAmount, packUnit)` — `round(price × 1000 / packAmount)` за `кг`
+  (`g`) чи `л` (`ml`); нема обсягу — `null`. `formatUnitPrice` → «344,50 ₴ за кг».
+
+## Кошик у браузері ← `src/lib/cart/cart.ts` (логіка), `src/lib/cart/store.ts` (стан)
+
+- Сторінки `/cart` нема (наступне завдання): посилання з шапки й тосту поки ведуть на 404.
+- Позиція `CartItem`: `sku` (ключ: артикул фасування або товару), `productId`, `slug`, `title`,
+  `packLabel`, `image`, `priceKopiyky`, `preorder`; далі `unit: "piece"` + `quantity` або
+  `unit: "kg"` + `grams`, `minGrams`, `stepGrams`.
+- **Ціни в кошику — лише для показу** (на момент додавання; для `kg` — за 1 кг). При оформленні
+  сервер має перерахувати все за `sku`.
+- `addItem` — той самий `sku` зливається: кількість/вага сумуються в межах (`MAX_QUANTITY` = 99;
+  вага — `normalizeGrams`), решта полів оновлюється, `preorder` лишається `true`, якщо був.
+  `setQuantity` ≤ 0 — видаляє. `cartCount` — кількість позицій (не штук). `cartSubtotalKopiyky` —
+  сума `lineTotalKopiyky` (на вагу — `weightTotalKopiyky`).
+- «Замовити» (нема залишку) додає позицію з `preorder: true`.
+- `parseCart`: пошкоджений JSON — порожній кошик; невалідні позиції відкидаються, кількість/вага
+  нормалізуються, дублікати `sku` зливаються.
+- Стор: `useCart()`, `addToCart(item)` (також сповіщає `onCartAdded`-слухачів — тост).
+
+## Обране ← `src/lib/favorites/favorites.ts`, `src/lib/favorites/store.ts`
+
+- Масив id товарів (рядки), без дублікатів, не більше `MAX_FAVORITES` = 200 (найстаріше випадає).
+- `useFavorite(productId)` → `[isFav, toggle]`; кнопка — `FavoriteButton` (`variant` `card` | `page`,
+  `aria-pressed`). Сторінки `/favorites` поки нема.
+
+## Формат localStorage
+
+| Ключ | Значення |
+| :-- | :-- |
+| `mps-cart-v1` | `{"items": CartItem[]}` (`serializeCart`) |
+| `mps-favorites-v1` | `string[]` — id товарів |
+
+## `createLocalStore` ← `src/lib/localStore.ts`
+
+- Спільна основа для `useSyncExternalStore`: `subscribe`, `getSnapshot`, `getServerSnapshot`, `update`.
+- Знімок стабільний, поки сирий рядок у сховищі не змінився (кеш за рядком).
+- Серверний знімок — порожнє значення: до гідратації шапка показує «Кошик», серце — порожнє,
+  без помилки гідратації.
+- Подія `storage` (свій ключ або `key === null`) — синхронізація між вкладками.
+- localStorage недоступний або кидає (приватний режим, переповнення) — стан живе в пам'яті вкладки.

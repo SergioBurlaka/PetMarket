@@ -38,7 +38,10 @@ paths:
   `src/migrations/` (`migrationDir`), застосування — `npm run migrate`.
 - Міграції: `20261201_173252_initial`, `20261201_190241_categories_home_fields`
   (`categories.short_name`, `categories.show_on_home`), `20261201_214038_products_catalog_fields`
-  (похідні поля товару `min_price_kopiyky`, `in_stock`, `has_discount`, `sort_weight` з індексами).
+  (похідні поля товару `min_price_kopiyky`, `in_stock`, `has_discount`, `sort_weight` з індексами),
+  `20261202_123141_product_pack_amount_weight_step` (`products_variants.pack_amount`/`pack_unit`,
+  default `step_grams` = 10 і бекфіл `step_grams = 10` для всіх товарів `kg`; `down` повертає
+  default 100, але старі кроки не відновлює — вони ніде не збережені).
 - Бекфіл даних у міграції — чистим SQL, а не `payload.update`: міграція не залежить від
   майбутньої схеми й валідації і не чіпає `updated_at` (від нього залежить сортування
   «популярні»). Бекфіл похідних полів повторює правила `src/lib/productDerived.ts`.
@@ -47,7 +50,7 @@ paths:
 
 - `npm run build` не потребує БД: жодна сторінка не читає Payload під час збирання.
   Сторінки, що читають Payload, робити динамічними (`await connection()`, як layout сайту,
-  головна й каталог), а не статичними; `generateMetadata`, що читає Payload, — теж.
+  головна, каталог і сторінка товару), а не статичними; `generateMetadata`, що читає Payload, — теж.
 
 ## Seed ← `src/seed/index.ts`, дані — `src/seed/data.ts`
 
@@ -63,6 +66,9 @@ paths:
 - Товари: `status` за замовчуванням `published`, `unit` — `piece`; фасування зберігають
   наявні `id` (`keepVariantIds`, зіставлення за `sku`) — інакше журнал складу отримав би
   «списання + надходження» на кожен повторний seed.
+- Товари на вагу — `stepGrams: 10`; усі фасування мають `packAmount`/`packUnit` (наповнювачі — `ml`).
+  Опис у `data.ts` — простий текст (абзаци через порожній рядок), `lexicalFromText` перетворює
+  його на документ Lexical; є лише в частини товарів (PM-0001, PM-0004, PM-0005).
 - Категорії: `shortName` і `showOnHome` пишуться явно (`?? null` / `?? false`, дочірні —
   завжди `false`), щоб повторний seed повертав плитки головної до стану з `data.ts`.
 - `siteSettings` — з `siteSettings` у `src/seed/data.ts`.

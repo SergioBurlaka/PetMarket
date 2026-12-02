@@ -49,6 +49,21 @@ function keepVariantIds(variants: data.ProductSeed["variants"], existing: SeedDo
   }));
 }
 
+/** Простий текст → документ Lexical (поле richText): кожен абзац через порожній рядок — окремий paragraph */
+function lexicalFromText(text: string | undefined) {
+  if (!text) return null;
+  const paragraphs = text.split(/\n{2,}/).map((p) => ({
+    type: "paragraph",
+    version: 1,
+    direction: "ltr" as const,
+    format: "" as const,
+    indent: 0,
+    textFormat: 0,
+    children: [{ type: "text", version: 1, text: p.trim(), format: 0, detail: 0, mode: "normal", style: "" }],
+  }));
+  return { root: { type: "root", version: 1, direction: "ltr" as const, format: "" as const, indent: 0, children: paragraphs } };
+}
+
 async function seedAdmin(payload: Payload) {
   const email = process.env.SEED_ADMIN_EMAIL;
   const password = process.env.SEED_ADMIN_PASSWORD;
@@ -121,6 +136,7 @@ for (const store of data.stores) {
 for (const product of data.products) {
   await upsert(payload, "products", { sku: { equals: product.sku } }, (existing) => ({
     ...product,
+    description: lexicalFromText(product.description),
     variants: keepVariantIds(product.variants, existing),
     status: product.status ?? "published",
     unit: product.unit ?? "piece",

@@ -4,6 +4,7 @@
 export const PRODUCT_CARD_SELECT = {
   title: true,
   slug: true,
+  sku: true,
   unit: true,
   priceKopiyky: true,
   oldPriceKopiyky: true,

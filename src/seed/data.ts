@@ -131,8 +131,18 @@ export type ProductSeed = {
   badges?: Badge[];
   promoLabel?: string;
   composition?: string;
+  /** Опис простим текстом; абзаци — через порожній рядок (у Lexical перетворює seed) */
+  description?: string;
   status?: "draft" | "published";
-  variants?: { label: string; sku: string; priceKopiyky: number; stockQuantity: number }[];
+  variants?: {
+    label: string;
+    sku: string;
+    priceKopiyky: number;
+    stockQuantity: number;
+    /** Обсяг фасування в г або мл — для ціни за кг / л */
+    packAmount?: number;
+    packUnit?: "g" | "ml";
+  }[];
 };
 
 export const products: ProductSeed[] = [
@@ -147,9 +157,11 @@ export const products: ProductSeed[] = [
     priceKopiyky: 18900,
     stockQuantity: 25000,
     minGrams: 200,
-    stepGrams: 100,
+    stepGrams: 10,
     badges: ["hit"],
     composition: "Курка, рис, кукурудза, жир птиці, вітаміни та мінерали.",
+    description:
+      "Повнораціонний сухий корм для дорослих котів. Можна взяти стільки, скільки потрібно, — зручно, щоб спробувати корм перед покупкою великої пачки.\n\nДенну норму розділіть на 2–3 годування; свіжа вода має бути доступна завжди.",
   },
   {
     title: "Сухий корм для собак середніх порід, на вагу",
@@ -160,6 +172,7 @@ export const products: ProductSeed[] = [
     unit: "kg",
     priceKopiyky: 14500,
     stockQuantity: 40000,
+    stepGrams: 10,
     badges: ["new"],
   },
   {
@@ -171,7 +184,7 @@ export const products: ProductSeed[] = [
     priceKopiyky: 4500,
     stockQuantity: 30000,
     minGrams: 1000,
-    stepGrams: 500,
+    stepGrams: 10,
   },
 
   // З варіантами фасування: ціна й залишок — у варіантах
@@ -184,9 +197,12 @@ export const products: ProductSeed[] = [
     priceKopiyky: 32900,
     stockQuantity: 0,
     badges: ["hit"],
+    composition: "Птиця, рис, кукурудза, рослинна клітковина, риб’ячий жир, вітаміни та мінерали.",
+    description:
+      "Повнораціонний сухий корм для стерилізованих котів. Помірна калорійність допомагає тримати вагу, а клітковина підтримує травлення.\n\nПереводьте на новий корм поступово, протягом 5–7 днів.",
     variants: [
-      { label: "400 г", sku: "PM-0004-0400", priceKopiyky: 32900, stockQuantity: 8 },
-      { label: "2 кг", sku: "PM-0004-2000", priceKopiyky: 129900, stockQuantity: 3 },
+      { label: "400 г", sku: "PM-0004-0400", priceKopiyky: 32900, stockQuantity: 8, packAmount: 400, packUnit: "g" },
+      { label: "2 кг", sku: "PM-0004-2000", priceKopiyky: 129900, stockQuantity: 3, packAmount: 2000, packUnit: "g" },
     ],
   },
   {
@@ -199,9 +215,11 @@ export const products: ProductSeed[] = [
     stockQuantity: 0,
     badges: ["promo"],
     promoLabel: "3+1",
+    description:
+      "Силікагелевий наповнювач без запаху добре вбирає вологу й тримає запахи. Достатньо додавати свіжий наповнювач і раз на 2–3 тижні повністю міняти вміст лотка.",
     variants: [
-      { label: "3,8 л", sku: "PM-0005-38", priceKopiyky: 24900, stockQuantity: 12 },
-      { label: "7,6 л", sku: "PM-0005-76", priceKopiyky: 44900, stockQuantity: 0 },
+      { label: "3,8 л", sku: "PM-0005-38", priceKopiyky: 24900, stockQuantity: 12, packAmount: 3800, packUnit: "ml" },
+      { label: "7,6 л", sku: "PM-0005-76", priceKopiyky: 44900, stockQuantity: 0, packAmount: 7600, packUnit: "ml" },
     ],
   },
 
@@ -260,6 +278,7 @@ export const products: ProductSeed[] = [
     priceKopiyky: 18600,
     stockQuantity: 12000,
     minGrams: 200,
+    stepGrams: 10,
   },
   {
     title: "Сухий корм для собак великих порід",
@@ -270,8 +289,8 @@ export const products: ProductSeed[] = [
     priceKopiyky: 89900,
     stockQuantity: 0,
     variants: [
-      { label: "4 кг", sku: "PM-0028-04", priceKopiyky: 89900, stockQuantity: 5 },
-      { label: "15 кг", sku: "PM-0028-15", priceKopiyky: 289900, stockQuantity: 1 },
+      { label: "4 кг", sku: "PM-0028-04", priceKopiyky: 89900, stockQuantity: 5, packAmount: 4000, packUnit: "g" },
+      { label: "15 кг", sku: "PM-0028-15", priceKopiyky: 289900, stockQuantity: 1, packAmount: 15000, packUnit: "g" },
     ],
   },
   { title: "Сухий корм для цуценят дрібних порід, 2 кг", sku: "PM-0029", category: "food", animals: ["dog"], brand: "royal-canin", priceKopiyky: 64900, stockQuantity: 7, badges: ["new"] },
@@ -288,7 +307,7 @@ export const products: ProductSeed[] = [
     priceKopiyky: 9900,
     stockQuantity: 50,
     minGrams: 500,
-    stepGrams: 500,
+    stepGrams: 10,
   },
   { title: "Корм для хвилястих папуг з фруктами, 1 кг", sku: "PM-0034", category: "food", animals: ["parrot"], priceKopiyky: 13900, stockQuantity: 14 },
   { title: "Корм для великих папуг, 750 г", sku: "PM-0035", category: "food", animals: ["parrot"], priceKopiyky: 18900, stockQuantity: 0 },
