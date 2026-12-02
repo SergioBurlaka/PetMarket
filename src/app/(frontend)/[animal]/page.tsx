@@ -3,12 +3,14 @@ import { connection } from "next/server";
 
 import { CatalogView } from "@/components/catalog/CatalogView";
 import { CategoryTiles } from "@/components/catalog/Subnav";
+import { StaffEditTarget } from "@/components/staff/StaffContext";
 import { animalPageTitles } from "@/config/catalog";
 import type { RawSearchParams } from "@/lib/catalog/params";
 import { toneAt } from "@/lib/homeView";
 import { iconOr } from "@/components/Icon";
 import { getCatalogData } from "@/lib/queries/catalog";
 import { getAnimals, getSite } from "@/lib/queries/site";
+import { adminEditUrl } from "@/lib/staff";
 
 import { assertPageExists, catalogMetadata, readFilters } from "../catalog/shared";
 
@@ -49,17 +51,20 @@ export default async function AnimalPage({ params, searchParams }: Props) {
   }));
 
   return (
-    <CatalogView
-      title={titleOf(animal)}
-      breadcrumbs={[
-        { name: "Головна", href: "/" },
-        { name: animal.name, href: basePath },
-      ]}
-      basePath={basePath}
-      filters={filters}
-      data={data}
-      phone={site.phone}
-      subnav={<CategoryTiles items={tiles} />}
-    />
+    <>
+      <StaffEditTarget href={adminEditUrl("animal", animal.id)} label="тварину" />
+      <CatalogView
+        title={titleOf(animal)}
+        breadcrumbs={[
+          { name: "Головна", href: "/" },
+          { name: animal.name, href: basePath },
+        ]}
+        basePath={basePath}
+        filters={filters}
+        data={data}
+        phone={site.phone}
+        subnav={<CategoryTiles items={tiles} />}
+      />
+    </>
   );
 }

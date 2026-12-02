@@ -9,6 +9,7 @@ import { ProductCard } from "@/components/ProductCard";
 import { BuyBox } from "@/components/product/BuyBox";
 import { ProductGallery } from "@/components/product/ProductGallery";
 import { type ProductTab, ProductTabs } from "@/components/product/ProductTabs";
+import { StaffEditTarget } from "@/components/staff/StaffContext";
 import { deliveryTab, helpAside } from "@/config/product";
 import { ancestry, categoryHref } from "@/lib/catalog/categoryTree";
 import type { RawSearchParams } from "@/lib/catalog/params";
@@ -18,6 +19,7 @@ import { getCategoryTree } from "@/lib/queries/catalog";
 import { getProductBySlug, getSimilarProducts } from "@/lib/queries/product";
 import { getSite } from "@/lib/queries/site";
 import { absoluteUrl } from "@/lib/siteUrl";
+import { adminEditUrl } from "@/lib/staff";
 
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<RawSearchParams> };
 
@@ -105,6 +107,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
         // «<» екрануємо, щоб назва товару не могла закрити тег script
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
+      <StaffEditTarget href={adminEditUrl("product", product.id)} label="товар" />
       <Breadcrumbs items={crumbs} />
 
       <div className="grid items-start gap-8 pt-4 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-12">
