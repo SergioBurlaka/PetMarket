@@ -183,6 +183,8 @@ describe("productJsonLd", () => {
   it("поштучно без залишку — Offer, PreOrder", () => {
     const ld = productJsonLd(toProductPage({ ...base, stockQuantity: 0 }), abs);
     expect(ld.offers).toMatchObject({ "@type": "Offer", price: "129.50", availability: "https://schema.org/PreOrder" });
+    // Без фото поля image немає зовсім (порожній масив — помилка для Rich Results)
+    expect(ld).not.toHaveProperty("image");
   });
 });
 

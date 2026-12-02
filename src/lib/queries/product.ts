@@ -56,6 +56,7 @@ export const getProductBySlug = cached(
       },
       populate: {
         brands: { name: true, slug: true },
+        // На depth 1 Payload однаково підтягує категорію — беремо мінімум полів; сторінці потрібен лише id
         categories: { slug: true },
         media: { alt: true, sizes: { thumbnail: sizeFields, card: sizeFields, full: sizeFields } },
       },
@@ -75,7 +76,7 @@ async function loadCards(categoryIds: number[], excludeId: string): Promise<Prod
     where: { and: [PUBLISHED, { category: { in: categoryIds } }, { id: { not_equals: Number(excludeId) } }] },
     // Спершу популярні, як у каталозі за замовчуванням
     sort: ["-sortWeight", "-updatedAt", "id"],
-    limit: SIMILAR_LIMIT + 1,
+    limit: SIMILAR_LIMIT,
     depth: 1,
     select: PRODUCT_CARD_SELECT,
     populate: PRODUCT_CARD_POPULATE,

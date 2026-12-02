@@ -98,7 +98,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
   const jsonLd = productJsonLd(product, absoluteUrl);
 
   return (
-    <main className="mx-auto max-w-[1360px] px-4 pb-24 sm:px-6 lg:pb-0">
+    <main className="mx-auto max-w-[1360px] px-4 sm:px-6">
       <script
         type="application/ld+json"
         // «<» екрануємо, щоб назва товару не могла закрити тег script
@@ -108,7 +108,10 @@ export default async function ProductPage({ params, searchParams }: Props) {
 
       <div className="grid items-start gap-8 pt-4 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-12">
         <ProductGallery images={product.images} title={product.title} badge={product.badge} toneIndex={Number(product.id)} />
-        <BuyBox product={product} image={product.images[0]?.thumb.url ?? null} initialPackSku={initialPackSku} />
+        {/* У клієнтський компонент — лише потрібні поля: опис (Lexical) уже відрендерений на сервері */}
+        <BuyBox
+          product={{ id: product.id, slug: product.slug, title: product.title, sku: product.sku, brand: product.brand, sale: product.sale }}
+          image={product.images[0]?.thumb.url ?? null} initialPackSku={initialPackSku} />
       </div>
 
       <section aria-label="Про товар" className="flex flex-wrap items-start gap-10 pt-14">

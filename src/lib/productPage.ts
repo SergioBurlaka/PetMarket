@@ -259,7 +259,8 @@ export function productJsonLd(view: ProductPageView, absolute: (path: string) =>
     "@type": "Product",
     name: view.title,
     sku: view.sku,
-    image: view.images.map((i) => absolute(i.full.url)),
+    // Порожній масив image Rich Results вважає помилкою — без фото поле не пишемо
+    ...(view.images.length > 0 ? { image: view.images.map((i) => absolute(i.full.url)) } : {}),
     ...(view.brand ? { brand: { "@type": "Brand", name: view.brand.name } } : {}),
     description: productSeo(view).description,
     offers,

@@ -24,6 +24,7 @@ type ProductCardProps = {
 };
 
 export function ProductCard({ product: p, tone, imageSizes }: ProductCardProps) {
+  const quick = p.quickAdd;
   const label = p.inStock ? "У кошик" : "Замовити";
   const buttonClass = `flex h-11 items-center gap-2 whitespace-nowrap rounded-full px-4.5 text-sm font-semibold ${
     p.inStock ? "bg-navy text-white hover:bg-navy/90" : "bg-lavender text-navy hover:bg-lavender-line"
@@ -58,7 +59,7 @@ export function ProductCard({ product: p, tone, imageSizes }: ProductCardProps) 
           {p.oldPrice && <s className="text-[13px] text-subtle">{p.oldPrice}</s>}
           <span className={`text-xl font-bold ${p.oldPrice ? "text-coral-ink" : ""}`}>{p.price}</span>
         </span>
-        {p.quickAdd ? (
+        {quick ? (
           <button
             type="button"
             className={buttonClass}
@@ -66,13 +67,13 @@ export function ProductCard({ product: p, tone, imageSizes }: ProductCardProps) 
               addToCart({
                 unit: "piece",
                 quantity: 1,
-                sku: p.quickAdd!.sku,
+                sku: quick.sku,
                 productId: p.id,
-                slug: p.quickAdd!.slug,
+                slug: quick.slug,
                 title: p.title,
                 packLabel: null,
                 image: p.image?.url ?? null,
-                priceKopiyky: p.quickAdd!.priceKopiyky,
+                priceKopiyky: quick.priceKopiyky,
                 preorder: !p.inStock,
               })
             }

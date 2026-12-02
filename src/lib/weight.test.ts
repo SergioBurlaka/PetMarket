@@ -4,6 +4,7 @@ import {
   formatUnitPrice,
   formatWeight,
   MAX_GRAMS,
+  maxWeight,
   minWeight,
   normalizeGrams,
   parseGrams,
@@ -26,6 +27,11 @@ describe("normalizeGrams", () => {
     expect(normalizeGrams(30, rules)).toBe(100);
     expect(normalizeGrams(0, rules)).toBe(100);
     expect(normalizeGrams(25_000, rules)).toBe(MAX_GRAMS);
+  });
+
+  it("максимум вирівнюється до кроку вниз", () => {
+    expect(maxWeight(rules)).toBe(MAX_GRAMS);
+    expect(maxWeight({ minGrams: 100, stepGrams: 300 })).toBe(9900);
   });
 
   it("мінімум, не кратний кроку, вирівнюється вгору", () => {

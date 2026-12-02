@@ -5,7 +5,7 @@
 
 import { useId, useState } from "react";
 
-import { formatWeight, MAX_GRAMS, minWeight, normalizeGrams, parseGrams, quickWeights, type WeightRules } from "@/lib/weight";
+import { formatWeight, maxWeight, minWeight, normalizeGrams, parseGrams, quickWeights, type WeightRules } from "@/lib/weight";
 
 import { Stepper } from "./Stepper";
 
@@ -39,6 +39,7 @@ export function WeightPicker({ rules, grams, onChange }: WeightPickerProps) {
   };
 
   const min = minWeight(rules);
+  const max = maxWeight(rules);
   const quick = quickWeights(rules);
 
   return (
@@ -70,7 +71,7 @@ export function WeightPicker({ rules, grams, onChange }: WeightPickerProps) {
           onDecrement={() => apply(normalizeGrams(grams - rules.stepGrams, rules))}
           onIncrement={() => apply(normalizeGrams(grams + rules.stepGrams, rules))}
           canDecrement={grams > min}
-          canIncrement={grams < MAX_GRAMS}
+          canIncrement={grams < max}
         >
           <label htmlFor={inputId} className="flex items-baseline gap-1 px-2">
             <span className="sr-only">Вага в грамах</span>

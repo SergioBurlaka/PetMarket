@@ -2,10 +2,9 @@
 
 // Блок купівлі сторінки товару: бренд, назва, артикул і наявність, фасування або вага,
 // ціна, кількість, «У кошик» / «Замовити», «обране», доставка.
-// Обране фасування — у ?pack={sku} (router.replace), щоб посиланням можна було поділитися.
+// Обране фасування — у ?pack={sku}, щоб посиланням можна було поділитися.
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { deliveryOptions, weightNote } from "@/config/product";
@@ -35,8 +34,6 @@ const startGrams = (sale: Extract<Sale, { kind: "weight" }>) => normalizeGrams(M
 
 export function BuyBox({ product, image, initialPackSku }: BuyBoxProps) {
   const { sale } = product;
-  const router = useRouter();
-  const pathname = usePathname();
 
   const packs = sale.kind === "packs" ? sale.packs : [];
   const [packSku, setPackSku] = useState(initialPackSku);
@@ -56,7 +53,11 @@ export function BuyBox({ product, image, initialPackSku }: BuyBoxProps) {
 
   const choosePack = (sku: string) => {
     setPackSku(sku);
-    router.replace(`${pathname}?pack=${encodeURIComponent(sku)}`, { scroll: false });
+    // history.replaceState, а не router.replace: Next синхронізує URL зі своїм роутером без
+    // повторного серверного рендеру — фасування вже вибране на клієнті. Інші параметри (utm_*) зберігаються.
+    const url = new URL(window.location.href);
+    url.searchParams.set("pack", sku);
+    window.history.replaceState(null, "", url);
   };
 
   const cartItem = (): CartItem => {
@@ -185,7 +186,7 @@ export function BuyBox({ product, image, initialPackSku }: BuyBoxProps) {
       </ul>
 
       {/* Мобільний: ціна й кнопка завжди під рукою внизу екрана */}
-      <div className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-4 border-t border-line bg-white px-4 py-3 lg:hidden">
+      <div data-sticky-buy className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-4 border-t border-line bg-white px-4 py-3 lg:hidden">
         <span className="flex flex-col leading-tight">
           <span className="text-[13px] text-subtle">
             {sale.kind === "weight" ? formatWeight(grams) : `${quantity} шт`}
@@ -203,9 +204,10 @@ type PackPickerProps = { packs: Pack[]; selected: string; onSelect: (sku: string
 /** Фасування картками-радіо: нативні radio дають ←/→ і Tab без власного коду */
 function PackPicker({ packs, selected, onSelect }: PackPickerProps) {
   return (
-    <fieldset className="flex flex-col gap-2.5">
+    // fieldset з legend — уже підписана група; role="radiogroup" уточнює її тип без повторного оголошення
+    <fieldset role="radiogroup" className="flex flex-col gap-2.5">
       <legend className="mb-2.5 text-[15px] font-bold">Фасування</legend>
-      <div role="radiogroup" aria-label="Фасування" className="flex flex-wrap gap-2.5">
+      <div className="flex flex-wrap gap-2.5">
         {packs.map((p) => {
           const isSelected = p.sku === selected;
           return (

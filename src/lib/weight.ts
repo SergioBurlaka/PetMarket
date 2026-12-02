@@ -21,6 +21,9 @@ function bounds({ minGrams, stepGrams }: WeightRules): { min: number; max: numbe
 /** Найменша вага, яку можна купити (minGrams, вирівняний до кроку) */
 export const minWeight = (rules: WeightRules): number => bounds(rules).min;
 
+/** Найбільша вага, яку можна купити (MAX_GRAMS, вирівняний до кроку вниз) */
+export const maxWeight = (rules: WeightRules): number => bounds(rules).max;
+
 /**
  * Введена покупцем вага → допустима: округлення до найближчого кратного кроку,
  * потім обмеження мінімумом і MAX_GRAMS. Не число — мінімум.
