@@ -11,7 +11,7 @@ import { deliveryOptions, weightNote } from "@/config/product";
 import type { CartItem } from "@/lib/cart/cart";
 import { MAX_QUANTITY } from "@/lib/cart/cart";
 import { addToCart } from "@/lib/cart/store";
-import { formatPrice } from "@/lib/format";
+import { bindUnits, formatPrice } from "@/lib/format";
 import type { Pack, ProductPageView, Sale } from "@/lib/productPage";
 import { formatUnitPrice, formatWeight, normalizeGrams, weightTotalKopiyky } from "@/lib/weight";
 
@@ -105,7 +105,7 @@ export function BuyBox({ product, image, initialPackSku }: BuyBoxProps) {
           ) : (
             <span className="text-[15px] font-semibold text-subtle">{product.brand.name}</span>
           ))}
-        <h1 className="text-[28px] font-bold leading-tight tracking-[-0.5px] sm:text-4xl">{product.title}</h1>
+        <h1 className="text-[28px] font-bold leading-tight tracking-[-0.5px] sm:text-4xl">{bindUnits(product.title)}</h1>
         <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-subtle">
           <span>Артикул: {current.sku}</span>
           <span className={`flex items-center gap-1 font-semibold ${current.inStock ? "text-success" : "text-subtle"}`}>
@@ -225,7 +225,7 @@ function PackPicker({ packs, selected, onSelect }: PackPickerProps) {
                 onChange={() => onSelect(p.sku)}
                 className="sr-only"
               />
-              <span className="text-base font-bold">{p.label}</span>
+              <span className="text-base font-bold">{bindUnits(p.label)}</span>
               <span className="flex flex-wrap items-baseline gap-x-1.5 text-[15px] text-navy">
                 {formatPrice(p.priceKopiyky)}
                 {p.oldPriceKopiyky && <s className="text-[13px] text-subtle">{formatPrice(p.oldPriceKopiyky)}</s>}

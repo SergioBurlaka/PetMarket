@@ -83,7 +83,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
     getCategoryTree(),
     getSite(),
     searchParams,
-    product.categoryId === null ? [] : getSimilarProducts(product.id, product.categoryId),
+    product.categoryId === null ? [] : getSimilarProducts(product.id, product.categoryId, product.animalIds),
   ]);
 
   // Крихти й JSON-LD BreadcrumbList будуються з одного списку — URL у розмітці й на сторінці збігаються
@@ -98,7 +98,8 @@ export default async function ProductPage({ params, searchParams }: Props) {
   const jsonLd = productJsonLd(product, absoluteUrl);
 
   return (
-    <main className="mx-auto max-w-[1360px] px-4 sm:px-6">
+    // pb-16 — відступ перед підвалом, як у каталозі
+    <main className="mx-auto max-w-[1360px] px-4 pb-16 sm:px-6">
       <script
         type="application/ld+json"
         // «<» екрануємо, щоб назва товару не могла закрити тег script
@@ -138,9 +139,16 @@ export default async function ProductPage({ params, searchParams }: Props) {
           <h2 id="similar-title" className="mb-6 text-[28px] font-bold sm:text-[30px]">
             Схожі товари
           </h2>
-          <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-5 lg:gap-x-5">
+          {/* 5 колонок лише від xl — інакше ціна й кнопка в картці не вміщаються в рядок.
+              На 4 колонках 5-та картка ховається, щоб не висіла сама в другому ряду */}
+          <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-4 lg:gap-x-5 xl:grid-cols-5 lg:max-xl:[&>*:nth-child(5)]:hidden">
             {similar.map((p, i) => (
-              <ProductCard key={p.id} product={p} tone={toneAt(i)} imageSizes="(min-width: 1024px) 260px, (min-width: 640px) 33vw, 50vw" />
+              <ProductCard
+                key={p.id}
+                product={p}
+                tone={toneAt(i)}
+                imageSizes="(min-width: 1280px) 260px, (min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
+              />
             ))}
           </div>
         </section>

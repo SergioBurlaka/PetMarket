@@ -31,17 +31,30 @@ paths:
 - Вкладки «Опис» (`RichText` з `@payloadcms/richtext-lexical/react`), «Склад», «Доставка і
   оплата» (`deliveryTab`): порожні опис/склад — без вкладки.
 - Бічна плашка `helpAside` — лише якщо в `siteSettings` є телефон.
-- «Схожі товари» — спільний `ProductCard`; порожньо — секції нема.
+- «Схожі товари» — спільний `ProductCard`; порожньо — секції нема. Сітка `grid-cols-2` →
+  `sm:grid-cols-3` → `lg:grid-cols-4` → `xl:grid-cols-5` (на 5 колонках у `lg` ціна й кнопка
+  картки не вміщаються); між `lg` і `xl` 5-та картка схована, щоб не висіла сама в другому ряду.
+- `<main>` має `pb-16` — відступ перед підвалом, як у каталозі.
+- Назва (H1) і підписи фасувань (`PackPicker`) показуються через `bindUnits` (`home-and-cache.md`,
+  «View-моделі»); SEO, JSON-LD і дані кошика — без змін.
 
 ## Дані ← `src/lib/queries/product.ts`
 
 - `getProductBySlug(slug)` — опублікований товар (`PUBLISHED` + `slug`), лише потрібні поля;
-  категорія — лише id. Ключ `product:bySlug`, теги `products`, `brands` (`media` скидає
-  `products`). Окремого тегу на товар модуль кешу не має: будь-яка зміна товарів скидає всі записи.
-- `getSimilarProducts(productId, categoryId)` — до `SIMILAR_LIMIT` = 5 опублікованих з тієї ж
-  категорії, крім поточного, сортування як «популярні» (`-sortWeight`, `-updatedAt`, `id`);
-  менше 3 — доповнення з батьківської категорії з усіма її нащадками (`descendantIds`), без
-  повторів (`pickSimilar`). Ключ `product:similar`, теги `products`, `brands`, `animals`, `categories`.
+  категорія й тварини — лише id. Ключ `product:bySlug`, теги `products`, `brands`, `categories`,
+  `animals` — усі колекції з `populate` (`media` скидає `products`). Окремого тегу на товар
+  модуль кешу не має: будь-яка зміна товарів скидає всі записи.
+- `getSimilarProducts(productId, categoryId, animalIds)` — до `SIMILAR_LIMIT` = 5 опублікованих
+  з тієї ж категорії, крім поточного, **для тих самих тварин** (хоча б однієї з
+  `ProductPageView.animalIds`): котячий корм не радить корм для папуг. Сортування як «популярні»
+  (`-sortWeight`, `-updatedAt`, `id`); менше `SIMILAR_MIN` = 3 — доповнення з батьківської
+  категорії з усіма її нащадками (`descendantIds`) з тим самим фільтром тварин, без повторів
+  (`pickSimilar`). Умова — `similarProductsWhere(categoryIds, excludeId, animalIds)`
+  (`src/lib/queries/filters.ts`): `animals in animalIds`; товар без тварин — без цієї умови.
+  Ключ `product:similar` (аргументи з БД, не з URL — набір ключів скінченний), теги `products`,
+  `brands`, `animals`, `categories`.
+- Наслідок: категорія верхнього рівня (батька нема) з малою кількістю товарів для цієї тварини
+  дає менше 3 карток — аж до однієї.
 - **Обмеження:** ключ `getProductBySlug` містить довільний slug з URL — кожен невідомий slug
   кешує `null` до години (`SAFETY_REVALIDATE_SECONDS`). Кеш росте від запитів до неіснуючих
   адрес (на відміну від ціни в каталозі, яку не кешують).
@@ -61,6 +74,7 @@ paths:
   фото без жодного розміру пропускається; `alt` порожній — назва товару.
 - `hasRichText` — опис без тексту (порожній абзац редактора) вважається порожнім.
 - Бренд веде на `/catalog?brand=<slug>`.
+- `animalIds` — id тварин товару (для «Схожих»), без тварин — `[]`.
 
 ## SEO ← `productSeo`, `productJsonLd`, `generateMetadata`
 
@@ -118,6 +132,8 @@ paths:
 - `parseCart`: пошкоджений JSON — порожній кошик; невалідні позиції відкидаються, кількість/вага
   нормалізуються, дублікати `sku` зливаються.
 - Стор: `useCart()`, `addToCart(item)` (також сповіщає `onCartAdded`-слухачів — тост).
+  Текст тосту (`CartToast`: назва + фасування чи вага) — через `bindUnits`; `title` у кошику
+  зберігається без змін.
 
 ## Обране ← `src/lib/favorites/favorites.ts`, `src/lib/favorites/store.ts`
 

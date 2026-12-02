@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
 
 import type { CartItem } from "@/lib/cart/cart";
 import { onCartAdded } from "@/lib/cart/store";
+import { bindUnits } from "@/lib/format";
 import { formatWeight } from "@/lib/weight";
 
 import { Icon } from "./Icon";
@@ -17,7 +18,7 @@ const TOAST_MS = 4000;
 
 const describe = (item: CartItem) => {
   const amount = item.unit === "kg" ? formatWeight(item.grams) : item.packLabel;
-  return amount ? `${item.title}, ${amount}` : item.title;
+  return bindUnits(amount ? `${item.title}, ${amount}` : item.title);
 };
 
 export function CartToast() {
