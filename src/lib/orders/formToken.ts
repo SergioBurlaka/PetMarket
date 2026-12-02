@@ -21,6 +21,9 @@ export function issueFormToken(secret: string, now: number): string {
   return `${now}.${sign(secret, now)}`;
 }
 
+/** Токен для сторінки /checkout — час поточного запиту */
+export const issueCheckoutFormToken = (): string => issueFormToken(formTokenSecret(), Date.now());
+
 export type FormTokenCheck = "ok" | "bad_token" | "too_fast";
 
 export function checkFormToken(token: string, secret: string, now: number, minFillMs = MIN_FILL_MS): FormTokenCheck {
