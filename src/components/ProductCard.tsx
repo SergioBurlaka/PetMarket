@@ -6,6 +6,7 @@
 import Link from "next/link";
 
 import { addToCart } from "@/lib/cart/store";
+import { bindUnits } from "@/lib/format";
 import type { Tone } from "@/lib/homeView";
 import type { ProductCardView } from "@/lib/productView";
 
@@ -43,10 +44,11 @@ export function ProductCard({ product: p, tone, imageSizes }: ProductCardProps) 
         <FavoriteButton productId={p.id} variant="card" />
       </div>
       <div className="flex flex-col gap-1.5">
-        {p.brand && <span className="text-[13px] text-subtle">{p.brand}</span>}
-        <h3 className="min-h-[43px] font-medium leading-snug">
-          <Link href={p.href} className="hover:text-navy">
-            {p.title}
+        {/* Рядок бренду є завжди (порожній — без бренду), а назва — рівно 2 рядки: картки в ряду однакові */}
+        <span className="min-h-5 truncate text-[13px] leading-5 text-subtle">{p.brand}</span>
+        <h3 className="line-clamp-2 min-h-[43px] font-medium leading-snug">
+          <Link href={p.href} title={p.title} className="hover:text-navy">
+            {bindUnits(p.title)}
           </Link>
         </h3>
         <span className={`flex items-center gap-1.5 text-[13px] ${p.inStock ? "text-success" : "text-subtle"}`}>
