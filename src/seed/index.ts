@@ -64,21 +64,34 @@ function lexicalFromText(text: string | undefined) {
   return { root: { type: "root", version: 1, direction: "ltr" as const, format: "" as const, indent: 0, children: paragraphs } };
 }
 
-async function seedAdmin(payload: Payload) {
+async function seedUser(
+  payload: Payload,
+  { email, password, role, name }: { email: string; password: string; role: "admin" | "manager"; name: string },
+) {
+  const { docs } = await payload.find({ collection: "users", where: { email: { equals: email } }, limit: 1 });
+  stats.users ??= { created: 0, updated: 0 };
+  if (docs[0]) {
+    // Пароль наявного користувача не перезаписуємо — його могли змінити в адмінці
+    await payload.update({ collection: "users", id: docs[0].id, data: { role }, context });
+    stats.users.updated++;
+  } else {
+    await payload.create({ collection: "users", data: { email, password, role, name }, context });
+    stats.users.created++;
+  }
+}
+
+/** Адміністратор (обов'язково) і тестовий менеджер (лише якщо задано обидві змінні) */
+async function seedStaff(payload: Payload) {
   const email = process.env.SEED_ADMIN_EMAIL;
   const password = process.env.SEED_ADMIN_PASSWORD;
   if (!email || !password) {
     throw new Error("Заповніть SEED_ADMIN_EMAIL і SEED_ADMIN_PASSWORD у .env (див. .env.example).");
   }
-  const { docs } = await payload.find({ collection: "users", where: { email: { equals: email } }, limit: 1 });
-  stats.users = { created: 0, updated: 0 };
-  if (docs[0]) {
-    // Пароль наявного адміна не перезаписуємо — його могли змінити в адмінці
-    await payload.update({ collection: "users", id: docs[0].id, data: { role: "admin" }, context });
-    stats.users.updated++;
-  } else {
-    await payload.create({ collection: "users", data: { email, password, role: "admin", name: "Адміністратор" }, context });
-    stats.users.created++;
+  await seedUser(payload, { email, password, role: "admin", name: "Адміністратор" });
+  const managerEmail = process.env.SEED_MANAGER_EMAIL;
+  const managerPassword = process.env.SEED_MANAGER_PASSWORD;
+  if (managerEmail && managerPassword) {
+    await seedUser(payload, { email: managerEmail, password: managerPassword, role: "manager", name: "Менеджер" });
   }
 }
 
@@ -124,7 +137,7 @@ function idOf(ids: Map<string, number>, slug: string, kind: string): number {
 
 const payload = await getPayload({ config });
 
-await seedAdmin(payload);
+await seedStaff(payload);
 const animalIds = await seedBySlug(payload, "animals", data.animals);
 const categoryIds = await seedCategories(payload);
 const brandIds = await seedBySlug(payload, "brands", data.brands);
