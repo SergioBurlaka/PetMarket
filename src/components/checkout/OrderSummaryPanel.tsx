@@ -15,9 +15,9 @@ import { formatWeight } from "@/lib/weight";
 import { ProductImage } from "../ProductImage";
 import { toneSoftBg } from "../tones";
 
-/** «2 кг × 1», «500 г», «× 3» */
+/** «2 кг × 1», «500 г», «4 шт» */
 const amountText = (item: CartItem) =>
-  item.unit === "kg" ? formatWeight(item.grams) : item.packLabel ? `${item.packLabel} × ${item.quantity}` : `× ${item.quantity}`;
+  item.unit === "kg" ? formatWeight(item.grams) : item.packLabel ? `${item.packLabel} × ${item.quantity}` : `${item.quantity} шт`;
 
 type OrderSummaryPanelProps = {
   items: CartItem[];

@@ -160,10 +160,8 @@ function CheckoutForm({ stores, formToken, items, onPlaced }: CheckoutFormProps)
       focusFirstError(clientErrors);
       return;
     }
-    if (unavailable.length > 0) {
-      setAlert({ kind: "error", text: checkoutTexts.unavailable });
-      return;
-    }
+    // Плашка про товари, яких немає в продажу, уже видна в панелі — другу не додаємо
+    if (unavailable.length > 0) return;
 
     submitting.current = true;
     setPending(true);
