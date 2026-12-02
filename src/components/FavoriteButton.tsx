@@ -8,7 +8,8 @@ import { useFavorite } from "@/lib/favorites/store";
 type FavoriteButtonProps = { productId: string; variant: "card" | "page" };
 
 const variantClass = {
-  card: "absolute right-2.5 top-2.5 size-11 bg-white",
+  // z-10 — над розтягнутим посиланням картки товару
+  card: "absolute right-2.5 top-2.5 z-10 size-11 bg-white",
   page: "size-14 shrink-0 border border-line-strong bg-white",
 };
 
