@@ -75,14 +75,16 @@ export function NovaPoshtaFields({ values, initial, errors, onChange, onSelectio
   const citySearch = useNpSearch<CitiesResponse>(manual || !cityQuery ? null : citiesUrl(cityQuery), { onUnavailable: goManual });
 
   // Пункти: усі пункти виду (без запиту — одразу, щоб знати, скільки їх) і пошук за введеним текстом
+  const warehouseScope = city ? `${city.ref}:${kind}` : "";
   const allWarehouses = useNpSearch<WarehousesResponse>(manual || !city ? null : warehousesUrl(city.ref, kind, ""), {
     delayMs: 0,
     onUnavailable: goManual,
+    scope: warehouseScope,
   });
   const warehouseQuery = city && !warehouse && warehouseInput.trim() ? warehouseInput.trim() : null;
   const warehouseSearch = useNpSearch<WarehousesResponse>(
     manual || !city || !warehouseQuery ? null : warehousesUrl(city.ref, kind, warehouseQuery),
-    { onUnavailable: goManual },
+    { onUnavailable: goManual, scope: warehouseScope },
   );
 
   // Живий регіон є в DOM завжди — інакше скрінрідер може не озвучити повідомлення, що з'явилось разом із ним
@@ -159,7 +161,9 @@ export function NovaPoshtaFields({ values, initial, errors, onChange, onSelectio
   // --- Пункт ---
   const all = dataOf(allWarehouses);
   const found = dataOf(warehouseSearch);
-  const warehouseOptions = !city || warehouse ? [] : warehouseQuery ? (found?.items ?? []) : all && all.total <= SHOW_ALL_MAX ? all.items : [];
+  // «Усі пункти одразу» — лише коли список повний (усі типи НП відповіли) і короткий
+  const showAll = Boolean(all && !all.partial && all.total <= SHOW_ALL_MAX);
+  const warehouseOptions = !city || warehouse ? [] : warehouseQuery ? (found?.items ?? []) : showAll && all ? all.items : [];
   let warehouseMessage: string | null = null;
   if (city && !warehouse) {
     if (warehouseQuery) {
@@ -171,6 +175,8 @@ export function NovaPoshtaFields({ values, initial, errors, onChange, onSelectio
       warehouseMessage = novaPoshtaTexts.searching;
     } else if (allWarehouses.status === "error") {
       warehouseMessage = novaPoshtaTexts.error;
+    } else if (all?.partial) {
+      warehouseMessage = novaPoshtaTexts.partial;
     } else if (all && all.total === 0) {
       warehouseMessage = novaPoshtaTexts.warehouseNotFound;
     } else if (all && all.total > SHOW_ALL_MAX) {

@@ -23,12 +23,17 @@ type Options = {
   delayMs?: number;
   /** НП недоступна (503 чи мережа двічі поспіль) — викликається з відповіді, не під час рендера */
   onUnavailable?: () => void;
+  /**
+   * Попередні дані показуються під час завантаження лише в межах тієї самої області
+   * (напр. «місто + вид пункту»): пункти старого міста не мають з'являтися під новим
+   */
+  scope?: string;
 };
 
 /** url = null — нічого не шукаємо */
-export function useNpSearch<T>(url: string | null, { delayMs = 300, onUnavailable }: Options = {}): NpSearch<T> {
+export function useNpSearch<T>(url: string | null, { delayMs = 300, onUnavailable, scope = "" }: Options = {}): NpSearch<T> {
   const [state, setState] = useState<{ url: string; result: NpResult<T> } | null>(null);
-  const [lastOk, setLastOk] = useState<T | null>(null);
+  const [lastOk, setLastOk] = useState<{ scope: string; data: T } | null>(null);
   const onUnavailableRef = useRef(onUnavailable);
   useEffect(() => {
     onUnavailableRef.current = onUnavailable;
@@ -46,7 +51,7 @@ export function useNpSearch<T>(url: string | null, { delayMs = 300, onUnavailabl
             return;
           }
           setState({ url, result });
-          if (result.status === "ok") setLastOk(result.data);
+          if (result.status === "ok") setLastOk({ scope, data: result.data });
           if (result.status === "unavailable") onUnavailableRef.current?.();
         })
         .catch(() => {
@@ -58,8 +63,8 @@ export function useNpSearch<T>(url: string | null, { delayMs = 300, onUnavailabl
       clearTimeout(retryTimer);
       controller.abort();
     };
-  }, [url, delayMs]);
+  }, [url, delayMs, scope]);
 
   if (!url) return { status: "idle" };
-  return state?.url === url ? state.result : { status: "loading", last: lastOk };
+  return state?.url === url ? state.result : { status: "loading", last: lastOk?.scope === scope ? lastOk.data : null };
 }
