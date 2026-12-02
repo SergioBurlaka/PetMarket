@@ -1,0 +1,81 @@
+{
+  "success": true,
+  "data": [
+    {
+      "TotalCount": 36,
+      "Addresses": [
+        {
+          "Present": "м. Запоріжжя, Запорізька обл.",
+          "Warehouses": 2225,
+          "MainDescription": "Запоріжжя",
+          "Area": "Запорізька",
+          "Region": "",
+          "SettlementTypeCode": "м.",
+          "Ref": "e717bce9-4b33-11e4-ab6d-005056801329",
+          "DeliveryCity": "db5c88c6-391c-11dd-90d9-001a92567626",
+          "AddressDeliveryAllowed": true,
+          "StreetsAvailability": true,
+          "ParentRegionTypes": "область",
+          "ParentRegionCode": "обл.",
+          "RegionTypes": "",
+          "RegionTypesCode": ""
+        },
+        {
+          "Present": "с. Нове Запоріжжя, Запорізький р-н, Запорізька обл.",
+          "Warehouses": 4,
+          "MainDescription": "Нове Запоріжжя",
+          "Area": "Запорізька",
+          "Region": "Запорізький",
+          "SettlementTypeCode": "с.",
+          "Ref": "0e588c94-4b3a-11e4-ab6d-005056801329",
+          "DeliveryCity": "5ae59b80-9e42-11e9-898c-005056b24375",
+          "AddressDeliveryAllowed": true,
+          "StreetsAvailability": false,
+          "ParentRegionTypes": "область",
+          "ParentRegionCode": "обл.",
+          "RegionTypes": "район",
+          "RegionTypesCode": "р-н"
+        },
+        {
+          "Present": "с. Вільне Запоріжжя, Новобузький р-н, Миколаївська обл.",
+          "Warehouses": 2,
+          "MainDescription": "Вільне Запоріжжя",
+          "Area": "Миколаївська",
+          "Region": "Новобузький",
+          "SettlementTypeCode": "с.",
+          "Ref": "0db97ee1-4b3a-11e4-ab6d-005056801329",
+          "DeliveryCity": "38e3bef8-64c8-11ec-80fb-b8830365bd04",
+          "AddressDeliveryAllowed": true,
+          "StreetsAvailability": false,
+          "ParentRegionTypes": "область",
+          "ParentRegionCode": "обл.",
+          "RegionTypes": "район",
+          "RegionTypesCode": "р-н"
+        },
+        {
+          "Present": "с. Запорожець, Запорізький р-н, Запорізька обл.",
+          "Warehouses": 2,
+          "MainDescription": "Запорожець",
+          "Area": "Запорізька",
+          "Region": "Запорізький",
+          "SettlementTypeCode": "с.",
+          "Ref": "0e32cf76-4b3a-11e4-ab6d-005056801329",
+          "DeliveryCity": "5e0036e7-d425-11eb-80fb-b8830365bd04",
+          "AddressDeliveryAllowed": false,
+          "StreetsAvailability": false,
+          "ParentRegionTypes": "область",
+          "ParentRegionCode": "обл.",
+          "RegionTypes": "район",
+          "RegionTypesCode": "р-н"
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "warnings": [],
+  "info": [],
+  "messageCodes": [],
+  "errorCodes": [],
+  "warningCodes": [],
+  "infoCodes": []
+}

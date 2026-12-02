@@ -1,0 +1,123 @@
+// Пошук у НП з кешем — для проксі /np/* і перевірки відділення при оформленні.
+// Кешуються лише повні непорожні відповіді: порожній результат, помилка чи частковий збій НП
+// не кешуються — інакше бот заповнив би кеш сміттям, а тимчасовий збій «застряг» би на добу.
+// Ключ кешу — лише нормалізовані параметри (npCacheKey), тож варіанти одного запиту ділять запис.
+
+import { cached, TAGS } from "../cache";
+import { callNovaPoshta, NovaPoshtaError, totalCountOf } from "./client";
+import { CITY_SEARCH_LIMIT, citiesFromSettlements, type City } from "./cities";
+import { NP_CITY_QUERY_MIN, npCacheKey, npQuery } from "./query";
+import {
+  mergeWarehouses,
+  typeRefsOfKind,
+  type Warehouse,
+  WAREHOUSE_SEARCH_LIMIT,
+  type WarehouseKind,
+  type WarehouseType,
+  type WarehouseWithCity,
+  warehousesFrom,
+  warehouseTypesFrom,
+  withoutCity,
+} from "./warehouses";
+
+const HOUR = 3600;
+const CITIES_TTL = 24 * HOUR;
+const WAREHOUSES_TTL = 12 * HOUR;
+const TYPES_TTL = 7 * 24 * HOUR;
+
+/** Результат, який не кладемо в кеш, але віддаємо (порожній або неповний) */
+class Uncached<T> extends Error {
+  constructor(readonly value: T) {
+    super("uncached");
+  }
+}
+
+/** Виконати fn через кеш; Uncached — віддати значення без запису в кеш */
+async function cachedUnlessUncached<T>(key: string, ttl: number, fn: () => Promise<T>): Promise<T> {
+  try {
+    return await cached(fn, [TAGS.novaPoshta], key, { revalidateSeconds: ttl })();
+  } catch (error) {
+    if (error instanceof Uncached) return error.value as T;
+    throw error;
+  }
+}
+
+const getWarehouseTypes = (): Promise<WarehouseType[]> =>
+  cachedUnlessUncached("np:types", TYPES_TTL, async () => {
+    const { data } = await callNovaPoshta("Address", "getWarehouseTypes", {});
+    const types = warehouseTypesFrom(data);
+    // Без довідника типів не відрізнити поштомат від відділення — краще ручні поля, ніж хибний список
+    if (types.length === 0) throw new NovaPoshtaError("format", "getWarehouseTypes: порожній довідник");
+    return types;
+  });
+
+/** Населені пункти з відділеннями НП; запит коротший за 2 символи — порожньо без звернення до НП */
+export async function searchCities(raw: string): Promise<City[]> {
+  const query = npQuery(raw);
+  if (query.length < NP_CITY_QUERY_MIN) return [];
+  return cachedUnlessUncached(`np:cities:${npCacheKey(raw)}`, CITIES_TTL, async () => {
+    const { data } = await callNovaPoshta("Address", "searchSettlements", {
+      CityName: query,
+      Limit: String(CITY_SEARCH_LIMIT),
+      Page: "1",
+    });
+    const cities = citiesFromSettlements(data);
+    if (cities.length === 0) throw new Uncached(cities);
+    return cities;
+  });
+}
+
+export type WarehouseSearch = {
+  items: Warehouse[];
+  /** Скільки пунктів цього виду в місті за запитом (за даними НП) — для «показати всі при фокусі» */
+  total: number;
+};
+
+/**
+ * Відділення або поштомати міста за номером чи вулицею (порожній запит — усі, перші 50).
+ * Вид пункту — кілька типів НП: запит на кожен паралельно, результати об'єднані й відсортовані.
+ * Упав один із запитів — віддаємо решту без кешу; упали всі — помилка (браузер покаже ручні поля).
+ */
+export async function searchWarehouses(cityRef: string, kind: WarehouseKind, raw: string): Promise<WarehouseSearch> {
+  const query = npQuery(raw);
+  const typeRefs = typeRefsOfKind(await getWarehouseTypes(), kind);
+  if (typeRefs.length === 0) return { items: [], total: 0 };
+
+  return cachedUnlessUncached(`np:warehouses:${cityRef}:${kind}:${npCacheKey(raw)}`, WAREHOUSES_TTL, async () => {
+    const types = await getWarehouseTypes();
+    const results = await Promise.allSettled(
+      typeRefs.map((typeRef) =>
+        callNovaPoshta("Address", "getWarehouses", {
+          CityRef: cityRef,
+          TypeOfWarehouseRef: typeRef,
+          ...(query ? { FindByString: query } : {}),
+          Limit: String(WAREHOUSE_SEARCH_LIMIT),
+          Page: "1",
+        }),
+      ),
+    );
+    const ok = results.flatMap((r) => (r.status === "fulfilled" ? [r.value] : []));
+    if (ok.length === 0) throw (results[0] as PromiseRejectedResult).reason;
+
+    const items = mergeWarehouses(
+      ok.map((env) => warehousesFrom(env.data, types).map(withoutCity)),
+      query,
+    );
+    const total = ok.reduce((sum, env) => sum + (totalCountOf(env.info) ?? env.data.length), 0);
+    const result = { items, total };
+    if (ok.length < results.length || items.length === 0) throw new Uncached(result);
+    return result;
+  });
+}
+
+/** Пункт за Ref разом із містом; null — НП такого пункту не знає (чи він недоступний для вибору) */
+export async function findWarehouse(rawRef: string): Promise<WarehouseWithCity | null> {
+  const ref = rawRef.toLowerCase();
+  return cachedUnlessUncached(`np:warehouse:${ref}`, WAREHOUSES_TTL, async () => {
+    const types = await getWarehouseTypes();
+    const { data } = await callNovaPoshta("Address", "getWarehouses", { Ref: ref, Limit: "1", Page: "1" });
+    const found = warehousesFrom(data, types).find((w) => w.ref.toLowerCase() === ref) ?? null;
+    if (!found) throw new Uncached(null);
+    return found;
+  });
+}
