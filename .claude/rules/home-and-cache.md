@@ -9,6 +9,9 @@ paths:
   - "src/lib/format.ts"
   - "src/config/**"
   - "src/components/ProductCard.tsx"
+  - "src/components/ProductImage.tsx"
+  - "src/components/badges.ts"
+  - "src/components/Header.tsx"
 ---
 
 # Головна сторінка, шапка й підвал, кеш і ревалідація
@@ -49,7 +52,9 @@ paths:
   - наявність — `isInStock` з `src/lib/productDerived.ts` (правило — `catalog.md`, «Похідні поля»);
   - бейдж (`productBadge`), один за пріоритетом: `promo` (текст `promoLabel` або «Акція») →
     `new` → `hit`; товар на вагу без них — «На вагу»;
-  - фото — перше з розміром `card`, інакше `null` (плейсхолдер).
+  - фото — перше з розміром `card`, інакше `null` (плейсхолдер);
+  - `quickAdd` (`sku`, `slug`, ціна) — лише для поштучного товару без фасувань; для фасувань
+    і ваги — `null` (потрібен вибір на сторінці товару). Тому `PRODUCT_CARD_SELECT` містить `sku`.
 - `src/lib/homeView.ts`: `telHref` (номер у будь-якому записі → `tel:+380…`, нерозпізнаний —
   `null`), `instagramHandle` (лише `https:` і `instagram.com` чи його піддомен, інакше `null`),
   `storeRouteUrl` (Google Maps за `lat`/`lng`, інакше за адресою), `hitFilters` («Усі» +
@@ -57,7 +62,9 @@ paths:
   магазинів для підвалу або `null`), `toneAt` (ротація фонів pink → lavender → powder).
 - Іконки з CMS — рядки; `iconOr(name, fallback)` (`src/components/Icon.tsx`, через `isIconName`):
   невідома → запасна (`box` для категорій, `star` для тварин).
-- `formatPrice` (`src/lib/format.ts`) приймає лише копійки (`number`), конвертує через `kopiykyToUah`.
+- `formatPrice` (`src/lib/format.ts`) приймає лише копійки (`number`), конвертує через `kopiykyToUah`;
+  `formatUah` — те саме без «₴». Цілі гривні — без копійок («689 ₴»), дробові — завжди з двома
+  знаками («109,50 ₴»).
 
 ## Статичні тексти ← `src/config/home.ts`
 
@@ -72,15 +79,24 @@ paths:
 - Layout задає `metadataBase` з `SITE_URL` (`catalog-pages.md`) і метадані за замовчуванням.
 - Блоки з порожніми даними ховаються: хіти (`page.tsx`), промо й плитки категорій (`Hero`),
   магазини, бренди, Instagram (`Sections.tsx`), верхня смуга й телефон (`Header`).
+- У шапці — `CartButton` (клієнтський): лічильник позицій і сума кошика з localStorage, посилання
+  на `/cart`; до гідратації — порожній стан «Кошик». Серце веде на `/favorites`.
+- Layout містить `CartToast` — один тост «Додано в кошик» на сайт (`aria-live="polite"`, 4 с,
+  посилання «Перейти в кошик»). Кошик і обране — `product-and-cart.md`.
 
 ## Картка товару ← `src/components/ProductCard.tsx`
 
-- Спільна для «Хітів» головної (`BestSellers`) і сітки каталогу; приймає `ProductCardView`,
-  `tone` (фон квадрата) і `imageSizes` (`sizes` для `next/image` під свою сітку).
-- Фото — з відступом `inset-[12%]`, `object-contain` і `mix-blend-multiply`: білий фон
-  пекшоту зливається з кольором квадрата.
+- Спільна для «Хітів» головної (`BestSellers`), сітки каталогу й «Схожих товарів»; клієнтська.
+  Приймає `ProductCardView`, `tone` (фон квадрата) і `imageSizes` (`sizes` для `next/image`).
+- Фото — спільний `ProductImage` (`src/components/ProductImage.tsx`; і в галереї сторінки товару):
+  відступ (`inset-[12%]` у картці, `inset-[10%]` на сторінці), `object-contain` і
+  `mix-blend-multiply` — білий фон пекшоту зливається з кольором квадрата. Кольори бейджа —
+  `badgeClass` (`src/components/badges.ts`).
 - В наявності — «В наявності» (`text-success`) і кнопка «У кошик» (navy); інакше «Під
-  замовлення» і «Замовити» (lavender). Кошик і «обране» поки без збереження.
+  замовлення» і «Замовити» (lavender). Є `quickAdd` — кнопка додає 1 шт у кошик
+  (`preorder`, якщо нема в наявності); нема — це посилання на сторінку товару.
+- «Обране» — `FavoriteButton` (`variant="card"`).
+- `h-full` на картці й `mt-auto` у рядку ціни — кнопки в ряду сітки на одному рівні.
 
 ## Кешування ← `src/lib/cache.ts`
 
@@ -98,7 +114,7 @@ paths:
   проживуть не довше години.
 - **Новий getter тегувати всіма колекціями, які він читає, включно з `populate`**
   (напр. `getHits` — `products`, `brands`, `animals`). Ключі: `home:*`, `site:*`
-  (`site.ts`), `catalog:*` (`catalog-pages.md`).
+  (`site.ts`), `catalog:*` (`catalog-pages.md`), `product:*` (`product-and-cart.md`).
 - **Технічний борг:** перехід на "use cache" + cacheTag, коли Payload офіційно підтримає
   cacheComponents, змінюється лише `src/lib/cache.ts`.
 

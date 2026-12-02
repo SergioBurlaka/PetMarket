@@ -51,7 +51,8 @@ paths:
   `min: 0`, валідація `Number.isInteger`. Конвертація — `uahToKopiyky` / `kopiykyToUah`
   (`src/lib/money.ts`, кидають `RangeError` на нецілі/нескінченні).
 - `unit`: `piece` (поштучно) | `kg` (на вагу). Для `kg` `priceKopiyky` — ціна за 1 кг,
-  `minGrams`/`stepGrams` (за замовчуванням 100) показуються лише для `kg`.
+  `minGrams` (за замовчуванням 100) і `stepGrams` (за замовчуванням 10, підказка «зазвичай 10» —
+  рішення власників) показуються лише для `kg`. Правила ваги на сайті — `product-and-cart.md`.
 - `oldPriceKopiyky` — закреслена ціна під час акції.
 
 ## Похідні поля товару ← `src/lib/productDerived.ts`
@@ -64,7 +65,7 @@ paths:
   - `minPriceKopiyky` — найменша ціна фасувань, якщо вони є, інакше `priceKopiyky` (на вагу — за 1 кг);
   - `inStock` — `isInStock`: є фасування із залишком; на вагу — залишку (г) вистачає на
     `minGrams` (за замовчуванням `DEFAULT_MIN_GRAMS` = 100); поштучно — > 0. Ту саму функцію
-    бере картка товару (`toProductCard`);
+    бере картка товару (`toProductCard`) і сторінка товару (`productSale`);
   - `hasDiscount` — стара ціна більша за поточну (товару або хоч одного фасування);
   - `sortWeight` — 1 для бейджа `hit`, інакше 0 (сортування «Спочатку популярні»).
 - Gotcha: зміни повз Payload API (прямий SQL) поля не перераховують. Міграція, що їх додала,
@@ -72,7 +73,9 @@ paths:
 
 ## Фасування (`variants`)
 
-- Рядок: `label` («400 г»), `sku` (required), `priceKopiyky`, `oldPriceKopiyky`, `stockQuantity`.
+- Рядок: `label` («400 г»), `sku` (required), `priceKopiyky`, `oldPriceKopiyky`, `stockQuantity`,
+  `packAmount` (необов'язкове, ≥ 1: обсяг у г або мл, 2 кг = 2000) і `packUnit` (`g` за
+  замовчуванням | `ml`) — для ціни «… ₴ за кг / л» на сторінці товару; без `packAmount` вона не показується.
 - Якщо варіанти є — ціна й залишок беруться з них, а не з полів товару.
 - Фасування ідентифікується `id` рядка масиву (важливо для журналу складу й seed).
 

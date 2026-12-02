@@ -45,11 +45,15 @@ npm run seed           # тестові дані + адміністратор
 | `/catalog` | усі товари з фільтрами |
 | `/catalog/<категорія>/<підкатегорія>` | категорія за повним шляхом slug, з товарами підкатегорій |
 | `/<тварина>` (`/dog`, `/cat`…) | товари для тварини |
+| `/product/<slug>` | сторінка товару; `?pack=<sku>` — обране фасування |
 | `/admin` | адмінка Payload |
 
 Фільтри каталогу — у query: `animal`, `brand` (повторювані), `unit=piece|kg`,
 `price_from`/`price_to` (гривні), `in_stock=1`, `badge=promo|new|hit`,
 `sort=popular|price_asc|price_desc|new`, `page`. Напр. `/catalog/food?brand=optimeal&in_stock=1&sort=price_asc`.
+
+Кошик і обране зберігаються в браузері (`localStorage`: `mps-cart-v1`, `mps-favorites-v1`);
+сторінок `/cart` і `/favorites` поки немає.
 
 ## Скрипти
 
@@ -74,7 +78,7 @@ npm run seed           # тестові дані + адміністратор
 ## Build
 
 `npm run build` не потребує БД: жодна сторінка не читає Payload під час збирання.
-Layout сайту (шапка й підвал), головна й каталог читають Payload на запиті
+Layout сайту (шапка й підвал), головна, каталог і сторінка товару читають Payload на запиті
 (`await connection()` — динамічний рендер); нові сторінки з даними Payload теж мають бути динамічними, а не статичними — інакше build почне вимагати БД.
 У CI БД буде service-контейнером.
 
