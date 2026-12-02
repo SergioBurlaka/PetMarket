@@ -64,35 +64,45 @@ function lexicalFromText(text: string | undefined) {
   return { root: { type: "root", version: 1, direction: "ltr" as const, format: "" as const, indent: 0, children: paragraphs } };
 }
 
-async function seedUser(
-  payload: Payload,
-  { email, password, role, name }: { email: string; password: string; role: "admin" | "manager"; name: string },
-) {
+type SeedUser = { email: string; password: string; role: "admin" | "manager"; name: string };
+
+/**
+ * Користувач за email. Пароль наявного не перезаписуємо — його могли змінити в адмінці.
+ * forceRole — наявному повертаємо роль (адміну: без нього нікому керувати користувачами);
+ * інакше роль наявного не чіпаємо (тестового менеджера могли підвищити в адмінці).
+ */
+async function seedUser(payload: Payload, { email, password, role, name }: SeedUser, { forceRole }: { forceRole: boolean }) {
   const { docs } = await payload.find({ collection: "users", where: { email: { equals: email } }, limit: 1 });
   stats.users ??= { created: 0, updated: 0 };
-  if (docs[0]) {
-    // Пароль наявного користувача не перезаписуємо — його могли змінити в адмінці
-    await payload.update({ collection: "users", id: docs[0].id, data: { role }, context });
-    stats.users.updated++;
-  } else {
+  if (!docs[0]) {
     await payload.create({ collection: "users", data: { email, password, role, name }, context });
     stats.users.created++;
+  } else if (forceRole) {
+    await payload.update({ collection: "users", id: docs[0].id, data: { role }, context });
+    stats.users.updated++;
   }
 }
 
-/** Адміністратор (обов'язково) і тестовий менеджер (лише якщо задано обидві змінні) */
+/** Адміністратор (обов'язково) і тестовий менеджер (необов'язково: обидві змінні або жодної) */
 async function seedStaff(payload: Payload) {
   const email = process.env.SEED_ADMIN_EMAIL;
   const password = process.env.SEED_ADMIN_PASSWORD;
   if (!email || !password) {
     throw new Error("Заповніть SEED_ADMIN_EMAIL і SEED_ADMIN_PASSWORD у .env (див. .env.example).");
   }
-  await seedUser(payload, { email, password, role: "admin", name: "Адміністратор" });
+  await seedUser(payload, { email, password, role: "admin", name: "Адміністратор" }, { forceRole: true });
+
   const managerEmail = process.env.SEED_MANAGER_EMAIL;
   const managerPassword = process.env.SEED_MANAGER_PASSWORD;
-  if (managerEmail && managerPassword) {
-    await seedUser(payload, { email: managerEmail, password: managerPassword, role: "manager", name: "Менеджер" });
+  if (!managerEmail && !managerPassword) return;
+  // Половина налаштувань — помилка, а не тихий пропуск: інакше здається, що менеджер створений
+  if (!managerEmail || !managerPassword) {
+    throw new Error("Задайте обидві змінні SEED_MANAGER_EMAIL і SEED_MANAGER_PASSWORD або залиште обидві порожніми.");
   }
+  if (managerEmail.trim().toLowerCase() === email.trim().toLowerCase()) {
+    throw new Error("SEED_MANAGER_EMAIL збігається з SEED_ADMIN_EMAIL — менеджер має бути окремим користувачем.");
+  }
+  await seedUser(payload, { email: managerEmail, password: managerPassword, role: "manager", name: "Менеджер" }, { forceRole: false });
 }
 
 async function seedCategories(payload: Payload): Promise<Map<string, number>> {
