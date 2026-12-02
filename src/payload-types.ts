@@ -146,6 +146,8 @@ export interface Order {
    */
   orderNumber?: string | null;
   status: 'new' | 'confirmed' | 'ready' | 'shipped' | 'done' | 'cancelled';
+  source: 'site' | 'admin';
+  checkoutKey?: string | null;
   customerName: string;
   phone: string;
   /**
@@ -165,6 +167,14 @@ export interface Order {
      * У копійках: 129,50 ₴ = 12950.
      */
     totalKopiyky: number;
+    /**
+     * Напр. «2 кг».
+     */
+    packLabel?: string | null;
+    /**
+     * На складі не вистачало на момент оформлення.
+     */
+    preorder?: boolean | null;
     id?: string | null;
   }[];
   /**
@@ -561,6 +571,8 @@ export interface PayloadMigration {
 export interface OrdersSelect<T extends boolean = true> {
   orderNumber?: T;
   status?: T;
+  source?: T;
+  checkoutKey?: T;
   customerName?: T;
   phone?: T;
   items?:
@@ -573,6 +585,8 @@ export interface OrdersSelect<T extends boolean = true> {
         quantity?: T;
         priceKopiyky?: T;
         totalKopiyky?: T;
+        packLabel?: T;
+        preorder?: T;
         id?: T;
       };
   totalKopiyky?: T;

@@ -5,8 +5,8 @@ import { kopiykyField } from "@/fields";
 import { nextOrderNumber, yearInKyiv } from "@/lib/orderNumber";
 import type { Order } from "@/payload-types";
 
-// Лише схема замовлення. Оформлення з сайту (публічне створення, перерахунок цін
-// на сервері, списання зі складу) — у наступних завданнях.
+// Замовлення. З сайту створюються лише сервером (src/lib/orders/createOrder.ts, overrideAccess) —
+// публічного доступу до колекції немає. Залишок при оформленні не списується: це робить менеджер.
 
 // Номер видає лише сервер: значення з запиту ігнорується, а при оновленні
 // лишається незмінним — інакше через API можна «перескочити» нумерацію
@@ -36,7 +36,7 @@ export const Orders: CollectionConfig = {
   labels: { singular: "Замовлення", plural: "Замовлення" },
   admin: {
     useAsTitle: "orderNumber",
-    defaultColumns: ["orderNumber", "customerName", "phone", "totalKopiyky", "deliveryMethod", "status", "createdAt"],
+    defaultColumns: ["orderNumber", "customerName", "phone", "totalKopiyky", "deliveryMethod", "status", "source", "createdAt"],
     group: "Магазин",
   },
   defaultSort: "-createdAt",
@@ -72,6 +72,27 @@ export const Orders: CollectionConfig = {
       ],
       index: true,
       admin: { position: "sidebar" },
+    },
+    {
+      name: "source",
+      type: "select",
+      label: "Джерело",
+      required: true,
+      defaultValue: "admin",
+      options: [
+        { label: "Сайт", value: "site" },
+        { label: "Адмінка", value: "admin" },
+      ],
+      admin: { position: "sidebar", readOnly: true },
+    },
+    {
+      // Ключ спроби оформлення з браузера: повторний запит (подвійний клік, повтор після збою мережі)
+      // повертає вже створене замовлення замість дубля
+      name: "checkoutKey",
+      type: "text",
+      unique: true,
+      index: true,
+      admin: { hidden: true },
     },
     {
       type: "row",
@@ -113,6 +134,19 @@ export const Orders: CollectionConfig = {
             { name: "quantity", type: "number", label: "Кількість (шт / г)", required: true, min: 1 },
             kopiykyField("priceKopiyky", "Ціна, коп.", { required: true, description: "За штуку або за 1 кг." }),
             kopiykyField("totalKopiyky", "Сума, коп.", { required: true }),
+          ],
+        },
+        {
+          type: "row",
+          fields: [
+            { name: "packLabel", type: "text", label: "Фасування", admin: { description: "Напр. «2 кг»." } },
+            {
+              name: "preorder",
+              type: "checkbox",
+              label: "Під замовлення",
+              defaultValue: false,
+              admin: { description: "На складі не вистачало на момент оформлення." },
+            },
           ],
         },
       ],
