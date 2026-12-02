@@ -41,7 +41,9 @@ paths:
   (похідні поля товару `min_price_kopiyky`, `in_stock`, `has_discount`, `sort_weight` з індексами),
   `20261202_123141_product_pack_amount_weight_step` (`products_variants.pack_amount`/`pack_unit`,
   default `step_grams` = 10 і бекфіл `step_grams = 10` для всіх товарів `kg`; `down` повертає
-  default 100, але старі кроки не відновлює — вони ніде не збережені).
+  default 100, але старі кроки не відновлює — вони ніде не збережені),
+  `20261202_152641_orders_checkout_fields` (`orders.source` enum `site`/`admin` з default `admin`,
+  `orders.checkout_key` з unique-індексом, `orders_items.pack_label`, `orders_items.preorder`).
 - Бекфіл даних у міграції — чистим SQL, а не `payload.update`: міграція не залежить від
   майбутньої схеми й валідації і не чіпає `updated_at` (від нього залежить сортування
   «популярні»). Бекфіл похідних полів повторює правила `src/lib/productDerived.ts`.

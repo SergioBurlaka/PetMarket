@@ -15,9 +15,9 @@ _Оновлено: 2026-12-01. Джерело: чат claude.ai (проєкт «
 | Головна v2 | [#artboard-MainV2](https://claude.ai/artifact/57anX7Ukej9fGy5wLJWzj8#artboard-MainV2) | ✅ затверджено, у коді |
 | Каталог (категорія з фільтрами) | [#artboard-Catalog](https://claude.ai/artifact/57anX7Ukej9fGy5wLJWzj8#artboard-Catalog) | на погодженні |
 | Картка товару (+ стан «на вагу») | [#artboard-Product](https://claude.ai/artifact/57anX7Ukej9fGy5wLJWzj8#artboard-Product) | на погодженні |
-| Кошик (+ порожній стан) | [#artboard-Cart](https://claude.ai/artifact/57anX7Ukej9fGy5wLJWzj8#artboard-Cart) | на погодженні |
-| Оформлення (+ помилки) | [#artboard-Checkout](https://claude.ai/artifact/57anX7Ukej9fGy5wLJWzj8#artboard-Checkout) | на погодженні |
-| Дякуємо за замовлення | [#artboard-Thanks](https://claude.ai/artifact/57anX7Ukej9fGy5wLJWzj8#artboard-Thanks) | на погодженні |
+| Кошик (+ порожній стан) | [#artboard-Cart](https://claude.ai/artifact/57anX7Ukej9fGy5wLJWzj8#artboard-Cart), HTML — `PetMarket-для-Claude/макети-html/Cart.dc.html` | у коді (`/cart`); відхилення — `docs/tasks/done/05-cart-checkout.md` |
+| Оформлення (+ помилки) | [#artboard-Checkout](https://claude.ai/artifact/57anX7Ukej9fGy5wLJWzj8#artboard-Checkout), HTML — `PetMarket-для-Claude/макети-html/Checkout.dc.html` | у коді (`/checkout`); відхилення — там само |
+| Дякуємо за замовлення | [#artboard-Thanks](https://claude.ai/artifact/57anX7Ukej9fGy5wLJWzj8#artboard-Thanks), HTML — `PetMarket-для-Claude/макети-html/Thanks.dc.html` | у коді (`/checkout/thanks`) |
 | Головна v1 | #artboard-Main | архів |
 
 Мобільні версії (390 px) — ще не намальовані; верстати адаптивно за правилами нижче.
@@ -90,7 +90,7 @@ _Оновлено: 2026-12-01. Джерело: чат claude.ai (проєкт «
 - **Картка товару в сітці:** бейдж, обране, бренд, назва, «✓ В наявності» (`success`) або «Під замовлення» (`subtle`), стара ціна закреслена + нова `coral-ink`; кнопка «У кошик» (`navy`) або «Замовити» (`lavender`) для «Під замовлення».
 - **Товар:** галерея з мініатюрами; фасування картками (ціна + наявність кожного); ціна за кг; лічильник; блок доставки (самовивіз / НП); вкладки Опис / Склад / Доставка; «Схожі товари». Стан «на вагу»: ціна за кг, швидкі кнопки ваги, крок, підсумок «500 г × 219 ₴/кг = 109,50 ₴».
 - **Кошик:** рядки з лічильниками (шт або г), стара ціна, видалення; панель «Разом» з поясненням «оплата онлайн не потрібна»; порожній стан.
-- **Оформлення:** 3 кроки (Контакти → Як отримати → Коментар); НП — місто з підказками, відділення/поштомат; самовивіз — 3 магазини; підсумок справа; стани помилок.
+- **Оформлення:** 3 кроки (Контакти → Як отримати → Коментар); НП — місто з підказками, відділення/поштомат (у коді поки два текстові поля, підказки — завдання 06); самовивіз — 3 магазини; підсумок справа; стани помилок.
 - **Дякуємо:** номер замовлення + «що далі» в 3 кроки.
 
 ## Заглушки (даних від власників ще нема)

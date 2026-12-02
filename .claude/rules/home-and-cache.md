@@ -56,8 +56,8 @@ paths:
   - фото — перше з розміром `card`, інакше `null` (плейсхолдер);
   - `quickAdd` (`sku`, `slug`, ціна) — лише для поштучного товару без фасувань; для фасувань
     і ваги — `null` (потрібен вибір на сторінці товару). Тому `PRODUCT_CARD_SELECT` містить `sku`.
-- `src/lib/homeView.ts`: `telHref` (номер у будь-якому записі → `tel:+380…`, нерозпізнаний —
-  `null`), `instagramHandle` (лише `https:` і `instagram.com` чи його піддомен, інакше `null`),
+- `src/lib/homeView.ts`: `telHref` (номер у будь-якому записі → `tel:+380…` через
+  `normalizePhone` з `src/lib/phone.ts`, нерозпізнаний — `null`), `instagramHandle` (лише `https:` і `instagram.com` чи його піддомен, інакше `null`),
   `storeRouteUrl` (Google Maps за `lat`/`lng`, інакше за адресою), `hitFilters` («Усі» +
   тварини, для яких є хіти; підписи — `hitFilterLabels`), `commonHours` (спільний графік
   магазинів для підвалу або `null`), `toneAt` (ротація фонів pink → lavender → powder).

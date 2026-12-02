@@ -39,7 +39,8 @@ paths:
 | `users` | admin / self | admin | admin / self | admin |
 
 - Фільтр опублікованих товарів — `publishedOrStaff` у `src/collections/Products/index.ts`.
-- `orders`: анонімне створення з сайту ще не відкрите (лише персонал).
+- `orders` закриті для відвідувачів: замовлення з сайту створює й читає лише сервер
+  (`src/lib/queries/checkout.ts`, `overrideAccess: true`) після перевірок `createOrder` — `orders.md`.
 - `stockMovements` пишеться лише серверним кодом з `overrideAccess: true` — див. `inventory.md`.
 - Службові запити в хуках (`validateSkus`, `assignOrderNumber`) ідуть з `overrideAccess: true`
   і тим самим `req` (та сама транзакція).
