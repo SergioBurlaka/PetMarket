@@ -148,10 +148,10 @@ export function Footer({ phone, stores, storesHours }: FooterProps) {
           <span>© {new Date().getFullYear()} My Pets Shop</span>
           <span className="flex flex-wrap gap-x-3 gap-y-1">
             <span>Політика конфіденційності · Умови використання</span>
-            {/* Звичайне <a>, не Link: адмінка — окремий root layout Payload, префетч їй не потрібен */}
-            <a href="/admin" rel="nofollow" className="hover:text-white">
+            {/* Адмінка — окремий root layout Payload (Next відкриє її повним переходом); префетч зайвий */}
+            <Link href="/admin" prefetch={false} rel="nofollow" className="hover:text-white">
               Вхід для персоналу
-            </a>
+            </Link>
           </span>
         </div>
       </div>
