@@ -39,6 +39,7 @@ export type ProductPageSource = Pick<
 > & {
   brand?: Relation<{ name?: string | null; slug?: string | null }>;
   category?: Relation<{ id: number }>;
+  animals?: Relation<{ id: number; slug?: string | null }>[] | null;
   images?: Relation<MediaSource>[] | null;
 };
 
@@ -85,6 +86,8 @@ export type ProductPageView = {
   href: string;
   brand: { name: string; href: string | null } | null;
   categoryId: number | null;
+  /** Тварини товару — «Схожі товари» лише для них */
+  animalIds: number[];
   badge: ProductCardView["badge"];
   images: GalleryImage[];
   sale: Sale;
@@ -174,6 +177,7 @@ export function toProductPage(product: ProductPageSource): ProductPageView {
       ? { name: brand.name, href: brand.slug ? `/catalog?brand=${encodeURIComponent(brand.slug)}` : null }
       : null,
     categoryId: relationId(product.category),
+    animalIds: (product.animals ?? []).flatMap((a) => relationId(a) ?? []),
     badge: productBadge(product),
     images: galleryImages(product.images, product.title),
     sale: productSale(product),

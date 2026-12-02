@@ -11,7 +11,7 @@ import { pickSimilar, type ProductPageView, toProductPage } from "@/lib/productP
 import { type ProductCardView, toProductCard } from "@/lib/productView";
 
 import { getCategoryTree } from "./catalog";
-import { PUBLISHED } from "./filters";
+import { PUBLISHED, similarProductsWhere } from "./filters";
 import { PRODUCT_CARD_POPULATE, PRODUCT_CARD_SELECT } from "./productCard";
 import { AS_VISITOR } from "./site";
 
@@ -52,12 +52,14 @@ export const getProductBySlug = cached(
         seo: true,
         brand: true,
         category: true,
+        animals: true,
         images: true,
       },
       populate: {
         brands: { name: true, slug: true },
-        // На depth 1 Payload однаково підтягує категорію — беремо мінімум полів; сторінці потрібен лише id
+        // На depth 1 Payload однаково підтягує категорію й тварин — беремо мінімум полів; сторінці потрібні лише id
         categories: { slug: true },
+        animals: { slug: true },
         media: { alt: true, sizes: { thumbnail: sizeFields, card: sizeFields, full: sizeFields } },
       },
       ...AS_VISITOR,
@@ -69,11 +71,11 @@ export const getProductBySlug = cached(
   "product:bySlug",
 );
 
-async function loadCards(categoryIds: number[], excludeId: string): Promise<ProductCardView[]> {
+async function loadCards(categoryIds: number[], excludeId: string, animalIds: number[]): Promise<ProductCardView[]> {
   const payload = await getPayload({ config });
   const { docs } = await payload.find({
     collection: "products",
-    where: { and: [PUBLISHED, { category: { in: categoryIds } }, { id: { not_equals: Number(excludeId) } }] },
+    where: similarProductsWhere(categoryIds, Number(excludeId), animalIds),
     // Спершу популярні, як у каталозі за замовчуванням
     sort: ["-sortWeight", "-updatedAt", "id"],
     limit: SIMILAR_LIMIT,
@@ -86,19 +88,20 @@ async function loadCards(categoryIds: number[], excludeId: string): Promise<Prod
 }
 
 /**
- * «Схожі товари»: до SIMILAR_LIMIT опублікованих з тієї ж категорії, крім поточного;
- * менше SIMILAR_MIN — доповнюємо з батьківської категорії (з усіма її підкатегоріями).
+ * «Схожі товари»: до SIMILAR_LIMIT опублікованих з тієї ж категорії й для тих самих тварин, крім поточного;
+ * менше SIMILAR_MIN — доповнюємо з батьківської категорії (з усіма її підкатегоріями), з тим самим фільтром тварин.
  */
 export const getSimilarProducts = cached(
-  async (productId: string, categoryId: number): Promise<ProductCardView[]> => {
-    const same = await loadCards([categoryId], productId);
+  async (productId: string, categoryId: number, animalIds: number[]): Promise<ProductCardView[]> => {
+    const same = await loadCards([categoryId], productId, animalIds);
     if (same.length >= SIMILAR_MIN) return pickSimilar(same, [], productId, { limit: SIMILAR_LIMIT, min: SIMILAR_MIN });
 
     const tree = await getCategoryTree();
     const parent = tree.byId.get(categoryId)?.parent ?? null;
-    const fromParent = parent === null ? [] : await loadCards(descendantIds(tree, parent), productId);
+    const fromParent = parent === null ? [] : await loadCards(descendantIds(tree, parent), productId, animalIds);
     return pickSimilar(same, fromParent, productId, { limit: SIMILAR_LIMIT, min: SIMILAR_MIN });
   },
+  // Ключ кешу включає аргументи (товар, категорія, тварини) — усі з БД, не з URL, тож набір скінченний.
   // Картки показують бренд і тварин; батьківська категорія — з дерева категорій
   [TAGS.products, TAGS.brands, TAGS.animals, TAGS.categories],
   "product:similar",

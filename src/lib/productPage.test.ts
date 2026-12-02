@@ -136,6 +136,8 @@ describe("toProductPage", () => {
     const view = toProductPage({ ...base, description: lexical(""), composition: "  " });
     expect(view.brand).toEqual({ name: "Optimeal", href: "/catalog?brand=optimeal" });
     expect(view.categoryId).toBe(4);
+    expect(view.animalIds).toEqual([]);
+    expect(toProductPage({ ...base, animals: [2, { id: 5 }, null as unknown as number] }).animalIds).toEqual([2, 5]);
     expect(view.href).toBe("/product/sukhyi-korm");
     expect(view.description).toBeNull();
     expect(view.composition).toBeNull();
