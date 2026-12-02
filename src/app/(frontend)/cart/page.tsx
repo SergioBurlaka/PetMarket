@@ -1,0 +1,24 @@
+import type { Metadata } from "next";
+
+import { CartView } from "@/components/cart/CartView";
+import { Breadcrumbs } from "@/components/catalog/Breadcrumbs";
+
+export const metadata: Metadata = {
+  title: "Кошик | My Pets Shop",
+  robots: { index: false, follow: true },
+};
+
+/** /cart — кошик живе в браузері (localStorage), ціни й наявність підтягує клієнт із сервера */
+export default function CartPage() {
+  return (
+    <main className="mx-auto max-w-[1360px] px-4 pb-16 sm:px-6">
+      <Breadcrumbs
+        items={[
+          { name: "Головна", href: "/" },
+          { name: "Кошик", href: "/cart" },
+        ]}
+      />
+      <CartView />
+    </main>
+  );
+}

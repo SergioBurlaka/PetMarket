@@ -120,3 +120,87 @@ export function parseCart(json: string | null): Cart {
 }
 
 export const serializeCart = (cart: Cart): string => JSON.stringify(cart);
+
+// --- Синхронізація з сервером: ціни в кошику — лише для показу, істина — у базі ---
+
+/** Актуальний стан артикула з сервера (структурно — CartQuoteLine з src/lib/orders/offers.ts) */
+export type QuoteLine =
+  | {
+      sku: string;
+      status: "ok";
+      productId: string;
+      slug: string;
+      title: string;
+      packLabel: string | null;
+      image: string | null;
+      unit: "piece" | "kg";
+      priceKopiyky: number;
+      inStock: boolean;
+      minGrams: number;
+      stepGrams: number;
+    }
+  | { sku: string; status: "unavailable" };
+
+export type QuoteResult = {
+  cart: Cart;
+  /** sku → ціна, що була в кошику до оновлення */
+  priceChanged: Map<string, number>;
+  /** Немає в продажу: не рахуються в суму, блокують оформлення */
+  unavailable: Set<string>;
+};
+
+/**
+ * Оновити кошик даними з сервера: ціна, назва, фото, фасування, «під замовлення», правила ваги
+ * (вага переокруглюється під новий крок). Одиниця товару змінилась (штуки ↔ вага) — позиція «немає в продажу»:
+ * її треба видалити й додати заново зі сторінки товару.
+ */
+export function applyQuote(cart: Cart, quote: QuoteLine[]): QuoteResult {
+  const bySku = new Map(quote.map((q) => [q.sku, q]));
+  const priceChanged = new Map<string, number>();
+  const unavailable = new Set<string>();
+
+  const items = cart.items.map((item): CartItem => {
+    const q = bySku.get(item.sku);
+    if (!q) return item;
+    if (q.status === "unavailable" || q.unit !== item.unit) {
+      unavailable.add(item.sku);
+      return item;
+    }
+    if (q.priceKopiyky !== item.priceKopiyky) priceChanged.set(item.sku, item.priceKopiyky);
+    const fresh = {
+      productId: q.productId,
+      slug: q.slug,
+      title: q.title,
+      packLabel: q.packLabel,
+      image: q.image,
+      priceKopiyky: q.priceKopiyky,
+      preorder: !q.inStock,
+    };
+    return item.unit === "kg"
+      ? withAmount({ ...item, ...fresh, minGrams: q.minGrams, stepGrams: q.stepGrams }, item.grams)
+      : { ...item, ...fresh };
+  });
+
+  return { cart: { items }, priceChanged, unavailable };
+}
+
+/** Позиції для оформлення: лише sku, кількість (шт / г) і ціна, яку бачив покупець */
+export const orderLines = (cart: Cart) =>
+  cart.items.map((i) => ({ sku: i.sku, amount: amountOf(i), seenPriceKopiyky: i.priceKopiyky }));
+
+/** Зміни, з якими сервер відмовив в оформленні (структурно — LineChange з src/lib/orders/pricing.ts) */
+export type ServerLineChange =
+  | { sku: string; change: "price"; oldPriceKopiyky: number; newPriceKopiyky: number }
+  | { sku: string; change: "unavailable" }
+  | { sku: string; change: "amount"; amount: number };
+
+/** Застосувати нові ціни й виправлені кількості від сервера; «немає в продажу» лишається — його видаляє покупець */
+export function applyServerChanges(cart: Cart, changes: ServerLineChange[]): Cart {
+  return changes.reduce<Cart>((c, ch) => {
+    if (ch.change === "price") {
+      return { items: c.items.map((i) => (i.sku === ch.sku ? { ...i, priceKopiyky: ch.newPriceKopiyky } : i)) };
+    }
+    if (ch.change === "amount") return setQuantity(c, ch.sku, ch.amount);
+    return c;
+  }, cart);
+}

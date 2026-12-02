@@ -2,13 +2,17 @@ import { describe, expect, it } from "vitest";
 
 import {
   addItem,
+  applyQuote,
+  applyServerChanges,
   type Cart,
   cartCount,
   cartSubtotalKopiyky,
   EMPTY_CART,
   MAX_QUANTITY,
+  orderLines,
   parseCart,
   type PieceItem,
+  type QuoteLine,
   removeItem,
   serializeCart,
   setQuantity,
@@ -122,5 +126,70 @@ describe("parseCart", () => {
     const cart = parseCart(json);
     expect(cart.items[0]).toMatchObject({ quantity: MAX_QUANTITY });
     expect(cart.items[1]).toMatchObject({ grams: 830 });
+  });
+});
+
+const fresh = (sku: string, patch: Partial<Extract<QuoteLine, { status: "ok" }>> = {}): QuoteLine => ({
+  sku,
+  status: "ok",
+  productId: "4",
+  slug: "korm",
+  title: "Корм для котів",
+  packLabel: "2 кг",
+  image: null,
+  unit: "piece",
+  priceKopiyky: 68900,
+  inStock: true,
+  minGrams: 100,
+  stepGrams: 10,
+  ...patch,
+});
+
+describe("applyQuote", () => {
+  const cart: Cart = { items: [piece, weight] };
+
+  it("змінена ціна оновлюється й запам'ятовується стара", () => {
+    const result = applyQuote(cart, [fresh(piece.sku, { priceKopiyky: 71900 }), fresh(weight.sku, { unit: "kg", priceKopiyky: 21900 })]);
+    expect(result.cart.items[0]).toMatchObject({ priceKopiyky: 71900 });
+    expect(result.priceChanged).toEqual(new Map([[piece.sku, 68900]]));
+    expect(result.unavailable.size).toBe(0);
+  });
+
+  it("підмінена в localStorage ціна замінюється серверною", () => {
+    const tampered: Cart = { items: [{ ...piece, priceKopiyky: 1 }] };
+    expect(applyQuote(tampered, [fresh(piece.sku)]).cart.items[0].priceKopiyky).toBe(68900);
+  });
+
+  it("нема в продажу або змінилась одиниця — unavailable, позиція лишається", () => {
+    const result = applyQuote(cart, [{ sku: piece.sku, status: "unavailable" }, fresh(weight.sku, { unit: "piece" })]);
+    expect(result.unavailable).toEqual(new Set([piece.sku, weight.sku]));
+    expect(result.cart.items).toHaveLength(2);
+  });
+
+  it("наявність і новий крок ваги: preorder і переокруглення", () => {
+    const result = applyQuote(cart, [fresh(piece.sku, { inStock: false }), fresh(weight.sku, { unit: "kg", priceKopiyky: 21900, stepGrams: 300, minGrams: 300 })]);
+    expect(result.cart.items[0]).toMatchObject({ preorder: true });
+    expect(result.cart.items[1]).toMatchObject({ grams: 600, stepGrams: 300, preorder: false });
+  });
+});
+
+describe("orderLines / applyServerChanges", () => {
+  const cart: Cart = { items: [{ ...piece, quantity: 2 }, weight] };
+
+  it("в оформлення йдуть лише sku, кількість і побачена ціна", () => {
+    expect(orderLines(cart)).toEqual([
+      { sku: piece.sku, amount: 2, seenPriceKopiyky: 68900 },
+      { sku: weight.sku, amount: 500, seenPriceKopiyky: 21900 },
+    ]);
+  });
+
+  it("нові ціни й виправлена кількість від сервера", () => {
+    const next = applyServerChanges(cart, [
+      { sku: piece.sku, change: "price", oldPriceKopiyky: 68900, newPriceKopiyky: 70000 },
+      { sku: weight.sku, change: "amount", amount: 600 },
+      { sku: "GONE", change: "unavailable" },
+    ]);
+    expect(next.items[0]).toMatchObject({ priceKopiyky: 70000, quantity: 2 });
+    expect(next.items[1]).toMatchObject({ grams: 600 });
   });
 });

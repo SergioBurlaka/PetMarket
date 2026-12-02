@@ -39,6 +39,9 @@ const paths = {
   close: "M6 6l12 12M18 6L6 18",
   filter: "M4 6h16M7 12h10M10 18h4",
   phone: "M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z",
+  trash: "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13",
+  info: "M12 3a9 9 0 1 0 .01 0zM12 11v6M12 7.5h.01",
+  back: "M19 12H5M11 6l-6 6 6 6",
 } as const;
 
 export type IconName = keyof typeof paths;
