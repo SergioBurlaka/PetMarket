@@ -31,7 +31,8 @@ export function ProductCard({ product: p, tone, imageSizes }: ProductCardProps) 
   }`;
 
   return (
-    <article className="flex flex-col gap-3">
+    // h-full + mt-auto у рядку ціни: картки в ряду сітки мають кнопки на одному рівні, з брендом чи без
+    <article className="flex h-full flex-col gap-3">
       <div className={`relative flex aspect-square items-center justify-center overflow-hidden rounded-3xl ${toneSoftBg[tone]}`}>
         <ProductImage image={p.image} sizes={imageSizes} />
         {p.badge && (
@@ -54,7 +55,7 @@ export function ProductCard({ product: p, tone, imageSizes }: ProductCardProps) 
         </span>
       </div>
       {/* Ціна й кнопка не розриваються всередині; у вузькій картці кнопка переходить під ціну */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="mt-auto flex flex-wrap items-center justify-between gap-2">
         <span className="flex flex-col whitespace-nowrap">
           {p.oldPrice && <s className="text-[13px] text-subtle">{p.oldPrice}</s>}
           <span className={`text-xl font-bold ${p.oldPrice ? "text-coral-ink" : ""}`}>{p.price}</span>
