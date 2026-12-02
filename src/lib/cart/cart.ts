@@ -1,5 +1,5 @@
 // Кошик у браузері: чиста логіка без React і localStorage (їх — у ./store.ts).
-// Ціни тут — лише для показу в шапці; сервер при оформленні перераховує все за sku (завдання 05).
+// Ціни тут — лише для показу; сервер при оформленні перераховує все за sku (src/lib/orders/createOrder.ts).
 
 import { normalizeGrams, weightTotalKopiyky } from "../weight";
 
@@ -18,7 +18,7 @@ type ItemBase = {
   image: string | null;
   /** Ціна на момент додавання, коп.: за штуку або за 1 кг (лише для показу) */
   priceKopiyky: number;
-  /** Товару не було в наявності — менеджер уточнить строк (завдання 05) */
+  /** Товару немає в наявності — менеджер уточнить строк */
   preorder: boolean;
 };
 
@@ -120,3 +120,96 @@ export function parseCart(json: string | null): Cart {
 }
 
 export const serializeCart = (cart: Cart): string => JSON.stringify(cart);
+
+// --- Синхронізація з сервером: ціни в кошику — лише для показу, істина — у базі ---
+
+/** Актуальний стан артикула з сервера (структурно — CartQuoteLine з src/lib/orders/offers.ts) */
+export type QuoteLine =
+  | {
+      sku: string;
+      status: "ok";
+      productId: string;
+      slug: string;
+      title: string;
+      packLabel: string | null;
+      image: string | null;
+      unit: "piece" | "kg";
+      priceKopiyky: number;
+      inStock: boolean;
+      minGrams: number;
+      stepGrams: number;
+    }
+  | { sku: string; status: "unavailable" };
+
+export type QuoteResult = {
+  cart: Cart;
+  /** sku → ціна, що була в кошику до оновлення */
+  priceChanged: Map<string, number>;
+  /** Немає в продажу: не рахуються в суму, блокують оформлення */
+  unavailable: Set<string>;
+};
+
+/**
+ * Оновити кошик даними з сервера: ціна, назва, фото, фасування, «під замовлення», правила ваги
+ * (вага переокруглюється під новий крок). Одиниця товару змінилась (штуки ↔ вага) — позиція «немає в продажу»:
+ * її треба видалити й додати заново зі сторінки товару.
+ */
+export function applyQuote(cart: Cart, quote: QuoteLine[]): QuoteResult {
+  const bySku = new Map(quote.map((q) => [q.sku, q]));
+  const priceChanged = new Map<string, number>();
+  const unavailable = new Set<string>();
+
+  const items = cart.items.map((item): CartItem => {
+    const q = bySku.get(item.sku);
+    if (!q) return item;
+    if (q.status === "unavailable" || q.unit !== item.unit) {
+      unavailable.add(item.sku);
+      return item;
+    }
+    if (q.priceKopiyky !== item.priceKopiyky) priceChanged.set(item.sku, item.priceKopiyky);
+    const fresh = {
+      productId: q.productId,
+      slug: q.slug,
+      title: q.title,
+      packLabel: q.packLabel,
+      image: q.image,
+      priceKopiyky: q.priceKopiyky,
+      preorder: !q.inStock,
+    };
+    return item.unit === "kg"
+      ? withAmount({ ...item, ...fresh, minGrams: q.minGrams, stepGrams: q.stepGrams }, item.grams)
+      : { ...item, ...fresh };
+  });
+
+  return { cart: { items }, priceChanged, unavailable };
+}
+
+/** Позиції для оформлення: лише sku, кількість (шт / г) і ціна, яку бачив покупець */
+export const orderLines = (cart: Cart) =>
+  cart.items.map((i) => ({ sku: i.sku, amount: amountOf(i), seenPriceKopiyky: i.priceKopiyky }));
+
+/** Зміни, з якими сервер відмовив в оформленні (структурно — LineChange з src/lib/orders/pricing.ts) */
+export type ServerLineChange =
+  | { sku: string; change: "price"; oldPriceKopiyky: number; newPriceKopiyky: number }
+  | { sku: string; change: "unavailable" }
+  | { sku: string; change: "amount"; amount: number; minGrams: number; stepGrams: number };
+
+/**
+ * Застосувати нові ціни й виправлені кількості від сервера; «немає в продажу» лишається — його видаляє покупець.
+ * Для ваги разом із кількістю беруться чинні правила (мінімум, крок): інакше кошик переокруглив би
+ * виправлену сервером вагу за старими правилами і сервер знову відповів би «кошик змінився».
+ */
+export function applyServerChanges(cart: Cart, changes: ServerLineChange[]): Cart {
+  return changes.reduce<Cart>((c, ch) => {
+    if (ch.change === "unavailable") return c;
+    return {
+      items: c.items.map((i): CartItem => {
+        if (i.sku !== ch.sku) return i;
+        if (ch.change === "price") return { ...i, priceKopiyky: ch.newPriceKopiyky };
+        return i.unit === "kg"
+          ? withAmount({ ...i, minGrams: ch.minGrams, stepGrams: ch.stepGrams }, ch.amount)
+          : withAmount(i, ch.amount);
+      }),
+    };
+  }, cart);
+}

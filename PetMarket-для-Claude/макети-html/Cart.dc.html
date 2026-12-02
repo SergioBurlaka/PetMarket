@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>Кошик</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FFFFFF}
+a{color:#1F3470;text-decoration:none}a:hover{color:#E8502E}
+input::placeholder,textarea::placeholder{color:#6B6F80}
+</style>
+</helmet>
+<div style="font-family: 'Onest', system-ui, sans-serif; color: #1B1B1F; background: #FFFFFF; min-height: 100vh;">
+<div style="background: #C9D6E3; color: #1F3470; font-size: 14px; font-weight: 500; text-align: center; padding: 10px 16px;">Самовивіз з 3 магазинів у Запоріжжі · Доставка Новою Поштою по всій Україні</div>
+<div style="max-width: 1360px; margin: 0 auto; padding: 0 24px;">
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 20px; padding: 20px 0; border-bottom: 1px solid #EEEAF2;">
+<a href="#" aria-label="My Pets Shop — на головну" style="display: flex; align-items: center; gap: 12px;">
+<span style="width: 52px; height: 52px; border-radius: 16px; background: #F9D3E3; display: flex; align-items: center; justify-content: center;"><svg width="30" height="30" viewBox="0 0 24 24" fill="#1F3470" aria-hidden="true"><ellipse cx="6" cy="10" rx="2" ry="2.6"></ellipse><ellipse cx="10" cy="6" rx="2" ry="2.6"></ellipse><ellipse cx="14" cy="6" rx="2" ry="2.6"></ellipse><ellipse cx="18" cy="10" rx="2" ry="2.6"></ellipse><path d="M12 11c-3 0-6 3.6-6 6.2 0 1.8 1.4 2.8 3 2.8 1.2 0 2-.6 3-.6s1.8.6 3 .6c1.6 0 3-1 3-2.8C18 14.6 15 11 12 11z"></path></svg></span>
+<span style="display: flex; flex-direction: column; line-height: 1;"><span style="font-size: 28px; font-weight: 800; letter-spacing: -0.5px; color: #1F3470;">MY PETS</span><span style="font-size: 13px; font-weight: 700; letter-spacing: 3px; color: #E8502E; margin-top: 3px;">SHOP</span></span>
+</a>
+<button type="button" style="display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 24px; border: none; border-radius: 999px; background: #1F3470; color: #FFFFFF; font-family: inherit; font-size: 16px; font-weight: 600;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3h5v6H4zM15 3h5v6h-5zM4 15h5v6H4zM15 15h5v6h-5z"></path></svg>Каталог</button>
+<form role="search" style="flex: 1 1 320px; display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 8px 0 20px; border-radius: 999px; background: #F4F1F8; border: 1px solid #E4DDF0;">
+<label for="q" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0);">Пошук товарів</label>
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4A4E5E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-3.5-3.5"></path></svg>
+<input id="q" type="search" placeholder="Корм на вагу для котів" style="flex: 1; min-width: 0; border: none; background: transparent; font-family: inherit; font-size: 16px; outline: none;">
+<button type="submit" style="height: 36px; padding: 0 18px; border: none; border-radius: 999px; background: #F9D3E3; color: #1F3470; font-family: inherit; font-size: 14px; font-weight: 600;">Знайти</button>
+</form>
+<a href="#" aria-label="Обране" style="width: 48px; height: 48px; border-radius: 999px; display: flex; align-items: center; justify-content: center; color: #1F3470;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"></path></svg></a>
+<a href="#" aria-label="Кошик, {{cartCount}} товари" style="display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 18px 0 14px; border-radius: 999px; background: #E4DDF7; color: #1F3470; font-weight: 600;"><span style="position: relative; display: flex;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8L5 8zM9 10V6a3 3 0 0 1 6 0v4"></path></svg><span style="position: absolute; top: -6px; right: -8px; min-width: 18px; height: 18px; border-radius: 999px; background: #E8502E; color: #FFFFFF; font-size: 11px; display: flex; align-items: center; justify-content: center;">{{cartCount}}</span></span><span>{{cartSum}}</span></a>
+</header>
+</div>
+<main style="max-width: 1360px; margin: 0 auto; padding: 0 24px;">
+<nav aria-label="Хлібні крихти" style="display: flex; flex-wrap: wrap; gap: 8px; font-size: 14px; padding: 20px 0 8px;"><a href="#" style="color: #4A4E5E;">Головна</a><span aria-hidden="true" style="color: #9A9DAA;">/</span><span aria-current="page" style="color: #1B1B1F; font-weight: 500;">Кошик</span></nav>
+<div style="display: flex; align-items: baseline; gap: 14px; padding: 4px 0 24px;"><h1 style="margin: 0; font-size: 40px; font-weight: 700;">Кошик</h1><span style="font-size: 16px; color: #6B6F80;">3 товари</span></div>
+<div style="display: flex; flex-wrap: wrap; gap: 40px; align-items: flex-start;">
+<section aria-label="Товари в кошику" style="flex: 2 1 620px; min-width: 0;">
+<ul style="list-style: none; margin: 0; padding: 0; border-top: 1px solid #EEEAF2;"><li style="display: flex; flex-wrap: wrap; gap: 20px; align-items: center; padding: 22px 0; border-bottom: 1px solid #EEEAF2;">
+<span style="width: 104px; height: 104px; border-radius: 20px; background: #FCE7EF; display: flex; align-items: center; justify-content: center; color: #6B6F80; flex-shrink: 0;"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM9 8a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM21 16l-5-5-8 8"></path></svg></span>
+<div style="flex: 1 1 260px; display: flex; flex-direction: column; gap: 6px;"><span style="font-size: 13px; color: #6B6F80;">Royal Canin</span><a href="#" style="font-size: 17px; font-weight: 600; color: #1B1B1F;">Сухий корм для дорослих котів</a><span style="font-size: 14px; color: #4A4E5E;">Фасування: 2 кг · 689 ₴</span></div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 4px;"><div role="group" aria-label="Кількість: Сухий корм для дорослих котів" style="display: flex; align-items: center; height: 54px; border-radius: 999px; border: 1px solid #D9D3E6; padding: 0 6px;"><button type="button" aria-label="Менше" style="width: 42px; height: 42px; border: none; border-radius: 999px; background: #F4F1F8; color: #1F3470; display: flex; align-items: center; justify-content: center;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path></svg></button><span style="min-width: 72px; text-align: center; font-size: 17px; font-weight: 700;">1 шт</span><button type="button" aria-label="Більше" style="width: 42px; height: 42px; border: none; border-radius: 999px; background: #F4F1F8; color: #1F3470; display: flex; align-items: center; justify-content: center;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button></div><span style="font-size: 12px; color: #6B6F80;"></span></div>
+<div style="min-width: 120px; text-align: right; display: flex; flex-direction: column; gap: 2px;"><span style="font-size: 13px; color: #6B6F80; text-decoration: line-through; min-height: 16px;"></span><strong style="font-size: 20px;">689 ₴</strong></div>
+<button type="button" aria-label="Видалити Сухий корм для дорослих котів" style="width: 44px; height: 44px; border-radius: 999px; border: none; background: transparent; color: #6B6F80; display: flex; align-items: center; justify-content: center;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"></path></svg></button>
+</li><li style="display: flex; flex-wrap: wrap; gap: 20px; align-items: center; padding: 22px 0; border-bottom: 1px solid #EEEAF2;">
+<span style="width: 104px; height: 104px; border-radius: 20px; background: #EFEBFA; display: flex; align-items: center; justify-content: center; color: #6B6F80; flex-shrink: 0;"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM9 8a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM21 16l-5-5-8 8"></path></svg></span>
+<div style="flex: 1 1 260px; display: flex; flex-direction: column; gap: 6px;"><span style="font-size: 13px; color: #6B6F80;">Optimeal</span><a href="#" style="font-size: 17px; font-weight: 600; color: #1B1B1F;">Сухий корм для котів, на вагу</a><span style="font-size: 14px; color: #4A4E5E;">219 ₴ за 1 кг</span></div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 4px;"><div role="group" aria-label="Кількість: Сухий корм для котів, на вагу" style="display: flex; align-items: center; height: 54px; border-radius: 999px; border: 1px solid #D9D3E6; padding: 0 6px;"><button type="button" aria-label="Менше" style="width: 42px; height: 42px; border: none; border-radius: 999px; background: #F4F1F8; color: #1F3470; display: flex; align-items: center; justify-content: center;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path></svg></button><span style="min-width: 72px; text-align: center; font-size: 17px; font-weight: 700;">500 г</span><button type="button" aria-label="Більше" style="width: 42px; height: 42px; border: none; border-radius: 999px; background: #F4F1F8; color: #1F3470; display: flex; align-items: center; justify-content: center;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button></div><span style="font-size: 12px; color: #6B6F80;">крок 100 г</span></div>
+<div style="min-width: 120px; text-align: right; display: flex; flex-direction: column; gap: 2px;"><span style="font-size: 13px; color: #6B6F80; text-decoration: line-through; min-height: 16px;"></span><strong style="font-size: 20px;">109,50 ₴</strong></div>
+<button type="button" aria-label="Видалити Сухий корм для котів, на вагу" style="width: 44px; height: 44px; border-radius: 999px; border: none; background: transparent; color: #6B6F80; display: flex; align-items: center; justify-content: center;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"></path></svg></button>
+</li><li style="display: flex; flex-wrap: wrap; gap: 20px; align-items: center; padding: 22px 0; border-bottom: 1px solid #EEEAF2;">
+<span style="width: 104px; height: 104px; border-radius: 20px; background: #E8EEF5; display: flex; align-items: center; justify-content: center; color: #6B6F80; flex-shrink: 0;"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM9 8a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM21 16l-5-5-8 8"></path></svg></span>
+<div style="flex: 1 1 260px; display: flex; flex-direction: column; gap: 6px;"><span style="font-size: 13px; color: #6B6F80;">Мяу!</span><a href="#" style="font-size: 17px; font-weight: 600; color: #1B1B1F;">Вологий корм для котів, пауч 85 г</a><span style="font-size: 14px; color: #4A4E5E;">Акція 3+1 — четвертий у подарунок</span></div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 4px;"><div role="group" aria-label="Кількість: Вологий корм для котів, пауч 85 г" style="display: flex; align-items: center; height: 54px; border-radius: 999px; border: 1px solid #D9D3E6; padding: 0 6px;"><button type="button" aria-label="Менше" style="width: 42px; height: 42px; border: none; border-radius: 999px; background: #F4F1F8; color: #1F3470; display: flex; align-items: center; justify-content: center;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path></svg></button><span style="min-width: 72px; text-align: center; font-size: 17px; font-weight: 700;">4 шт</span><button type="button" aria-label="Більше" style="width: 42px; height: 42px; border: none; border-radius: 999px; background: #F4F1F8; color: #1F3470; display: flex; align-items: center; justify-content: center;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button></div><span style="font-size: 12px; color: #6B6F80;"></span></div>
+<div style="min-width: 120px; text-align: right; display: flex; flex-direction: column; gap: 2px;"><span style="font-size: 13px; color: #6B6F80; text-decoration: line-through; min-height: 16px;">149 ₴</span><strong style="font-size: 20px;">112 ₴</strong></div>
+<button type="button" aria-label="Видалити Вологий корм для котів, пауч 85 г" style="width: 44px; height: 44px; border-radius: 999px; border: none; background: transparent; color: #6B6F80; display: flex; align-items: center; justify-content: center;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"></path></svg></button>
+</li></ul>
+<div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding-top: 20px;"><a href="#" style="display: flex; align-items: center; gap: 8px; font-weight: 600;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg>Продовжити покупки</a><button type="button" style="border: none; background: transparent; font-family: inherit; font-size: 15px; color: #B8381A; font-weight: 600;">Очистити кошик</button></div>
+</section>
+<aside aria-label="Разом" style="flex: 1 1 340px; border-radius: 28px; background: #FAF8FC; border: 1px solid #EEEAF2; padding: 28px; display: flex; flex-direction: column; gap: 16px;">
+<h2 style="margin: 0; font-size: 22px; font-weight: 700;">Ваше замовлення</h2>
+<div style="display: flex; justify-content: space-between; font-size: 16px; color: #3A3D4A;"><span>Товари (3)</span><span>947,50 ₴</span></div>
+<div style="display: flex; justify-content: space-between; font-size: 16px; color: #3A3D4A;"><span>Знижка за акціями</span><span style="color: #B8381A;">−37 ₴</span></div>
+<div style="display: flex; justify-content: space-between; font-size: 16px; color: #3A3D4A;"><span>Доставка</span><span>на наступному кроці</span></div>
+<div style="border-top: 1px solid #E4DDF0; padding-top: 16px; display: flex; justify-content: space-between; align-items: baseline;"><span style="font-size: 18px; font-weight: 700;">Разом</span><span style="font-size: 30px; font-weight: 800;">910,50 ₴</span></div>
+<a href="#" style="height: 56px; border-radius: 999px; background: #1F3470; color: #FFFFFF; font-size: 17px; font-weight: 700; display: flex; align-items: center; justify-content: center;">Оформити замовлення</a>
+<div style="display: flex; gap: 10px; align-items: flex-start; font-size: 14px; color: #4A4E5E; line-height: 1.45;"><span style="color: #1F3470; flex-shrink: 0;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 .01 0zM12 11v6M12 7.5h.01"></path></svg></span>Оплата онлайн поки не потрібна: менеджер зателефонує, підтвердить наявність і точну суму.</div>
+</aside>
+</div>
+<section aria-label="Стан: порожній кошик" style="margin-top: 56px; border: 2px dashed #D9D3E6; border-radius: 28px; padding: 40px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px;">
+<span style="font-size: 12px; font-weight: 700; letter-spacing: 1px; color: #6B6F80; text-transform: uppercase;">Стан: кошик порожній</span>
+<span style="width: 96px; height: 96px; border-radius: 28px; background: #F9D3E3; display: flex; align-items: center; justify-content: center; color: #1F3470;"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8L5 8zM9 10V6a3 3 0 0 1 6 0v4"></path></svg></span>
+<h2 style="margin: 0; font-size: 26px; font-weight: 700;">У кошику поки порожньо</h2>
+<p style="margin: 0; font-size: 16px; color: #3A3D4A;">Загляньте в хіти продажів — там найпопулярніші корми й смаколики.</p>
+<a href="#" style="height: 50px; padding: 0 28px; border-radius: 999px; background: #1F3470; color: #FFFFFF; font-weight: 600; display: flex; align-items: center;">До каталогу</a>
+</section>
+</main>
+<footer style="background: #1F3470; color: #DCE3F0; margin-top: 64px;">
+<div style="max-width: 1360px; margin: 0 auto; padding: 56px 24px 32px; display: flex; flex-direction: column; gap: 40px;">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 32px;">
+<div style="display: flex; flex-direction: column; gap: 14px;">
+<span style="display: flex; align-items: center; gap: 10px;">
+<span style="width: 44px; height: 44px; border-radius: 14px; background: #F9D3E3; display: flex; align-items: center; justify-content: center;"><svg width="26" height="26" viewBox="0 0 24 24" fill="#1F3470" aria-hidden="true"><ellipse cx="6" cy="10" rx="2" ry="2.6"></ellipse><ellipse cx="10" cy="6" rx="2" ry="2.6"></ellipse><ellipse cx="14" cy="6" rx="2" ry="2.6"></ellipse><ellipse cx="18" cy="10" rx="2" ry="2.6"></ellipse><path d="M12 11c-3 0-6 3.6-6 6.2 0 1.8 1.4 2.8 3 2.8 1.2 0 2-.6 3-.6s1.8.6 3 .6c1.6 0 3-1 3-2.8C18 14.6 15 11 12 11z"></path></svg></span>
+<span style="font-size: 24px; font-weight: 800; color: #FFFFFF;">MY PETS <span style="font-size: 14px; letter-spacing: 2px; color: #F9D3E3;">SHOP</span></span>
+</span>
+<p style="margin: 0; font-size: 15px; line-height: 1.6; color: #C3CDE0;">Зоомагазин у Запоріжжі для собак, котів, папуг, гризунів і рибок.</p>
+<a href="#" style="font-size: 18px; font-weight: 600; color: #F9D3E3;">[телефон]</a>
+</div>
+<nav aria-label="Каталог" style="display: flex; flex-direction: column; gap: 10px; font-size: 15px;">
+<span style="font-weight: 600; color: #FFFFFF; margin-bottom: 4px;">Каталог</span>
+<a href="#" style="color: #C3CDE0;">Корм</a>
+<a href="#" style="color: #C3CDE0;">Смаколики</a>
+<a href="#" style="color: #C3CDE0;">Наповнювачі</a>
+<a href="#" style="color: #C3CDE0;">Амуніція та одяг</a>
+<a href="#" style="color: #C3CDE0;">Ветеринарні препарати</a>
+</nav>
+<nav aria-label="Покупцям" style="display: flex; flex-direction: column; gap: 10px; font-size: 15px;">
+<span style="font-weight: 600; color: #FFFFFF; margin-bottom: 4px;">Покупцям</span>
+<a href="#" style="color: #C3CDE0;">Доставка і оплата</a>
+<a href="#" style="color: #C3CDE0;">Самовивіз</a>
+<a href="#" style="color: #C3CDE0;">Повернення товару</a>
+<a href="#" style="color: #C3CDE0;">Про нас</a>
+</nav>
+<div style="display: flex; flex-direction: column; gap: 10px; font-size: 15px;">
+<span style="font-weight: 600; color: #FFFFFF; margin-bottom: 4px;">Магазини</span>
+<span style="color: #C3CDE0;">бульв. Центральний, 27</span>
+<span style="color: #C3CDE0;">вул. Чарівна, 145г (ТЦ «Айсберг»)</span>
+<span style="color: #C3CDE0;">вул. Щаслива, 9</span>
+<span style="color: #8FA0C4; font-size: 14px;">Пн–Пт 10–19 · Сб–Нд 10–17:30</span>
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding-top: 24px; border-top: 1px solid #34488A; font-size: 14px; color: #A9B6D0;">
+<span>© 2026 My Pets Shop</span>
+<span>Політика конфіденційності · Умови використання</span>
+</div>
+</div>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2000}}'>
+class Component extends DCLogic {
+renderVals() {
+return { cartCount: 3, cartSum: '910,50 ₴' };
+}
+}
+</script>
+</body>
+</html>

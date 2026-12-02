@@ -6,7 +6,7 @@
 import { useSyncExternalStore } from "react";
 
 import { createLocalStore } from "../localStore";
-import { addItem, type Cart, type CartItem, EMPTY_CART, parseCart, serializeCart } from "./cart";
+import { addItem, type Cart, type CartItem, EMPTY_CART, parseCart, removeItem, serializeCart, setQuantity } from "./cart";
 
 export const CART_STORAGE_KEY = "mps-cart-v1";
 
@@ -29,4 +29,29 @@ export function onCartAdded(listener: AddedListener): () => void {
 export function addToCart(item: CartItem): void {
   store.update((cart) => addItem(cart, item));
   addedListeners.forEach((l) => l(item));
+}
+
+/** Довільна зміна кошика чистою функцією з ./cart.ts */
+export const updateCart = (fn: (cart: Cart) => Cart): void => store.update(fn);
+
+export const removeFromCart = (sku: string): void => store.update((cart) => removeItem(cart, sku));
+
+/** Кількість (шт) або вага (г) позиції — у межах її правил */
+export const setCartAmount = (sku: string, amount: number): void => store.update((cart) => setQuantity(cart, sku, amount));
+
+/** Порожній кошик; інші вкладки отримають подію storage й теж очистяться */
+export const clearCart = (): void => store.update(() => EMPTY_CART);
+
+const noopSubscribe = () => () => {};
+
+/**
+ * false під час серверного рендеру й гідратації, true — у браузері. Сторінки кошика до гідратації показують
+ * заглушку, а не «кошик порожній» (серверний знімок кошика завжди порожній).
+ */
+export function useIsClient(): boolean {
+  return useSyncExternalStore(
+    noopSubscribe,
+    () => true,
+    () => false,
+  );
 }

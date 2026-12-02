@@ -1,5 +1,7 @@
 // Дрібні правила відображення головної: телефон, Instagram, маршрут, фони карток.
 
+import { normalizePhone } from "./phone";
+
 /** Ротація фонів карток з дизайн-системи: pink → lavender → powder */
 const TONES = ["pink", "lavender", "powder"] as const;
 export type Tone = (typeof TONES)[number];
@@ -11,10 +13,8 @@ export const toneAt = (index: number): Tone => TONES[index % TONES.length];
  * Нерозпізнаний номер — null (тоді телефон не показуємо).
  */
 export function telHref(phone: string | null | undefined): string | null {
-  const digits = phone?.replace(/\D/g, "") ?? "";
-  if (/^380\d{9}$/.test(digits)) return `tel:+${digits}`;
-  if (/^0\d{9}$/.test(digits)) return `tel:+38${digits}`;
-  return null;
+  const normalized = normalizePhone(phone);
+  return normalized ? `tel:${normalized}` : null;
 }
 
 /** «https://www.instagram.com/my_pets_shop_zp/» → «@my_pets_shop_zp»; не посилання на профіль — null */

@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>Оформлення замовлення</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FFFFFF}
+a{color:#1F3470;text-decoration:none}a:hover{color:#E8502E}
+input::placeholder,textarea::placeholder{color:#6B6F80}
+</style>
+</helmet>
+<div style="font-family: 'Onest', system-ui, sans-serif; color: #1B1B1F; background: #FFFFFF; min-height: 100vh;">
+<div style="background: #C9D6E3; color: #1F3470; font-size: 14px; font-weight: 500; text-align: center; padding: 10px 16px;">Самовивіз з 3 магазинів у Запоріжжі · Доставка Новою Поштою по всій Україні</div>
+<div style="max-width: 1360px; margin: 0 auto; padding: 0 24px;">
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 20px; padding: 20px 0; border-bottom: 1px solid #EEEAF2;">
+<a href="#" aria-label="My Pets Shop — на головну" style="display: flex; align-items: center; gap: 12px;">
+<span style="width: 52px; height: 52px; border-radius: 16px; background: #F9D3E3; display: flex; align-items: center; justify-content: center;"><svg width="30" height="30" viewBox="0 0 24 24" fill="#1F3470" aria-hidden="true"><ellipse cx="6" cy="10" rx="2" ry="2.6"></ellipse><ellipse cx="10" cy="6" rx="2" ry="2.6"></ellipse><ellipse cx="14" cy="6" rx="2" ry="2.6"></ellipse><ellipse cx="18" cy="10" rx="2" ry="2.6"></ellipse><path d="M12 11c-3 0-6 3.6-6 6.2 0 1.8 1.4 2.8 3 2.8 1.2 0 2-.6 3-.6s1.8.6 3 .6c1.6 0 3-1 3-2.8C18 14.6 15 11 12 11z"></path></svg></span>
+<span style="display: flex; flex-direction: column; line-height: 1;"><span style="font-size: 28px; font-weight: 800; letter-spacing: -0.5px; color: #1F3470;">MY PETS</span><span style="font-size: 13px; font-weight: 700; letter-spacing: 3px; color: #E8502E; margin-top: 3px;">SHOP</span></span>
+</a>
+<button type="button" style="display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 24px; border: none; border-radius: 999px; background: #1F3470; color: #FFFFFF; font-family: inherit; font-size: 16px; font-weight: 600;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3h5v6H4zM15 3h5v6h-5zM4 15h5v6H4zM15 15h5v6h-5z"></path></svg>Каталог</button>
+<form role="search" style="flex: 1 1 320px; display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 8px 0 20px; border-radius: 999px; background: #F4F1F8; border: 1px solid #E4DDF0;">
+<label for="q" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0);">Пошук товарів</label>
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4A4E5E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-3.5-3.5"></path></svg>
+<input id="q" type="search" placeholder="Корм на вагу для котів" style="flex: 1; min-width: 0; border: none; background: transparent; font-family: inherit; font-size: 16px; outline: none;">
+<button type="submit" style="height: 36px; padding: 0 18px; border: none; border-radius: 999px; background: #F9D3E3; color: #1F3470; font-family: inherit; font-size: 14px; font-weight: 600;">Знайти</button>
+</form>
+<a href="#" aria-label="Обране" style="width: 48px; height: 48px; border-radius: 999px; display: flex; align-items: center; justify-content: center; color: #1F3470;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"></path></svg></a>
+<a href="#" aria-label="Кошик, {{cartCount}} товари" style="display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 18px 0 14px; border-radius: 999px; background: #E4DDF7; color: #1F3470; font-weight: 600;"><span style="position: relative; display: flex;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8L5 8zM9 10V6a3 3 0 0 1 6 0v4"></path></svg><span style="position: absolute; top: -6px; right: -8px; min-width: 18px; height: 18px; border-radius: 999px; background: #E8502E; color: #FFFFFF; font-size: 11px; display: flex; align-items: center; justify-content: center;">{{cartCount}}</span></span><span>{{cartSum}}</span></a>
+</header>
+</div>
+<main style="max-width: 1360px; margin: 0 auto; padding: 0 24px;">
+<nav aria-label="Хлібні крихти" style="display: flex; flex-wrap: wrap; gap: 8px; font-size: 14px; padding: 20px 0 8px;"><a href="#" style="color: #4A4E5E;">Головна</a><span aria-hidden="true" style="color: #9A9DAA;">/</span><a href="#" style="color: #4A4E5E;">Кошик</a><span aria-hidden="true" style="color: #9A9DAA;">/</span><span aria-current="page" style="color: #1B1B1F; font-weight: 500;">Оформлення</span></nav>
+<h1 style="margin: 0; padding: 4px 0 24px; font-size: 40px; font-weight: 700;">Оформлення замовлення</h1>
+<div style="display: flex; flex-wrap: wrap; gap: 40px; align-items: flex-start;">
+<form style="flex: 2 1 640px; min-width: 0; display: flex; flex-direction: column; gap: 20px;">
+<section style="border-radius: 28px; border: 1px solid #EEEAF2; padding: 28px; display: flex; flex-direction: column; gap: 20px;"><h2 style="margin: 0; font-size: 22px; font-weight: 700; display: flex; align-items: center; gap: 12px;"><span style="width: 34px; height: 34px; border-radius: 999px; background: #1F3470; color: #FFFFFF; font-size: 16px; display: flex; align-items: center; justify-content: center;">1</span>Контакти</h2><div style="display: flex; flex-wrap: wrap; gap: 16px;"><label for="name" style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600; color: #1B1B1F; flex: 1 1 260px;">Ім'я та прізвище<input id="name" type="text" placeholder="Олена Коваль" value="" style="height: 52px; border-radius: 16px; border: 1px solid #D9D3E6; padding: 0 16px; font-family: inherit; font-size: 16px; font-weight: 400;"><span style="font-size: 13px; font-weight: 400; color: #6B6F80; min-height: 0;"></span></label><label for="phone" style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600; color: #1B1B1F; flex: 1 1 260px;">Телефон<input id="phone" type="tel" placeholder="+380 __ ___ __ __" value="+380 67 " style="height: 52px; border-radius: 16px; border: 1px solid #D9D3E6; padding: 0 16px; font-family: inherit; font-size: 16px; font-weight: 400;"><span style="font-size: 13px; font-weight: 400; color: #6B6F80; min-height: 0;">Менеджер зателефонує на цей номер</span></label></div></section>
+<section style="border-radius: 28px; border: 1px solid #EEEAF2; padding: 28px; display: flex; flex-direction: column; gap: 20px;"><h2 style="margin: 0; font-size: 22px; font-weight: 700; display: flex; align-items: center; gap: 12px;"><span style="width: 34px; height: 34px; border-radius: 999px; background: #1F3470; color: #FFFFFF; font-size: 16px; display: flex; align-items: center; justify-content: center;">2</span>Як отримати</h2><div role="radiogroup" aria-label="Спосіб отримання" style="display: flex; flex-wrap: wrap; gap: 12px;"><label style="flex: 1 1 260px; display: flex; gap: 14px; align-items: flex-start; padding: 18px; border-radius: 20px; border: 2px solid #1F3470; background: #FAF8FC; cursor: pointer;"><input type="radio" name="delivery" checked style="margin: 4px 0 0; width: 20px; height: 20px; accent-color: #1F3470;"><span style="width: 44px; height: 44px; border-radius: 14px; background: #E4DDF7; display: flex; align-items: center; justify-content: center; color: #1F3470; flex-shrink: 0;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7M7 16a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM17 16a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"></path></svg></span><span style="display: flex; flex-direction: column; gap: 4px;"><strong style="font-size: 16px;">Нова Пошта</strong><span style="font-size: 14px; color: #4A4E5E; line-height: 1.4;">Відділення або поштомат. Передоплата після дзвінка менеджера, решта при отриманні.</span></span></label><label style="flex: 1 1 260px; display: flex; gap: 14px; align-items: flex-start; padding: 18px; border-radius: 20px; border: 1px solid #D9D3E6; background: #FFFFFF; cursor: pointer;"><input type="radio" name="delivery"  style="margin: 4px 0 0; width: 20px; height: 20px; accent-color: #1F3470;"><span style="width: 44px; height: 44px; border-radius: 14px; background: #F9D3E3; display: flex; align-items: center; justify-content: center; color: #1F3470; flex-shrink: 0;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10l2-5h12l2 5M4 10v9h16v-9M4 10h16M9 19v-5h6v5"></path></svg></span><span style="display: flex; flex-direction: column; gap: 4px;"><strong style="font-size: 16px;">Самовивіз з магазину</strong><span style="font-size: 14px; color: #4A4E5E; line-height: 1.4;">Безкоштовно. Оплата в магазині при отриманні.</span></span></label></div><div style="display: flex; flex-direction: column; gap: 14px;">
+<div style="position: relative; display: flex; flex-direction: column;">
+<label for="city" style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600;">Місто<span style="display: flex; align-items: center; gap: 10px; height: 52px; border-radius: 16px; border: 2px solid #1F3470; padding: 0 16px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4A4E5E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-3.5-3.5"></path></svg><input id="city" type="text" value="Запор" role="combobox" aria-expanded="true" style="flex: 1; border: none; outline: none; font-family: inherit; font-size: 16px; font-weight: 400;"></span></label>
+<ul role="listbox" style="list-style: none; margin: 6px 0 0; padding: 6px; border-radius: 16px; border: 1px solid #E4DDF0; background: #FFFFFF; box-shadow: 0 12px 32px rgba(31,52,112,0.12);">
+<li role="option" aria-selected="true" style="padding: 12px 14px; border-radius: 12px; background: #F4F1F8; font-size: 15px;"><strong>Запоріжжя</strong> <span style="color: #6B6F80;">· Запорізька обл.</span></li>
+<li role="option" style="padding: 12px 14px; border-radius: 12px; font-size: 15px;">Запорожець <span style="color: #6B6F80;">· Сумська обл.</span></li>
+</ul>
+</div>
+<div role="radiogroup" aria-label="Тип пункту" style="display: flex; gap: 8px;"><button type="button" role="radio" aria-checked="true" style="height: 40px; padding: 0 18px; border-radius: 999px; border: none; background: #1F3470; color: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 600;">Відділення</button><button type="button" role="radio" aria-checked="false" style="height: 40px; padding: 0 18px; border-radius: 999px; border: 1px solid #D9D3E6; background: #FFFFFF; color: #1F3470; font-family: inherit; font-size: 14px; font-weight: 500;">Поштомат</button></div>
+<label for="wh" style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600;">Відділення<span style="display: flex; align-items: center; justify-content: space-between; height: 52px; border-radius: 16px; border: 1px solid #D9D3E6; padding: 0 16px; font-weight: 400; font-size: 16px; color: #6B6F80;"><select id="wh" style="appearance: none; flex: 1; border: none; background: transparent; font-family: inherit; font-size: 16px; color: #6B6F80; outline: none;"><option>Почніть вводити номер або адресу</option></select><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></span></label>
+</div><div style="border-radius: 20px; background: #FAF8FC; padding: 16px; display: flex; flex-direction: column; gap: 10px;"><span style="font-size: 12px; font-weight: 700; letter-spacing: 1px; color: #6B6F80; text-transform: uppercase;">Якщо обрано самовивіз — замість полів Нової Пошти</span><div role="radiogroup" aria-label="Магазин" style="display: flex; flex-wrap: wrap; gap: 10px;"><span style="flex: 1 1 180px; padding: 12px 14px; border-radius: 16px; background: #FFFFFF; border: 1px solid #EEEAF2; font-size: 14px; color: #3A3D4A;"><strong style="color: #1B1B1F; display: block;">бульв. Центральний, 27</strong>Головний магазин</span><span style="flex: 1 1 180px; padding: 12px 14px; border-radius: 16px; background: #FFFFFF; border: 1px solid #EEEAF2; font-size: 14px; color: #3A3D4A;"><strong style="color: #1B1B1F; display: block;">вул. Чарівна, 145г</strong>ТЦ «Айсберг», 2 пов.</span><span style="flex: 1 1 180px; padding: 12px 14px; border-radius: 16px; background: #FFFFFF; border: 1px solid #EEEAF2; font-size: 14px; color: #3A3D4A;"><strong style="color: #1B1B1F; display: block;">вул. Щаслива, 9</strong>Новий магазин</span></div></div></section>
+<section style="border-radius: 28px; border: 1px solid #EEEAF2; padding: 28px; display: flex; flex-direction: column; gap: 20px;"><h2 style="margin: 0; font-size: 22px; font-weight: 700; display: flex; align-items: center; gap: 12px;"><span style="width: 34px; height: 34px; border-radius: 999px; background: #1F3470; color: #FFFFFF; font-size: 16px; display: flex; align-items: center; justify-content: center;">3</span>Коментар</h2><label for="cmt" style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600;">Побажання до замовлення (необов'язково)<textarea id="cmt" rows="3" placeholder="Наприклад: зателефонуйте після 18:00" style="border-radius: 16px; border: 1px solid #D9D3E6; padding: 14px 16px; font-family: inherit; font-size: 16px; font-weight: 400; resize: vertical;"></textarea></label></section>
+</form>
+<aside aria-label="Ваше замовлення" style="flex: 1 1 340px; border-radius: 28px; background: #FAF8FC; border: 1px solid #EEEAF2; padding: 28px; display: flex; flex-direction: column; gap: 16px;">
+<div style="display: flex; justify-content: space-between; align-items: center;"><h2 style="margin: 0; font-size: 22px; font-weight: 700;">Ваше замовлення</h2><a href="#" style="font-size: 14px; font-weight: 600;">Змінити</a></div>
+<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px;"><li style="display: flex; gap: 12px; align-items: center; font-size: 14px;"><span style="width: 52px; height: 52px; border-radius: 14px; background: #FCE7EF; flex-shrink: 0;"></span><span style="flex: 1; color: #3A3D4A;">Сухий корм для дорослих котів<span style="display: block; color: #6B6F80; font-size: 13px;">2 кг × 1</span></span><strong>689 ₴</strong></li><li style="display: flex; gap: 12px; align-items: center; font-size: 14px;"><span style="width: 52px; height: 52px; border-radius: 14px; background: #EFEBFA; flex-shrink: 0;"></span><span style="flex: 1; color: #3A3D4A;">Сухий корм для котів, на вагу<span style="display: block; color: #6B6F80; font-size: 13px;">500 г</span></span><strong>109,50 ₴</strong></li><li style="display: flex; gap: 12px; align-items: center; font-size: 14px;"><span style="width: 52px; height: 52px; border-radius: 14px; background: #E8EEF5; flex-shrink: 0;"></span><span style="flex: 1; color: #3A3D4A;">Вологий корм для котів, пауч<span style="display: block; color: #6B6F80; font-size: 13px;">4 шт · 3+1</span></span><strong>112 ₴</strong></li></ul>
+<div style="border-top: 1px solid #E4DDF0; padding-top: 14px; display: flex; flex-direction: column; gap: 10px; font-size: 15px; color: #3A3D4A;"><span style="display: flex; justify-content: space-between;">Товари<span>947,50 ₴</span></span><span style="display: flex; justify-content: space-between;">Знижка<span style="color: #B8381A;">−37 ₴</span></span><span style="display: flex; justify-content: space-between;">Доставка<span>за тарифами НП</span></span></div>
+<div style="border-top: 1px solid #E4DDF0; padding-top: 14px; display: flex; justify-content: space-between; align-items: baseline;"><span style="font-size: 18px; font-weight: 700;">Разом</span><span style="font-size: 30px; font-weight: 800;">910,50 ₴</span></div>
+<button type="submit" style="height: 56px; border-radius: 999px; border: none; background: #1F3470; color: #FFFFFF; font-family: inherit; font-size: 17px; font-weight: 700;">Підтвердити замовлення</button>
+<span style="font-size: 13px; color: #6B6F80; line-height: 1.45;">Натискаючи кнопку, ви погоджуєтеся з <a href="#" style="text-decoration: underline;">умовами</a>. Онлайн-оплата не потрібна — менеджер зателефонує протягом [час].</span>
+</aside>
+</div>
+<section aria-label="Стан: помилки у формі" style="margin-top: 48px; border: 2px dashed #D9D3E6; border-radius: 28px; padding: 28px; display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start;">
+<span style="font-size: 12px; font-weight: 700; letter-spacing: 1px; color: #6B6F80; text-transform: uppercase; flex-basis: 100%;">Стан: помилка валідації</span>
+<label style="flex: 0 1 360px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600;">Телефон<input type="tel" value="+380 67 12" aria-invalid="true" style="height: 52px; border-radius: 16px; border: 2px solid #B8381A; padding: 0 16px; font-family: inherit; font-size: 16px; font-weight: 400; background: #FFF6F3;"><span style="font-size: 13px; font-weight: 500; color: #B8381A;">Введіть номер повністю: +380 XX XXX XX XX</span></label>
+<div role="alert" style="flex: 1 1 360px; border-radius: 18px; background: #FFF6F3; border: 1px solid #F3C2B3; padding: 16px 18px; font-size: 15px; color: #8A2A12; line-height: 1.45;"><strong>Не вдалося відправити замовлення.</strong> Перевірте з'єднання й спробуйте ще раз — товари в кошику збережено.</div>
+</section>
+</main>
+<footer style="background: #1F3470; color: #DCE3F0; margin-top: 64px;">
+<div style="max-width: 1360px; margin: 0 auto; padding: 56px 24px 32px; display: flex; flex-direction: column; gap: 40px;">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 32px;">
+<div style="display: flex; flex-direction: column; gap: 14px;">
+<span style="display: flex; align-items: center; gap: 10px;">
+<span style="width: 44px; height: 44px; border-radius: 14px; background: #F9D3E3; display: flex; align-items: center; justify-content: center;"><svg width="26" height="26" viewBox="0 0 24 24" fill="#1F3470" aria-hidden="true"><ellipse cx="6" cy="10" rx="2" ry="2.6"></ellipse><ellipse cx="10" cy="6" rx="2" ry="2.6"></ellipse><ellipse cx="14" cy="6" rx="2" ry="2.6"></ellipse><ellipse cx="18" cy="10" rx="2" ry="2.6"></ellipse><path d="M12 11c-3 0-6 3.6-6 6.2 0 1.8 1.4 2.8 3 2.8 1.2 0 2-.6 3-.6s1.8.6 3 .6c1.6 0 3-1 3-2.8C18 14.6 15 11 12 11z"></path></svg></span>
+<span style="font-size: 24px; font-weight: 800; color: #FFFFFF;">MY PETS <span style="font-size: 14px; letter-spacing: 2px; color: #F9D3E3;">SHOP</span></span>
+</span>
+<p style="margin: 0; font-size: 15px; line-height: 1.6; color: #C3CDE0;">Зоомагазин у Запоріжжі для собак, котів, папуг, гризунів і рибок.</p>
+<a href="#" style="font-size: 18px; font-weight: 600; color: #F9D3E3;">[телефон]</a>
+</div>
+<nav aria-label="Каталог" style="display: flex; flex-direction: column; gap: 10px; font-size: 15px;">
+<span style="font-weight: 600; color: #FFFFFF; margin-bottom: 4px;">Каталог</span>
+<a href="#" style="color: #C3CDE0;">Корм</a>
+<a href="#" style="color: #C3CDE0;">Смаколики</a>
+<a href="#" style="color: #C3CDE0;">Наповнювачі</a>
+<a href="#" style="color: #C3CDE0;">Амуніція та одяг</a>
+<a href="#" style="color: #C3CDE0;">Ветеринарні препарати</a>
+</nav>
+<nav aria-label="Покупцям" style="display: flex; flex-direction: column; gap: 10px; font-size: 15px;">
+<span style="font-weight: 600; color: #FFFFFF; margin-bottom: 4px;">Покупцям</span>
+<a href="#" style="color: #C3CDE0;">Доставка і оплата</a>
+<a href="#" style="color: #C3CDE0;">Самовивіз</a>
+<a href="#" style="color: #C3CDE0;">Повернення товару</a>
+<a href="#" style="color: #C3CDE0;">Про нас</a>
+</nav>
+<div style="display: flex; flex-direction: column; gap: 10px; font-size: 15px;">
+<span style="font-weight: 600; color: #FFFFFF; margin-bottom: 4px;">Магазини</span>
+<span style="color: #C3CDE0;">бульв. Центральний, 27</span>
+<span style="color: #C3CDE0;">вул. Чарівна, 145г (ТЦ «Айсберг»)</span>
+<span style="color: #C3CDE0;">вул. Щаслива, 9</span>
+<span style="color: #8FA0C4; font-size: 14px;">Пн–Пт 10–19 · Сб–Нд 10–17:30</span>
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding-top: 24px; border-top: 1px solid #34488A; font-size: 14px; color: #A9B6D0;">
+<span>© 2026 My Pets Shop</span>
+<span>Політика конфіденційності · Умови використання</span>
+</div>
+</div>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2500}}'>
+class Component extends DCLogic {
+renderVals() {
+return { cartCount: 3, cartSum: '910,50 ₴' };
+}
+}
+</script>
+</body>
+</html>

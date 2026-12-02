@@ -1,0 +1,36 @@
+// Український номер телефону: нормалізація для збереження, маска для поля вводу, маскування для показу.
+
+/** Будь-який запис номера («067 123 45 67», «+38 (067) 123-45-67») → «+380671234567»; не номер — null */
+export function normalizePhone(input: string | null | undefined): string | null {
+  const digits = input?.replace(/\D/g, "") ?? "";
+  if (/^380\d{9}$/.test(digits)) return `+${digits}`;
+  if (/^0\d{9}$/.test(digits)) return `+38${digits}`;
+  return null;
+}
+
+export const PHONE_PREFIX = "+380 ";
+
+/**
+ * Маска поля: «+380 XX XXX XX XX». Приймає будь-який введений текст (і вставлений «0671234567»),
+ * лишає 9 цифр після коду країни. Стерли префікс — він повертається порожнім.
+ */
+export function formatPhoneInput(raw: string): string {
+  const digits = raw.replace(/\D/g, "");
+  // «3», «38», «380» — залишки префікса, а не початок номера
+  const local = "380".startsWith(digits)
+    ? ""
+    : digits.startsWith("380")
+      ? digits.slice(3)
+      : digits.startsWith("0")
+        ? digits.slice(1)
+        : digits;
+  const d = local.slice(0, 9);
+  const groups = [d.slice(0, 2), d.slice(2, 5), d.slice(5, 7), d.slice(7, 9)].filter(Boolean);
+  return PHONE_PREFIX + groups.join(" ");
+}
+
+/** «+380671234545» → «+380 67 *** ** 45»: на сторінці подяки видно, що номер свій, але не весь */
+export function maskPhone(normalized: string): string {
+  const d = normalized.replace(/\D/g, "").slice(3);
+  return d.length === 9 ? `+380 ${d.slice(0, 2)} *** ** ${d.slice(7)}` : "";
+}
