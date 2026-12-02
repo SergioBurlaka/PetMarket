@@ -72,7 +72,8 @@ type SeedUser = { email: string; password: string; role: "admin" | "manager"; na
  * інакше роль наявного не чіпаємо (тестового менеджера могли підвищити в адмінці).
  */
 async function seedUser(payload: Payload, { email, password, role, name }: SeedUser, { forceRole }: { forceRole: boolean }) {
-  const { docs } = await payload.find({ collection: "users", where: { email: { equals: email } }, limit: 1 });
+  // Payload зберігає email у нижньому регістрі — шукаємо так само, інакше «Admin@…» дав би дублікат
+  const { docs } = await payload.find({ collection: "users", where: { email: { equals: email.trim().toLowerCase() } }, limit: 1 });
   stats.users ??= { created: 0, updated: 0 };
   if (!docs[0]) {
     await payload.create({ collection: "users", data: { email, password, role, name }, context });
@@ -90,19 +91,21 @@ async function seedStaff(payload: Payload) {
   if (!email || !password) {
     throw new Error("Заповніть SEED_ADMIN_EMAIL і SEED_ADMIN_PASSWORD у .env (див. .env.example).");
   }
-  await seedUser(payload, { email, password, role: "admin", name: "Адміністратор" }, { forceRole: true });
-
+  // Змінні менеджера перевіряємо до будь-якого запису: помилка налаштувань не має лишити seed напівзробленим
   const managerEmail = process.env.SEED_MANAGER_EMAIL;
   const managerPassword = process.env.SEED_MANAGER_PASSWORD;
-  if (!managerEmail && !managerPassword) return;
   // Половина налаштувань — помилка, а не тихий пропуск: інакше здається, що менеджер створений
-  if (!managerEmail || !managerPassword) {
+  if (Boolean(managerEmail) !== Boolean(managerPassword)) {
     throw new Error("Задайте обидві змінні SEED_MANAGER_EMAIL і SEED_MANAGER_PASSWORD або залиште обидві порожніми.");
   }
-  if (managerEmail.trim().toLowerCase() === email.trim().toLowerCase()) {
+  if (managerEmail && managerEmail.trim().toLowerCase() === email.trim().toLowerCase()) {
     throw new Error("SEED_MANAGER_EMAIL збігається з SEED_ADMIN_EMAIL — менеджер має бути окремим користувачем.");
   }
-  await seedUser(payload, { email: managerEmail, password: managerPassword, role: "manager", name: "Менеджер" }, { forceRole: false });
+
+  await seedUser(payload, { email, password, role: "admin", name: "Адміністратор" }, { forceRole: true });
+  if (managerEmail && managerPassword) {
+    await seedUser(payload, { email: managerEmail, password: managerPassword, role: "manager", name: "Менеджер" }, { forceRole: false });
+  }
 }
 
 async function seedCategories(payload: Payload): Promise<Map<string, number>> {
