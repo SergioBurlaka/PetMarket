@@ -20,6 +20,7 @@ export const RESERVED_TOP_LEVEL_SLUGS = [
   "favicon",
   "icon",
   "manifest",
+  "np",
 ] as const;
 
 const reserved: ReadonlySet<string> = new Set(RESERVED_TOP_LEVEL_SLUGS);

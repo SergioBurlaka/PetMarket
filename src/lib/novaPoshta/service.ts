@@ -76,15 +76,15 @@ export type WarehouseSearch = {
 /**
  * Відділення або поштомати міста за номером чи вулицею (порожній запит — усі, перші 50).
  * Вид пункту — кілька типів НП: запит на кожен паралельно, результати об'єднані й відсортовані.
- * Упав один із запитів — віддаємо решту без кешу; упали всі — помилка (браузер покаже ручні поля).
+ * Упав один із запитів — віддаємо решту без кешу (якщо в ній щось є); інакше — помилка (браузер покаже ручні поля).
  */
 export async function searchWarehouses(cityRef: string, kind: WarehouseKind, raw: string): Promise<WarehouseSearch> {
   const query = npQuery(raw);
-  const typeRefs = typeRefsOfKind(await getWarehouseTypes(), kind);
+  const types = await getWarehouseTypes();
+  const typeRefs = typeRefsOfKind(types, kind);
   if (typeRefs.length === 0) return { items: [], total: 0 };
 
   return cachedUnlessUncached(`np:warehouses:${cityRef}:${kind}:${npCacheKey(raw)}`, WAREHOUSES_TTL, async () => {
-    const types = await getWarehouseTypes();
     const results = await Promise.allSettled(
       typeRefs.map((typeRef) =>
         callNovaPoshta("Address", "getWarehouses", {
@@ -97,15 +97,19 @@ export async function searchWarehouses(cityRef: string, kind: WarehouseKind, raw
       ),
     );
     const ok = results.flatMap((r) => (r.status === "fulfilled" ? [r.value] : []));
-    if (ok.length === 0) throw (results[0] as PromiseRejectedResult).reason;
+    const failed = results.find((r): r is PromiseRejectedResult => r.status === "rejected");
 
     const items = mergeWarehouses(
       ok.map((env) => warehousesFrom(env.data, types).map(withoutCity)),
       query,
     );
+    // Упали всі — або впала частина, а решта порожня: «нічого не знайдено» було б неправдою (головний тип
+    // міг не відповісти), тож це недоступність — браузер покаже ручні поля
+    if (failed && items.length === 0) throw failed.reason;
+
     const total = ok.reduce((sum, env) => sum + (totalCountOf(env.info) ?? env.data.length), 0);
     const result = { items, total };
-    if (ok.length < results.length || items.length === 0) throw new Uncached(result);
+    if (failed || items.length === 0) throw new Uncached(result);
     return result;
   });
 }

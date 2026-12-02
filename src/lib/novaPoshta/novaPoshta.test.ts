@@ -100,13 +100,12 @@ describe("warehousesFrom", () => {
     expect(warehousesFrom([noLimit], types)[0]).not.toHaveProperty("maxWeightKg");
   });
 
-  it("поштомати «лише для мешканців», зачинені й заборонені для вибору — не показуються", () => {
+  it("поштомат (і «лише для мешканців» — обмеження в назві); зачинені й заборонені для вибору — ні", () => {
     const [p] = postomatResponse.data;
-    expect(warehousesFrom([p], types)).toEqual([]); // ForResidentsOfEntrance
-    const open = { ...p, PostMachineType: "General" };
-    expect(warehousesFrom([open], types)[0]).toMatchObject({ kind: "postomat", maxWeightKg: 20 });
-    expect(warehousesFrom([{ ...open, WarehouseStatus: "Closed" }], types)).toEqual([]);
-    expect(warehousesFrom([{ ...open, DenyToSelect: "1" }], types)).toEqual([]);
+    expect(warehousesFrom([p], types)[0]).toMatchObject({ kind: "postomat", number: "1046", maxWeightKg: 20 });
+    expect(warehousesFrom([p], types)[0].shortAddress).toContain("ТІЛЬКИ ДЛЯ МЕШКАНЦІВ");
+    expect(warehousesFrom([{ ...p, WarehouseStatus: "Closed" }], types)).toEqual([]);
+    expect(warehousesFrom([{ ...p, DenyToSelect: "1" }], types)).toEqual([]);
   });
 
   it("невідомий тип — відділення; зіпсований запис — відкидається", () => {

@@ -58,14 +58,15 @@ const warehouseSchema = z.object({
   TotalMaxWeightAllowed: z.string().optional(),
   WarehouseStatus: z.string().optional(),
   DenyToSelect: z.string().optional(),
-  PostMachineType: z.string().optional(),
 });
 
 type RawWarehouse = z.output<typeof warehouseSchema>;
 
-/** Пункт, куди можна відправити посилку покупцю: працює, не заборонений для вибору, не «лише для мешканців під'їзду» */
-const isSelectable = (w: RawWarehouse) =>
-  (w.WarehouseStatus ?? "Working") === "Working" && w.DenyToSelect !== "1" && w.PostMachineType !== "ForResidentsOfEntrance";
+/**
+ * Пункт, куди можна відправити посилку: працює й не заборонений для вибору. Поштомати «лише для мешканців»
+ * лишаються (їх більшість у великих містах, а мешканцю саме такий і потрібен) — обмеження видно в назві.
+ */
+const isSelectable = (w: RawWarehouse) => (w.WarehouseStatus ?? "Working") === "Working" && w.DenyToSelect !== "1";
 
 /** Обмеження ваги: на одне місце, інакше загальне; «0» у НП — обмеження нема */
 function maxWeightKg(w: RawWarehouse): number | undefined {
