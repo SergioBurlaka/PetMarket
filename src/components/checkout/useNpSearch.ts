@@ -1,0 +1,54 @@
+"use client";
+
+// Запит до проксі /np/* з затримкою (debounce) і скасуванням застарілих: результат прив'язаний до URL,
+// тож відповідь на старий запит не перекриє новий. Поки нова відповідь іде — показуються попередні дані.
+
+import { useEffect, useRef, useState } from "react";
+
+import { fetchNp, type NpResult } from "@/lib/novaPoshta/browser";
+
+export type NpSearch<T> =
+  | { status: "idle" }
+  /** last — попередня успішна відповідь (щоб список не блимав між запитами) */
+  | { status: "loading"; last: T | null }
+  | NpResult<T>;
+
+type Options = {
+  /** Затримка перед запитом, мс (debounce введення) */
+  delayMs?: number;
+  /** НП недоступна (503 чи мережа) — викликається з відповіді, не під час рендера */
+  onUnavailable?: () => void;
+};
+
+/** url = null — нічого не шукаємо */
+export function useNpSearch<T>(url: string | null, { delayMs = 300, onUnavailable }: Options = {}): NpSearch<T> {
+  const [state, setState] = useState<{ url: string; result: NpResult<T> } | null>(null);
+  const [lastOk, setLastOk] = useState<T | null>(null);
+  const onUnavailableRef = useRef(onUnavailable);
+  useEffect(() => {
+    onUnavailableRef.current = onUnavailable;
+  });
+
+  useEffect(() => {
+    if (!url) return;
+    const controller = new AbortController();
+    const timer = setTimeout(() => {
+      fetchNp<T>(url, controller.signal)
+        .then((result) => {
+          setState({ url, result });
+          if (result.status === "ok") setLastOk(result.data);
+          if (result.status === "unavailable") onUnavailableRef.current?.();
+        })
+        .catch(() => {
+          // Скасовано новішим запитом — нічого не робимо
+        });
+    }, delayMs);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [url, delayMs]);
+
+  if (!url) return { status: "idle" };
+  return state?.url === url ? state.result : { status: "loading", last: lastOk };
+}
