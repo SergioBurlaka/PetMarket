@@ -10,6 +10,9 @@ export const Users: CollectionConfig = {
     useAsTitle: "email",
     defaultColumns: ["email", "name", "role"],
     group: "Налаштування",
+    // Пункт «Користувачі» — лише адміну. Доступи не змінюються: менеджер редагує себе (і пароль)
+    // через меню акаунта /admin/account — його Payload показує й для схованої колекції
+    hidden: ({ user }) => user?.role !== "admin",
   },
   access: {
     // Керує користувачами лише адміністратор; менеджер бачить і редагує себе
