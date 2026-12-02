@@ -24,6 +24,11 @@ export default buildConfig({
   admin: {
     user: Users.slug,
     importMap: { baseDir: path.resolve(dirname) },
+    components: {
+      // Шлях назад на сайт: під формою входу й внизу бічного меню (над кнопкою виходу)
+      afterLogin: ["@/components/admin/BackToSite"],
+      afterNavLinks: [{ path: "@/components/admin/BackToSite", clientProps: { variant: "nav" } }],
+    },
     meta: {
       titleSuffix: " — My Pets Shop",
       // Вкладка адмінки — з тією ж лапкою, що й сайт (src/app/icon.svg, favicon.ico)

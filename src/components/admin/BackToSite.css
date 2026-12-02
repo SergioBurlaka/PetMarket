@@ -1,0 +1,28 @@
+/* Посилання «на сайт» в адмінці Payload — кольори лише зі змінних теми Payload */
+
+.mps-back-to-site {
+  color: var(--theme-elevation-800);
+  text-decoration: none;
+}
+
+.mps-back-to-site:hover,
+.mps-back-to-site:focus-visible {
+  color: var(--theme-elevation-1000);
+  text-decoration: underline;
+}
+
+/* Під формою входу — окремим рядком по центру */
+.mps-back-to-site--login {
+  display: block;
+  margin-top: calc(var(--base) * 1.5);
+  text-align: center;
+}
+
+/* Пункт бічного меню — як посилання на колекції Payload */
+.mps-back-to-site--nav {
+  display: block;
+  margin-top: var(--base);
+  padding-block: 2.5px;
+  font-size: 17.5px;
+  line-height: 30px;
+}
