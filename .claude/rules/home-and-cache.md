@@ -88,6 +88,9 @@ paths:
   на `/cart`; до гідратації — порожній стан «Кошик». Серце веде на `/favorites`.
 - Layout містить `CartToast` — один тост «Додано в кошик» на сайт (`aria-live="polite"`, 4 с,
   посилання «Перейти в кошик»). Кошик і обране — `product-and-cart.md`.
+- Увесь вміст `body` обгорнутий у `StaffProvider`; над `Header` — `StaffBar` (клієнтська смужка
+  персоналу). Сервер сесію не читає — layout і сторінки однакові для всіх. Сторінки (головна,
+  товар, категорія, тварина) рендерять маркер `StaffEditTarget` — `staff-access.md`.
 
 ## Картка товару ← `src/components/ProductCard.tsx`
 

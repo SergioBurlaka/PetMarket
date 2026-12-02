@@ -24,7 +24,19 @@ export default buildConfig({
   admin: {
     user: Users.slug,
     importMap: { baseDir: path.resolve(dirname) },
-    meta: { titleSuffix: " — My Pets Shop" },
+    components: {
+      // Шлях назад на сайт: під формою входу й внизу бічного меню (над кнопкою виходу)
+      afterLogin: ["@/components/admin/BackToSite"],
+      afterNavLinks: [{ path: "@/components/admin/BackToSite", clientProps: { variant: "nav" } }],
+    },
+    meta: {
+      titleSuffix: " — My Pets Shop",
+      // Вкладка адмінки — з тією ж лапкою, що й сайт (src/app/icon.svg, favicon.ico)
+      icons: [
+        { rel: "icon", type: "image/svg+xml", url: "/icon.svg" },
+        { rel: "icon", sizes: "any", url: "/favicon.ico" },
+      ],
+    },
   },
   // Адмінка українською для менеджерів магазинів
   i18n: {

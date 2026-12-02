@@ -4,6 +4,7 @@ import { anyone, isStaff } from "@/access";
 import { slugField } from "@/fields";
 import { revalidateCollection } from "@/hooks/revalidate";
 import { TAGS } from "@/lib/cache";
+import { categoryPreviewUrl } from "@/lib/sitePreview";
 
 // Категорія — тип товару, дерево через parent. Плагін nested-docs додає breadcrumbs
 // (повний шлях «Наповнювачі › Силікагелеві») — див. payload.config.ts.
@@ -14,6 +15,18 @@ export const Categories: CollectionConfig = {
     useAsTitle: "name",
     defaultColumns: ["name", "parent", "slug", "order"],
     group: "Каталог",
+    // «Переглянути» — сторінка категорії на сайті; шлях — через slug предків, тож читаємо всі категорії
+    // (десятки записів, лише при відкритті документа в адмінці)
+    preview: async (doc, { req }) => {
+      const { docs } = await req.payload.find({
+        collection: "categories",
+        depth: 0,
+        pagination: false,
+        select: { name: true, slug: true, parent: true },
+        req,
+      });
+      return categoryPreviewUrl(doc, docs);
+    },
   },
   defaultSort: "order",
   access: { read: anyone, create: isStaff, update: isStaff, delete: isStaff },

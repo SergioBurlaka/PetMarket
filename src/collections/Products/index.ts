@@ -4,6 +4,7 @@ import { isStaff } from "@/access";
 import { kopiykyField, slugField, stockQuantityField } from "@/fields";
 import { revalidateCollection } from "@/hooks/revalidate";
 import { TAGS } from "@/lib/cache";
+import { productPreviewUrl } from "@/lib/sitePreview";
 
 import { logStockMovements } from "./hooks/logStockMovements";
 import { setDerivedFields } from "./hooks/setDerivedFields";
@@ -25,6 +26,8 @@ export const Products: CollectionConfig = {
     defaultColumns: ["title", "sku", "priceKopiyky", "stockQuantity", "status"],
     listSearchableFields: ["title", "sku", "barcode"],
     group: "Каталог",
+    // «Переглянути» — сторінка на сайті; у чернетки кнопки немає (сторінка була б 404)
+    preview: (doc) => productPreviewUrl(doc),
   },
   access: {
     read: publishedOrStaff,

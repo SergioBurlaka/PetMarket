@@ -4,7 +4,9 @@ import { BestSellers } from "@/components/BestSellers";
 import { CategorySidebar } from "@/components/CategorySidebar";
 import { Hero } from "@/components/Hero";
 import { Benefits, Brands, Instagram, Stores } from "@/components/Sections";
+import { StaffEditTarget } from "@/components/staff/StaffContext";
 import { getHomeData } from "@/lib/queries/home";
+import { adminEditUrl } from "@/lib/staff";
 
 export default async function Home() {
   // Динамічний рендер: сторінка не пре-рендериться на build (тож build не ходить у БД),
@@ -14,6 +16,7 @@ export default async function Home() {
 
   return (
     <main className="mx-auto max-w-[1360px] px-4 sm:px-6">
+      <StaffEditTarget href={adminEditUrl("home")} label="налаштування головної" />
       <div className="flex flex-col gap-6 lg:flex-row lg:items-stretch">
         <CategorySidebar animals={animals} />
         <Hero promos={promos} categories={categories} />

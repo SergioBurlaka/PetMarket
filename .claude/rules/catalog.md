@@ -42,6 +42,8 @@ paths:
   `/api/media/file/…` — цей шлях дозволено для `next/image` (`images.localPatterns` у `next.config.ts`).
 - `siteSettings` (global): `phone`, `topBarText`, `instagramUrl`, `weeklyPromos[]`
   (`label`, `badge`, `accent`: `navy` | `coral`).
+- `products`, `categories`, `animals` мають `admin.preview` — кнопка «Переглянути» веде на
+  сторінку сайту (у чернетки товару її нема); адреси — `src/lib/sitePreview.ts`, `staff-access.md`.
 - Кожна з цих колекцій (і `siteSettings`) має хуки ревалідації кешу сайту
   (`revalidateCollection` / `revalidateGlobal`, `src/hooks/revalidate.ts`) — див. `home-and-cache.md`.
 

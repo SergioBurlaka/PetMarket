@@ -5,6 +5,8 @@ import { connection } from "next/server";
 import { CartToast } from "@/components/CartToast";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Sections";
+import { StaffBar } from "@/components/staff/StaffBar";
+import { StaffProvider } from "@/components/staff/StaffContext";
 import { getSiteChrome } from "@/lib/queries/site";
 import { SITE_URL } from "@/lib/siteUrl";
 
@@ -39,10 +41,14 @@ export default async function RootLayout({
     <html lang="uk" className={onest.variable}>
       {/* Липка панель «У кошик» сторінки товару (data-sticky-buy) на мобільному — відступ, щоб не закривала підвал */}
       <body className="antialiased max-lg:has-[[data-sticky-buy]]:pb-20">
-        <Header topBarText={site.topBarText} phone={site.phone} />
-        {children}
-        <Footer phone={site.phone} stores={stores} storesHours={storesHours} />
-        <CartToast />
+        {/* Смужку персоналу й ціль «Редагувати» браузер визначає сам — сервер сесію не читає */}
+        <StaffProvider>
+          <StaffBar />
+          <Header topBarText={site.topBarText} phone={site.phone} />
+          {children}
+          <Footer phone={site.phone} stores={stores} storesHours={storesHours} />
+          <CartToast />
+        </StaffProvider>
       </body>
     </html>
   );

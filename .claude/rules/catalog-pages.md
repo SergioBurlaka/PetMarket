@@ -8,6 +8,7 @@ paths:
   - "src/config/catalog.ts"
   - "src/lib/reservedSlugs*.ts"
   - "src/lib/siteUrl.ts"
+  - "src/app/robots.ts"
 ---
 
 # Сторінки каталогу: маршрути, фільтри, фасети, SEO
@@ -126,6 +127,8 @@ paths:
 - JSON-LD `BreadcrumbList` — у `Breadcrumbs.tsx` (абсолютні URL через `absoluteUrl`, `<`
   екранується); останній пункт крихт — без посилання.
 - Невідома категорія/тварина: `generateMetadata` повертає `{}`, 404 віддає сама сторінка.
+- `robots.txt` — `src/app/robots.ts`: усім `allow: /`, `disallow: /admin`, `/np/` (адмінка й
+  проксі Нової Пошти).
 
 ## Адреса сайту ← `src/lib/siteUrl.ts`
 

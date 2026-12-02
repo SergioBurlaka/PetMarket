@@ -46,6 +46,7 @@
 | :-- | :-- |
 | Git-процес | `.claude/rules/git-workflow.md` (вантажиться завжди) |
 | Ролі, доступи Payload | `.claude/rules/cms-access.md` |
+| Персонал на сайті: «Вхід для персоналу», смужка персоналу, «Редагувати цю сторінку», «Переглянути» і «На сайт» в адмінці | `.claude/rules/staff-access.md` |
 | Каталог: товари, категорії, slug, SKU, ціни, фасування | `.claude/rules/catalog.md` |
 | Сторінки каталогу: маршрути, фільтри в URL, фасети, SEO, `SITE_URL`, зарезервовані slug | `.claude/rules/catalog-pages.md` |
 | Сторінка товару, вага й ціна за кг/л, кошик і обране в браузері (`localStorage`), сторінка `/cart`, оновлення цін кошика з сервера | `.claude/rules/product-and-cart.md` |
