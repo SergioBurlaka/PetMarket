@@ -146,7 +146,13 @@ export function Footer({ phone, stores, storesHours }: FooterProps) {
         </div>
         <div className="flex flex-wrap justify-between gap-3 border-t border-navy-line pt-6 text-sm text-navy-faint">
           <span>© {new Date().getFullYear()} My Pets Shop</span>
-          <span>Політика конфіденційності · Умови використання</span>
+          <span className="flex flex-wrap gap-x-3 gap-y-1">
+            <span>Політика конфіденційності · Умови використання</span>
+            {/* Звичайне <a>, не Link: адмінка — окремий root layout Payload, префетч їй не потрібен */}
+            <a href="/admin" rel="nofollow" className="hover:text-white">
+              Вхід для персоналу
+            </a>
+          </span>
         </div>
       </div>
     </footer>
