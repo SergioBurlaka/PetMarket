@@ -22,7 +22,7 @@ const base: ProductCardSource = {
 
 describe("productPrice", () => {
   it("поштучно — «₴»", () => {
-    expect(productPrice(base)).toEqual({ price: "129,5 ₴", oldPrice: null });
+    expect(productPrice(base)).toEqual({ price: "129,50 ₴", oldPrice: null });
   });
 
   it("на вагу — «₴/кг»", () => {
