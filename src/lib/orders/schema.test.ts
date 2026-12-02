@@ -24,6 +24,25 @@ describe("checkoutFormSchema", () => {
     expect(checkoutFormSchema.parse(novaPoshta)).toMatchObject({ npCity: "Запоріжжя", npWarehouse: "Відділення №5" });
   });
 
+  it("Нова Пошта з підказок: Ref-и в нижньому регістрі, вид пункту", () => {
+    const form = checkoutFormSchema.parse({
+      ...novaPoshta,
+      npCityRef: "DB5C88C6-391C-11DD-90D9-001A92567626",
+      npWarehouseRef: "1ec09d9c-e1c2-11e3-8c4a-0050568002cf",
+      npWarehouseKind: "branch",
+    });
+    expect(form).toMatchObject({ npCityRef: "db5c88c6-391c-11dd-90d9-001a92567626", npWarehouseKind: "branch" });
+  });
+
+  it("Нова Пошта: Ref-и й вид — або всі разом, або жодного; Ref — лише GUID", () => {
+    const refs = { npCityRef: "db5c88c6-391c-11dd-90d9-001a92567626", npWarehouseRef: "1ec09d9c-e1c2-11e3-8c4a-0050568002cf" };
+    const error = { npWarehouse: checkoutMessages.npWarehouseInvalid };
+    expect(checkoutFieldErrors({ ...novaPoshta, ...refs })).toEqual(error);
+    expect(checkoutFieldErrors({ ...novaPoshta, npCityRef: refs.npCityRef, npWarehouseKind: "branch" })).toEqual(error);
+    // Ref не з підказок (підмінений) — запит не проходить схему; сервер відповість «rejected»
+    expect(checkoutFormSchema.safeParse({ ...novaPoshta, ...refs, npWarehouseRef: "12", npWarehouseKind: "branch" }).success).toBe(false);
+  });
+
   it("самовивіз вимагає магазин", () => {
     expect(checkoutFieldErrors({ ...pickup, storeId: "" })).toEqual({ storeId: checkoutMessages.storeId });
   });

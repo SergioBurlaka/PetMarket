@@ -38,6 +38,7 @@ export function parseLastOrder(raw: string | null): OrderSummary | null {
       deliveryMethod: d.deliveryMethod,
       npCity: optional(d.npCity),
       npWarehouse: optional(d.npWarehouse),
+      npPoint: optional(d.npPoint),
       storeAddress: optional(d.storeAddress),
     };
   } catch {

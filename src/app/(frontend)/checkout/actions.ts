@@ -6,6 +6,7 @@
 import { headers } from "next/headers";
 
 import { clientIpFrom, trustedProxyHops } from "@/lib/clientIp";
+import { findWarehouse } from "@/lib/novaPoshta/service";
 import { createOrder, type PlaceOrderResult } from "@/lib/orders/createOrder";
 import { formTokenSecret } from "@/lib/orders/formToken";
 import { findOffers, findOrderByKey, findStoreAddress, insertOrder } from "@/lib/queries/checkout";
@@ -24,6 +25,7 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
       rateLimiter,
       findOffers,
       findStoreAddress,
+      findNpWarehouse: findWarehouse,
       findOrderByKey,
       insertOrder,
       // Без IP, імені й телефону — лише причина, щоб бачити, чи не ріже фільтр живих покупців

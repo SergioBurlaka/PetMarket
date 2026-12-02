@@ -136,3 +136,9 @@ export function mergeWarehouses<W extends Warehouse>(lists: W[][], query: string
 /** «відділення №12» / «поштомат №1046» — для сторінки подяки */
 export const warehouseLabel = (kind: WarehouseKind, number: string): string =>
   `${kind === "postomat" ? "поштомат" : "відділення"} №${number}`;
+
+/** Те саме з назви пункту від НП («Відділення №12 (до 200 кг): …»); немає виду чи номера — null */
+export function warehouseLabelFrom(kind: WarehouseKind | null | undefined, description: string | null | undefined): string | null {
+  const number = description?.match(/№\s*(\d+)/)?.[1];
+  return kind && number ? warehouseLabel(kind, number) : null;
+}

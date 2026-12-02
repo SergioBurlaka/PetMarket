@@ -113,6 +113,9 @@ function CheckoutForm({ stores, formToken, items, onPlaced }: CheckoutFormProps)
       storeId: "",
       npCity: "",
       npWarehouse: "",
+      npCityRef: "",
+      npWarehouseRef: "",
+      npWarehouseKind: "",
       comment: "",
     };
   });

@@ -3,6 +3,7 @@ import * as migration_20261201_190241_categories_home_fields from './20261201_19
 import * as migration_20261201_214038_products_catalog_fields from './20261201_214038_products_catalog_fields';
 import * as migration_20261202_123141_product_pack_amount_weight_step from './20261202_123141_product_pack_amount_weight_step';
 import * as migration_20261202_152641_orders_checkout_fields from './20261202_152641_orders_checkout_fields';
+import * as migration_20261202_171442_orders_nova_poshta_fields from './20261202_171442_orders_nova_poshta_fields';
 
 export const migrations = [
   {
@@ -28,6 +29,11 @@ export const migrations = [
   {
     up: migration_20261202_152641_orders_checkout_fields.up,
     down: migration_20261202_152641_orders_checkout_fields.down,
-    name: '20261202_152641_orders_checkout_fields'
+    name: '20261202_152641_orders_checkout_fields',
+  },
+  {
+    up: migration_20261202_171442_orders_nova_poshta_fields.up,
+    down: migration_20261202_171442_orders_nova_poshta_fields.down,
+    name: '20261202_171442_orders_nova_poshta_fields'
   },
 ];

@@ -1,7 +1,8 @@
 // Оформлення замовлення з сайту — уся логіка тут, server action лише передає вхід і залежності.
 // Action — публічний POST: усе, що прийшло з браузера, перевіряється, ціни — лише з бази.
-// Порядок: пастка й токен форми → схема → повтор за ключем → ліміт за IP → магазин → ціни → створення.
+// Порядок: пастка й токен форми → схема → повтор за ключем → ліміт за IP → магазин чи пункт НП → ціни → створення.
 
+import { warehouseLabelFrom, type WarehouseKind, type WarehouseWithCity } from "../novaPoshta/warehouses";
 import { maskPhone } from "../phone";
 import type { RateLimiter } from "../rateLimit";
 import { checkFormToken } from "./formToken";
@@ -16,6 +17,8 @@ export type OrderSummary = {
   deliveryMethod: "pickup" | "nova_poshta";
   npCity: string | null;
   npWarehouse: string | null;
+  /** «відділення №12» / «поштомат №1046» — якщо пункт вибрано з підказок НП */
+  npPoint: string | null;
   storeAddress: string | null;
 };
 
@@ -37,6 +40,7 @@ export type StoredOrder = {
   deliveryMethod: "pickup" | "nova_poshta";
   npCity: string | null;
   npWarehouse: string | null;
+  npWarehouseKind: WarehouseKind | null;
   storeAddress: string | null;
 };
 
@@ -63,6 +67,11 @@ export type OrderDraft = {
   store?: number;
   npCity?: string;
   npWarehouse?: string;
+  npCityRef?: string;
+  npWarehouseRef?: string;
+  npWarehouseKind?: WarehouseKind;
+  /** true — пункт перевірено через НП; false — НП не відповіла, менеджер перевірить; нема — ручне введення */
+  npVerified?: boolean;
   comment?: string;
 };
 
@@ -77,6 +86,8 @@ export type CreateOrderDeps = {
   rateLimiter: RateLimiter;
   findOffers: (skus: string[]) => Promise<Map<string, SkuOffer>>;
   findStoreAddress: (id: number) => Promise<string | null>;
+  /** Пункт НП за Ref з містом; null — НП такого не знає; кидає помилку — НП недоступна */
+  findNpWarehouse: (ref: string) => Promise<WarehouseWithCity | null>;
   findOrderByKey: (key: string) => Promise<StoredOrder | null>;
   /** Кидає помилку, якщо замовлення з таким ключем уже є (unique-індекс) */
   insertOrder: (draft: OrderDraft) => Promise<{ orderNumber: string }>;
@@ -93,6 +104,7 @@ const summaryOf = (order: StoredOrder): OrderSummary => ({
   deliveryMethod: order.deliveryMethod,
   npCity: order.npCity,
   npWarehouse: order.npWarehouse,
+  npPoint: warehouseLabelFrom(order.npWarehouseKind, order.npWarehouse),
   storeAddress: order.storeAddress,
 });
 
@@ -140,6 +152,29 @@ export async function createOrder(input: unknown, ctx: RequestContext, deps: Cre
       if (!storeAddress) return { status: "invalid", fieldErrors: { storeId: checkoutMessages.storeId } };
     }
 
+    // 5б. Пункт НП з підказок: існує й належить вибраному місту. Назви — з відповіді НП, не з форми
+    // (форму можна підмінити). НП не відповідає — приймаємо з назвами з форми, менеджер перевірить.
+    let np: Pick<OrderDraft, "npCity" | "npWarehouse" | "npCityRef" | "npWarehouseRef" | "npWarehouseKind" | "npVerified"> = {};
+    if (form.deliveryMethod === "nova_poshta") {
+      np = { npCity: form.npCity, npWarehouse: form.npWarehouse };
+      if (form.npWarehouseRef && form.npWarehouseKind) {
+        const refs = { npCityRef: form.npCityRef, npWarehouseRef: form.npWarehouseRef };
+        let found: WarehouseWithCity | null | undefined;
+        try {
+          found = await deps.findNpWarehouse(form.npWarehouseRef);
+        } catch (error) {
+          deps.logError(error);
+        }
+        if (found === undefined) {
+          np = { ...np, ...refs, npWarehouseKind: form.npWarehouseKind, npVerified: false };
+        } else if (!found || found.cityRef.toLowerCase() !== form.npCityRef) {
+          return { status: "invalid", fieldErrors: { npWarehouse: checkoutMessages.npWarehouseInvalid } };
+        } else {
+          np = { ...refs, npCity: found.cityName, npWarehouse: found.description, npWarehouseKind: found.kind, npVerified: true };
+        }
+      }
+    }
+
     // 6. Ціни з бази. Будь-яка розбіжність з тим, що бачив покупець, — замовлення не створюємо
     const offers = await deps.findOffers(request.lines.map((l) => l.sku));
     const priced = priceOrder(request.lines, offers);
@@ -167,9 +202,7 @@ export async function createOrder(input: unknown, ctx: RequestContext, deps: Cre
       })),
       totalKopiyky: priced.totalKopiyky,
       deliveryMethod: form.deliveryMethod,
-      ...(form.deliveryMethod === "pickup"
-        ? { store: Number(form.storeId) }
-        : { npCity: form.npCity, npWarehouse: form.npWarehouse }),
+      ...(form.deliveryMethod === "pickup" ? { store: Number(form.storeId) } : np),
       ...(form.comment ? { comment: form.comment } : {}),
     };
 
@@ -179,6 +212,7 @@ export async function createOrder(input: unknown, ctx: RequestContext, deps: Cre
       deliveryMethod: form.deliveryMethod,
       npCity: draft.npCity ?? null,
       npWarehouse: draft.npWarehouse ?? null,
+      npWarehouseKind: draft.npWarehouseKind ?? null,
       storeAddress,
     };
 

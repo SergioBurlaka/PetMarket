@@ -21,6 +21,7 @@ describe("parseLastOrder", () => {
     deliveryMethod: "nova_poshta",
     npCity: "Запоріжжя",
     npWarehouse: "Відділення №5",
+    npPoint: "відділення №5",
     storeAddress: null,
   };
 

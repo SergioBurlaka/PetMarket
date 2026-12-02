@@ -3,6 +3,7 @@
 
 import { z } from "zod";
 
+import { NP_REF_PATTERN } from "../novaPoshta/query";
 import { normalizePhone } from "../phone";
 
 export const NAME_MIN = 2;
@@ -20,6 +21,8 @@ export const checkoutMessages = {
   storeId: "Оберіть магазин",
   npCity: "Вкажіть місто",
   npWarehouse: "Вкажіть номер або адресу відділення чи поштомату",
+  /** Ref-и з підказок не зійшлися (підмінені чи пункт закрився) — вибрати ще раз */
+  npWarehouseInvalid: "Цього пункту немає в обраному місті — оберіть відділення чи поштомат ще раз",
   comment: `Коментар — до ${COMMENT_MAX} символів`,
 } as const;
 
@@ -35,6 +38,14 @@ const contacts = {
 
 const requiredText = (max: number, message: string) => z.string().trim().min(1, message).max(max, message);
 
+/** Ref НП або порожньо (ручне введення); у нижньому регістрі, як віддає НП */
+const npRef = z
+  .string()
+  .trim()
+  .refine((v) => v === "" || NP_REF_PATTERN.test(v), checkoutMessages.npWarehouseInvalid)
+  .transform((v) => v.toLowerCase())
+  .default("");
+
 /** Дані форми. Поля доставки залежать від способу: самовивіз — магазин, Нова Пошта — місто й відділення */
 export const checkoutFormSchema = z.discriminatedUnion(
   "deliveryMethod",
@@ -44,12 +55,22 @@ export const checkoutFormSchema = z.discriminatedUnion(
       deliveryMethod: z.literal("pickup"),
       storeId: z.string().regex(/^\d{1,12}$/, checkoutMessages.storeId),
     }),
-    z.object({
-      ...contacts,
-      deliveryMethod: z.literal("nova_poshta"),
-      npCity: requiredText(NP_CITY_MAX, checkoutMessages.npCity),
-      npWarehouse: requiredText(NP_WAREHOUSE_MAX, checkoutMessages.npWarehouse),
-    }),
+    z
+      .object({
+        ...contacts,
+        deliveryMethod: z.literal("nova_poshta"),
+        // Назви — для показу й на випадок, коли НП недоступна; з підказок сервер бере назви з відповіді НП
+        npCity: requiredText(NP_CITY_MAX, checkoutMessages.npCity),
+        npWarehouse: requiredText(NP_WAREHOUSE_MAX, checkoutMessages.npWarehouse),
+        // Вибір з підказок: Ref міста й пункту та вид пункту. Ручні поля (фолбек) — усе порожнє
+        npCityRef: npRef,
+        npWarehouseRef: npRef,
+        npWarehouseKind: z.enum(["branch", "postomat", ""]).default(""),
+      })
+      .refine(
+        (f) => (f.npCityRef === "") === (f.npWarehouseRef === "") && (f.npWarehouseRef === "") === (f.npWarehouseKind === ""),
+        { message: checkoutMessages.npWarehouseInvalid, path: ["npWarehouse"] },
+      ),
   ],
   { error: checkoutMessages.deliveryMethod },
 );
@@ -64,6 +85,10 @@ export type CheckoutFormValues = {
   storeId: string;
   npCity: string;
   npWarehouse: string;
+  /** Порожньо — ручне введення (НП недоступна) */
+  npCityRef: string;
+  npWarehouseRef: string;
+  npWarehouseKind: "branch" | "postomat" | "";
   comment: string;
 };
 
