@@ -39,7 +39,8 @@ function respond(byType: Record<string, unknown>, fallback: unknown = empty) {
   call.mockImplementation(async (_model: string, method: string, props: Record<string, string>) => {
     if (method === "getWarehouseTypes") return typesResponse;
     if (method === "searchSettlements") return settlementsResponse;
-    const answer = byType[props.TypeOfWarehouseRef ?? props.Ref] ?? fallback;
+    const key = props.TypeOfWarehouseRef ?? props.Ref ?? (props.WarehouseId ? `id:${props.WarehouseId}` : "");
+    const answer = byType[key] ?? (props.WarehouseId ? empty : fallback);
     if (answer instanceof Error) throw answer;
     return answer;
   });
@@ -56,7 +57,7 @@ describe("searchWarehouses", () => {
   it("відділення — запит на кожен тип (поштове, вантажне, з обмеженнями) паралельно, результат об'єднаний", async () => {
     respond({ [CARGO_TYPE]: cargoResponse }, branchResponse);
     const result = await searchWarehouses(CITY, "branch", "12");
-    expect(warehouseCalls()).toBe(3);
+    expect(warehouseCalls()).toBe(4); // 3 типи + точний пошук за номером
     expect(result.items[0]).toMatchObject({ number: "12", kind: "branch" }); // вантажне — як відділення
     expect(result.items.length).toBeLessThanOrEqual(50);
     expect(result.items[0]).not.toHaveProperty("cityRef");
@@ -74,14 +75,14 @@ describe("searchWarehouses", () => {
     respond({ [CARGO_TYPE]: cargoResponse }, branchResponse);
     await searchWarehouses(CITY, "branch", "12");
     await searchWarehouses(CITY, "branch", " 12 ");
-    expect(warehouseCalls()).toBe(3);
+    expect(warehouseCalls()).toBe(4);
   });
 
   it("порожній результат не кешується", async () => {
     respond({});
     expect(await searchWarehouses(CITY, "branch", "99999")).toEqual({ items: [], total: 0, partial: false });
     await searchWarehouses(CITY, "branch", "99999");
-    expect(warehouseCalls()).toBe(6);
+    expect(warehouseCalls()).toBe(8);
   });
 
   it("упав один тип — віддаємо решту без помилки, але не кешуємо", async () => {
@@ -90,7 +91,16 @@ describe("searchWarehouses", () => {
     expect(result.items.length).toBeGreaterThan(0);
     expect(result.partial).toBe(true);
     await searchWarehouses(CITY, "branch", "12");
-    expect(warehouseCalls()).toBe(6);
+    expect(warehouseCalls()).toBe(8);
+  });
+
+  it("номер: точний пошук знаходить пункт, навіть коли його тип НП не віддала (і лише потрібного виду)", async () => {
+    respond({ [CARGO_TYPE]: unavailable(), "id:12": cargoResponse }, branchResponse);
+    const result = await searchWarehouses(CITY, "branch", "12");
+    expect(result.items[0]).toMatchObject({ number: "12", kind: "branch" });
+    expect(result.partial).toBe(true);
+    respond({ "id:12": cargoResponse }, empty);
+    expect((await searchWarehouses(CITY, "postomat", "12")).items).toEqual([]);
   });
 
   it("упали всі — помилка", async () => {

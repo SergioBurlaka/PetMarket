@@ -92,6 +92,11 @@ export async function searchWarehouses(cityRef: string, kind: WarehouseKind, raw
   if (typeRefs.length === 0) return { items: [], total: 0, partial: false };
 
   return cachedUnlessUncached(`np:warehouses:${cityRef}:${kind}:${npCacheKey(raw)}`, WAREHOUSES_TTL, async () => {
+    // Запит — номер: паралельно ще й точний пошук за номером (WarehouseId — легкий запит, одна відповідь).
+    // Великі запити за типами НП інколи не встигає віддати, а свій номер покупець має знайти й тоді
+    const exactRequest = /^\d{1,6}$/.test(query)
+      ? callNovaPoshta("Address", "getWarehouses", { CityRef: cityRef, WarehouseId: query, Limit: "1", Page: "1" }).catch(() => null)
+      : Promise.resolve(null);
     const results = await Promise.allSettled(
       typeRefs.map((typeRef) =>
         callNovaPoshta("Address", "getWarehouses", {
@@ -103,11 +108,13 @@ export async function searchWarehouses(cityRef: string, kind: WarehouseKind, raw
         }),
       ),
     );
+    const exact = await exactRequest;
     const ok = results.flatMap((r) => (r.status === "fulfilled" ? [r.value] : []));
     const failed = results.find((r): r is PromiseRejectedResult => r.status === "rejected");
 
+    const exactItems = exact ? warehousesFrom(exact.data, types).filter((w) => w.kind === kind).map(withoutCity) : [];
     const items = mergeWarehouses(
-      ok.map((env) => warehousesFrom(env.data, types).map(withoutCity)),
+      [exactItems, ...ok.map((env) => warehousesFrom(env.data, types).map(withoutCity))],
       query,
     );
     // Упали всі — або впала частина, а решта порожня: «нічого не знайдено» було б неправдою (головний тип
