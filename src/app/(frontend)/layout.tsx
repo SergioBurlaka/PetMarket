@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Onest } from "next/font/google";
 import { connection } from "next/server";
 
+import { CartToast } from "@/components/CartToast";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Sections";
 import { getSiteChrome } from "@/lib/queries/site";
@@ -40,6 +41,7 @@ export default async function RootLayout({
         <Header topBarText={site.topBarText} phone={site.phone} />
         {children}
         <Footer phone={site.phone} stores={stores} storesHours={storesHours} />
+        <CartToast />
       </body>
     </html>
   );

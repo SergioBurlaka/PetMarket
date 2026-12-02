@@ -10,6 +10,7 @@ const base: ProductCardSource = {
   id: 1,
   title: "Корм для котів",
   slug: "korm-dlia-kotiv",
+  sku: "PM-1",
   unit: "piece",
   priceKopiyky: 12950,
   oldPriceKopiyky: null,
@@ -106,5 +107,12 @@ describe("toProductCard", () => {
     expect(card.href).toBe("/product/korm-dlia-kotiv");
     expect(card.animals).toEqual(["cat"]);
     expect(toProductCard({ ...base, brand: 5 }).brand).toBeNull();
+  });
+
+  it("кошик з картки — лише поштучно без фасувань; інакше — на сторінку товару", () => {
+    expect(toProductCard(base).quickAdd).toEqual({ sku: "PM-1", slug: "korm-dlia-kotiv", priceKopiyky: 12950 });
+    expect(toProductCard({ ...base, unit: "kg" }).quickAdd).toBeNull();
+    const variants = [{ label: "400 г", sku: "A-04", priceKopiyky: 32900, stockQuantity: 1 }];
+    expect(toProductCard({ ...base, variants }).quickAdd).toBeNull();
   });
 });

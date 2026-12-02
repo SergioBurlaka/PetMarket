@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import type { SiteView } from "@/lib/queries/site";
 
+import { CartButton } from "./CartButton";
 import { Icon } from "./Icon";
 import { Logo } from "./Logo";
 
@@ -81,14 +82,7 @@ export function Header({ topBarText, phone }: HeaderProps) {
             <Link href="/favorites" aria-label="Обране" className="flex size-12 items-center justify-center rounded-full text-navy hover:bg-mist-strong">
               <Icon name="heart" size={22} />
             </Link>
-            {/* Кошик — у наступних завданнях; поки без лічильника й суми */}
-            <Link
-              href="/cart"
-              className="flex h-12 items-center gap-2.5 rounded-full bg-lavender pl-3.5 pr-5 font-semibold text-navy hover:bg-lavender-line"
-            >
-              <Icon name="bag" size={22} />
-              <span>Кошик</span>
-            </Link>
+            <CartButton />
           </div>
         </header>
       </div>

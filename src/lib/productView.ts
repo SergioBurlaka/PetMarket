@@ -19,6 +19,7 @@ export type ProductCardSource = Pick<
   | "id"
   | "title"
   | "slug"
+  | "sku"
   | "unit"
   | "priceKopiyky"
   | "oldPriceKopiyky"
@@ -48,6 +49,11 @@ export type ProductCardView = {
   image: { url: string; alt: string; width: number; height: number } | null;
   /** slug тварин — для фільтра «Собакам / Котам …» */
   animals: string[];
+  /**
+   * Додавання в кошик прямо з картки (1 шт) — лише для поштучного товару без фасувань.
+   * null — потрібен вибір фасування чи ваги, кнопка веде на сторінку товару.
+   */
+  quickAdd: { sku: string; slug: string; priceKopiyky: number } | null;
 };
 
 const populated = <T>(value: Relation<T>): T | null =>
@@ -108,5 +114,9 @@ export function toProductCard(product: ProductCardSource): ProductCardView {
     badge: productBadge(product),
     image: productImage(product),
     animals: (product.animals ?? []).flatMap((a) => populated(a)?.slug ?? []),
+    quickAdd:
+      hasVariants(product) || product.unit === "kg"
+        ? null
+        : { sku: product.sku, slug: product.slug ?? "", priceKopiyky: product.priceKopiyky },
   };
 }
