@@ -250,6 +250,11 @@ export interface Product {
          * Для товару поштучно — штуки, на вагу — грами. Склад один на всі магазини.
          */
         stockQuantity: number;
+        /**
+         * У грамах або мілілітрах: 2 кг = 2000, 3,8 л = 3800.
+         */
+        packAmount?: number | null;
+        packUnit?: ('g' | 'ml') | null;
         id?: string | null;
       }[]
     | null;
@@ -612,6 +617,8 @@ export interface ProductsSelect<T extends boolean = true> {
         priceKopiyky?: T;
         oldPriceKopiyky?: T;
         stockQuantity?: T;
+        packAmount?: T;
+        packUnit?: T;
         id?: T;
       };
   badges?: T;
