@@ -1,0 +1,102 @@
+{
+  "success": true,
+  "data": [
+    {
+      "SiteKey": "529",
+      "Description": "Відділення №12 (до 200 кг): вул. Героїв Крут, 78",
+      "DescriptionRu": "Отделение №12 (до 200 кг): ул. Героїв Крут, 78",
+      "ShortAddress": "Запоріжжя, Героїв Крут, 78",
+      "ShortAddressRu": "Запорожье, Героїв Крут, 78",
+      "Phone": "380800500609",
+      "TypeOfWarehouse": "9a68df70-0267-42a8-bb5c-37f427e36ee4",
+      "Ref": "1ec09d9c-e1c2-11e3-8c4a-0050568002cf",
+      "Number": "12",
+      "CityRef": "db5c88c6-391c-11dd-90d9-001a92567626",
+      "CityDescription": "Запоріжжя",
+      "CityDescriptionRu": "Запорожье",
+      "SettlementRef": "e717bce9-4b33-11e4-ab6d-005056801329",
+      "SettlementDescription": "Запоріжжя",
+      "SettlementAreaDescription": "Запорізька",
+      "SettlementRegionsDescription": "",
+      "SettlementTypeDescription": "місто",
+      "SettlementTypeDescriptionRu": "город",
+      "Longitude": "35.096741000000000",
+      "Latitude": "47.842358000000000",
+      "PostFinance": "0",
+      "BicycleParking": "0",
+      "PaymentAccess": "0",
+      "POSTerminal": "1",
+      "InternationalShipping": "1",
+      "SelfServiceWorkplacesCount": "1",
+      "TotalMaxWeightAllowed": "0",
+      "PlaceMaxWeightAllowed": "200",
+      "SendingLimitationsOnDimensions": {
+        "Width": 120,
+        "Height": 120,
+        "Length": 300
+      },
+      "ReceivingLimitationsOnDimensions": {
+        "Width": 120,
+        "Height": 120,
+        "Length": 300
+      },
+      "Reception": {
+        "Monday": "08:00-20:00",
+        "Tuesday": "08:00-20:00",
+        "Wednesday": "08:00-20:00",
+        "Thursday": "08:00-20:00",
+        "Friday": "08:00-20:00",
+        "Saturday": "09:00-19:00",
+        "Sunday": "09:00-19:00"
+      },
+      "Delivery": {
+        "Monday": "08:00-20:00",
+        "Tuesday": "08:00-20:00",
+        "Wednesday": "08:00-20:00",
+        "Thursday": "08:00-20:00",
+        "Friday": "09:00-20:00",
+        "Saturday": "09:00-19:00",
+        "Sunday": "09:00-19:00"
+      },
+      "Schedule": {
+        "Monday": "08:00-20:00",
+        "Tuesday": "08:00-20:00",
+        "Wednesday": "08:00-20:00",
+        "Thursday": "08:00-20:00",
+        "Friday": "08:00-20:00",
+        "Saturday": "08:00-19:00",
+        "Sunday": "08:00-19:00"
+      },
+      "DistrictCode": "Днп/Д1/В12",
+      "WarehouseStatus": "Working",
+      "WarehouseStatusDate": "2025-02-17 00:00:00",
+      "WarehouseIllusha": "0",
+      "CategoryOfWarehouse": "Branch",
+      "Direct": "",
+      "RegionCity": "ЗАПОРІЖЖЯ",
+      "WarehouseForAgent": "0",
+      "GeneratorEnabled": "0",
+      "MaxDeclaredCost": "0",
+      "WorkInMobileAwis": "0",
+      "DenyToSelect": "0",
+      "CanGetMoneyTransfer": "0",
+      "HasMirror": "0",
+      "HasFittingRoom": "0",
+      "OnlyReceivingParcel": "0",
+      "PostMachineType": "",
+      "PostalCodeUA": "69001",
+      "WarehouseIndex": "49/12",
+      "BeaconCode": "",
+      "Location": ""
+    }
+  ],
+  "errors": [],
+  "warnings": [],
+  "info": {
+    "totalCount": 1
+  },
+  "messageCodes": [],
+  "errorCodes": [],
+  "warningCodes": [],
+  "infoCodes": []
+}

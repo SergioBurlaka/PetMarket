@@ -29,10 +29,13 @@ paths:
   (штуки або грами, ≥ 1), `priceKopiyky` (за штуку або за 1 кг), `totalKopiyky`,
   `packLabel` (назва фасування, напр. «2 кг»), `preorder` (checkbox: залишку не вистачало).
 - `totalKopiyky` замовлення. Усі суми — `kopiykyField` (цілі копійки).
-- `deliveryMethod`: `nova_poshta` → `npCity`/`npCityRef`, `npWarehouse`/`npWarehouseRef`
-  (Ref — readOnly); `pickup` → `store` (relationship на `stores`). Поля показуються за умовою.
-- Міграція полів `source`, `checkoutKey`, `packLabel`, `preorder` —
-  `20261202_152641_orders_checkout_fields` (`db-and-seed.md`).
+- `deliveryMethod`: `nova_poshta` → `npCity`/`npCityRef`, `npWarehouse`/`npWarehouseRef`,
+  `npWarehouseKind` (`branch` | `postomat`), `npVerified` (checkbox у sidebar); Ref-и, вид і
+  `npVerified` — readOnly. `pickup` → `store` (relationship на `stores`). Поля показуються за умовою.
+- `npVerified`: відмічено — пункт з підказок звірено з API НП; ні — НП не відповіла при
+  оформленні (менеджер перевіряє перед відправкою); не задано — ручне введення.
+- Міграції: `source`, `checkoutKey`, `packLabel`, `preorder` — `20261202_152641_orders_checkout_fields`;
+  `npWarehouseKind`, `npVerified` — `20261202_171442_orders_nova_poshta_fields` (`db-and-seed.md`).
 
 ## Номер замовлення
 
@@ -61,13 +64,19 @@ paths:
   3. замовлення з тим самим `checkoutKey` (`idempotencyKey`) уже є → `ok` з ним (без ліміту й дубля);
   4. ліміт за IP (`rateLimiter.hit`) → `rate_limited`;
   5. самовивіз: магазин (`findStoreAddress`) має існувати, інакше `invalid` на `storeId`;
+     5б. Нова Пошта з Ref-ами (вибір з підказок): `findNpWarehouse` (`findWarehouse`, без кешу,
+     `nova-poshta.md`). Пункт є й його `cityRef` = `npCityRef` → назви міста й пункту та вид — з
+     відповіді НП (не з форми), `npVerified: true`; НП не знає пункту чи місто інше → `invalid` на
+     `npWarehouse` (`npWarehouseInvalid`); НП кинула помилку → назви з форми, Ref-и й вид
+     зберігаються, `npVerified: false`. Без Ref-ів (ручні поля) — лише назви, без `npVerified`;
   6. ціни з бази (`findOffers` → `priceOrder`): будь-яка зміна (`changes`) або сума ≠
      `seenTotalKopiyky` → `cart_changed` з переліком змін, **замовлення не створюється**;
   7. `insertOrder` (`overrideAccess: true`) з `status: "new"`, `source: "site"`. Помилка вставки:
      є замовлення з цим ключем (паралельний запит) → `ok` з ним; інакше (зайнятий номер) — повтор,
      до `INSERT_ATTEMPTS` = 3 спроб.
 - Будь-який виняток → `error` / `server`. Результат `PlaceOrderResult`: `ok` (з `OrderSummary`:
-  номер, `phoneMasked`, доставка, адреса магазину — без складу й повного телефону) | `invalid` |
+  номер, `phoneMasked`, доставка, `npPoint` — «відділення №12» з `warehouseLabelFrom(npWarehouseKind,
+  npWarehouse)`, адреса магазину — без складу й повного телефону) | `invalid` |
   `cart_changed` | `error` (`rejected` | `rate_limited` | `expired` | `server`).
 - Логи: `logRejected` пише лише причину (`SpamReason`), без IP, імені й телефону; `logError` —
   лише `message`.
@@ -94,7 +103,9 @@ paths:
 
 - Одна zod-схема для форми в браузері й для server action: `checkoutFormSchema`
   (`discriminatedUnion` за `deliveryMethod`: `pickup` → `storeId` (цифри); `nova_poshta` →
-  `npCity`, `npWarehouse`), `placeOrderSchema` = `form` + `lines` (1…`MAX_ORDER_LINES` = 50,
+  обов'язкові `npCity`, `npWarehouse` і необов'язкові `npCityRef`, `npWarehouseRef` (`NP_REF_PATTERN`,
+  у нижній регістр) та `npWarehouseKind` — усі три задані або всі порожні, інакше
+  `npWarehouseInvalid` на `npWarehouse`), `placeOrderSchema` = `form` + `lines` (1…`MAX_ORDER_LINES` = 50,
   без повторів `sku`) + `seenTotalKopiyky` + `idempotencyKey` (uuid) + `formToken` + `extraNote`.
 - Межі: ім'я `NAME_MIN`…`NAME_MAX` (2…60), `COMMENT_MAX` = 500, `NP_CITY_MAX` = 100,
   `NP_WAREHOUSE_MAX` = 200. Телефон зберігається нормалізованим (`normalizePhone`).
@@ -132,8 +143,9 @@ paths:
   (крім щойно оформленого). Кроки: Контакти → Як отримати → Коментар; праворуч `OrderSummaryPanel`
   (позиції, «Змінити» → `/cart`, доставка з `deliveryOptions`, «Разом», кнопка).
 - За замовчуванням `nova_poshta`; самовивіз показується, лише якщо є магазини.
-- `NovaPoshtaFields` — два текстові поля `npCity`/`npWarehouse`; ізольований компонент: пошук міст
-  і відділень через API НП (завдання 06) замінює лише його. Поля форми — `fields.tsx`
+- `NovaPoshtaFields` — місто й пункт з підказками НП, при збої НП — ручні поля (`nova-poshta.md`).
+  Блок лишається змонтованим (`hidden`) і при самовивозі: його стан має збігатися з полями форми
+  після перемикання туди й назад. Поля форми — `fields.tsx`
   (`TextField`, `TextAreaField`, `GroupError`; помилка — `aria-invalid` + `aria-describedby`).
 - Валідація тією самою схемою: помилки показуються після першої спроби; фокус — на перше поле з
   помилкою. Позиції «Немає в продажу» (`useCartQuote`) блокують відправку — одна плашка з
@@ -141,7 +153,7 @@ paths:
 - Відправка: `idempotencyKey` = `crypto.randomUUID()` один на спробу (збій мережі → повтор з тим
   самим ключем); `lines` — `orderLines(cart)`, `seenTotalKopiyky` — сума кошика.
   `cart_changed` → `applyChanges` оновлює кошик, плашка «Кошик змінився» з переліком, покупець
-  підтверджує ще раз. Успіх → контакти в `mps-checkout-v1`, підсумок у `mps-last-order`,
+  підтверджує ще раз. Успіх → контакти й вибір НП у `mps-checkout-v1`, підсумок у `mps-last-order`,
   `clearCart()`, `router.replace("/checkout/thanks")`.
 - Тексти — `checkoutTexts`, `deliveryOptions` у `src/config/checkout.ts`.
 
@@ -149,12 +161,13 @@ paths:
 
 - Сервер замовлення не читає (лише телефон магазину з `getSite`). Номер, маскований телефон і
   доставка — лише з sessionStorage `mps-last-order` цієї вкладки (`readLastOrder`); нема чи
-  зіпсоване — загальний текст без номера. Замовлення за номером сервер не віддає: номери
+  зіпсоване — загальний текст без номера. Пункт НП — `npPoint` («у відділення №12, Запоріжжя»),
+  ручне введення — `npWarehouse` як ввів покупець. Замовлення за номером сервер не віддає: номери
   послідовні, чужі дані можна було б перебрати.
 
 ## Сховище браузера ← `src/lib/orders/clientStorage.ts`
 
 | Ключ | Де | Значення |
 | :-- | :-- | :-- |
-| `mps-checkout-v1` | localStorage | `{name, phone}` — підставляються в наступне оформлення (`parseContacts`) |
+| `mps-checkout-v1` | localStorage | `{name, phone, np}` — підставляються в наступне оформлення (`parseContacts`). `np` — `{city, kind, warehouse}` останнього вибору з підказок (zod-схема; пункт іншого виду, ніж `kind`, — відкидається); ручні поля й самовивіз попередній `np` не стирають |
 | `mps-last-order` | sessionStorage | `OrderSummary` (`saveLastOrder` / `parseLastOrder`: номер `\d{4}-\d{6}`) |

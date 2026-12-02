@@ -26,7 +26,8 @@ function nextSteps(order: OrderSummary | null) {
 
   let delivery;
   if (order?.deliveryMethod === "nova_poshta") {
-    const place = [order.npWarehouse, order.npCity].filter(Boolean).join(", ");
+    // З підказок НП — «у відділення №12, Запоріжжя»; ручне введення — як ввів покупець
+    const place = [order.npPoint ?? order.npWarehouse, order.npCity].filter(Boolean).join(", ");
     delivery = (
       <>
         <strong>Нова Пошта:</strong> після передоплати відправимо{place ? ` у ${place}` : ""}.

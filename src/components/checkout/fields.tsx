@@ -6,7 +6,7 @@
 import type { InputHTMLAttributes, TextareaHTMLAttributes } from "react";
 
 export const fieldId = (name: string) => `checkout-${name}`;
-const messageId = (name: string) => `checkout-${name}-message`;
+export const messageId = (name: string) => `checkout-${name}-message`;
 
 const controlClass = (invalid: boolean) =>
   `w-full rounded-2xl px-4 text-base font-normal text-ink outline-none transition placeholder:text-subtle focus-visible:border-navy focus-visible:ring-2 focus-visible:ring-navy/20 ${
@@ -15,7 +15,7 @@ const controlClass = (invalid: boolean) =>
 
 type Common = { name: string; label: string; error?: string; hint?: string; className?: string };
 
-function Message({ name, error, hint }: Pick<Common, "name" | "error" | "hint">) {
+export function Message({ name, error, hint }: Pick<Common, "name" | "error" | "hint">) {
   if (error) {
     return (
       <span id={messageId(name)} className="text-[13px] font-medium text-coral-ink">
@@ -30,7 +30,7 @@ function Message({ name, error, hint }: Pick<Common, "name" | "error" | "hint">)
   ) : null;
 }
 
-const describedBy = (name: string, error?: string, hint?: string) => (error || hint ? messageId(name) : undefined);
+export const describedBy = (name: string, error?: string, hint?: string) => (error || hint ? messageId(name) : undefined);
 
 // Підказка чи помилка — поза <label>: інакше вона увійшла б і в назву поля, і в опис (прочиталась би двічі)
 

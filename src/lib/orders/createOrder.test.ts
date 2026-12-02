@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
+import type { WarehouseWithCity } from "../novaPoshta/warehouses";
 import { createMemoryRateLimiter } from "../rateLimit";
 import { createOrder, type CreateOrderDeps, type OrderDraft, type SpamReason, type StoredOrder } from "./createOrder";
 import { issueFormToken } from "./formToken";
@@ -10,6 +11,18 @@ const SECRET = "s";
 const T0 = 1_780_000_000_000;
 const NOW = T0 + 30_000;
 const KEY = "4f9c2a8e-1b7d-4c3e-9a6f-2d8b5e7c1a90";
+
+const ZP_REF = "db5c88c6-391c-11dd-90d9-001a92567626";
+const NP_WAREHOUSE: WarehouseWithCity = {
+  ref: "1ec09d9c-e1c2-11e3-8c4a-0050568002cf",
+  number: "12",
+  kind: "branch",
+  shortAddress: "вул. Героїв Крут, 78",
+  description: "Відділення №12 (до 200 кг): вул. Героїв Крут, 78",
+  maxWeightKg: 200,
+  cityRef: ZP_REF,
+  cityName: "Запоріжжя",
+};
 
 const offer = (o: Partial<SkuOffer> & Pick<SkuOffer, "sku">): SkuOffer => ({
   productId: "1",
@@ -32,11 +45,17 @@ function setup(catalog: SkuOffer[] = [offer({ sku: "BOWL", productId: "5", price
   const orders: (OrderDraft & { orderNumber: string })[] = [];
   const rejected: SpamReason[] = [];
   const errors: unknown[] = [];
+  /** «НП»: пункти за Ref; down — API не відповідає */
+  const np = { warehouses: new Map([[NP_WAREHOUSE.ref, NP_WAREHOUSE]]), down: false };
   const deps: CreateOrderDeps = {
     secret: SECRET,
     rateLimiter: createMemoryRateLimiter({ limit: 5, windowMs: 600_000 }),
     findOffers: async (skus) => new Map([...offers].filter(([sku]) => skus.includes(sku))),
     findStoreAddress: async (id) => (id === 2 ? "вул. Чарівна, 145г" : null),
+    findNpWarehouse: async (ref) => {
+      if (np.down) throw new Error("np timeout");
+      return np.warehouses.get(ref) ?? null;
+    },
     findOrderByKey: async (key) => {
       const o = orders.find((x) => x.checkoutKey === key);
       if (!o) return null;
@@ -46,6 +65,7 @@ function setup(catalog: SkuOffer[] = [offer({ sku: "BOWL", productId: "5", price
         deliveryMethod: o.deliveryMethod,
         npCity: o.npCity ?? null,
         npWarehouse: o.npWarehouse ?? null,
+        npWarehouseKind: o.npWarehouseKind ?? null,
         storeAddress: o.store === 2 ? "вул. Чарівна, 145г" : null,
       };
       return stored;
@@ -59,7 +79,7 @@ function setup(catalog: SkuOffer[] = [offer({ sku: "BOWL", productId: "5", price
     logRejected: (reason) => rejected.push(reason),
     logError: (e) => errors.push(e),
   };
-  return { deps, orders, rejected, errors, offers };
+  return { deps, orders, rejected, errors, offers, np };
 }
 
 const request = (patch: Record<string, unknown> = {}) => ({
@@ -98,6 +118,7 @@ describe("createOrder", () => {
         deliveryMethod: "pickup",
         npCity: null,
         npWarehouse: null,
+        npPoint: null,
         storeAddress: "вул. Чарівна, 145г",
       },
     });
@@ -112,12 +133,90 @@ describe("createOrder", () => {
     expect(env.orders[0]).not.toHaveProperty("npCity");
   });
 
-  it("Нова Пошта: місто й відділення в замовленні", async () => {
+  it("Нова Пошта, ручні поля (фолбек): назви з форми, без Ref-ів і позначки перевірки", async () => {
     const form = { ...request().form, deliveryMethod: "nova_poshta", storeId: "", npCity: "Київ", npWarehouse: "№5" };
     const result = await createOrder(request({ form }), ctx, env.deps);
-    expect(result).toMatchObject({ status: "ok", order: { deliveryMethod: "nova_poshta", npCity: "Київ", npWarehouse: "№5" } });
+    expect(result).toMatchObject({
+      status: "ok",
+      order: { deliveryMethod: "nova_poshta", npCity: "Київ", npWarehouse: "№5", npPoint: null },
+    });
     expect(env.orders[0]).toMatchObject({ npCity: "Київ", npWarehouse: "№5" });
     expect(env.orders[0]).not.toHaveProperty("store");
+    expect(env.orders[0]).not.toHaveProperty("npVerified");
+    expect(env.orders[0]).not.toHaveProperty("npWarehouseRef");
+  });
+
+  describe("Нова Пошта з підказок (Ref-и)", () => {
+    const npForm = (patch: Record<string, unknown> = {}) => ({
+      ...request().form,
+      deliveryMethod: "nova_poshta",
+      storeId: "",
+      npCity: "Запоріжжя",
+      npWarehouse: "№12 · вул. Героїв Крут, 78",
+      npCityRef: ZP_REF,
+      npWarehouseRef: NP_WAREHOUSE.ref,
+      npWarehouseKind: "branch",
+      ...patch,
+    });
+
+    it("пункт належить місту — назви з відповіді НП, Ref-и, вид, перевірено", async () => {
+      const result = await createOrder(request({ form: npForm() }), ctx, env.deps);
+      expect(result).toMatchObject({
+        status: "ok",
+        order: { npCity: "Запоріжжя", npWarehouse: NP_WAREHOUSE.description, npPoint: "відділення №12" },
+      });
+      expect(env.orders[0]).toMatchObject({
+        npCity: "Запоріжжя",
+        npWarehouse: NP_WAREHOUSE.description,
+        npCityRef: ZP_REF,
+        npWarehouseRef: NP_WAREHOUSE.ref,
+        npWarehouseKind: "branch",
+        npVerified: true,
+      });
+    });
+
+    it("підмінені назви й вид з форми при валідних Ref-ах не потрапляють у замовлення", async () => {
+      const form = npForm({ npCity: "Київ", npWarehouse: "Поштомат №1 біля Хрещатика", npWarehouseKind: "postomat" });
+      await createOrder(request({ form }), ctx, env.deps);
+      expect(env.orders[0]).toMatchObject({ npCity: "Запоріжжя", npWarehouse: NP_WAREHOUSE.description, npWarehouseKind: "branch" });
+      expect(JSON.stringify(env.orders[0])).not.toContain("Хрещатика");
+      expect(JSON.stringify(env.orders[0])).not.toContain("Київ");
+    });
+
+    it("пункт з іншого міста — помилка біля поля, замовлення не створюється", async () => {
+      const form = npForm({ npCityRef: "8d5a980d-391c-11dd-90d9-001a92567626" });
+      const result = await createOrder(request({ form }), ctx, env.deps);
+      expect(result).toEqual({ status: "invalid", fieldErrors: { npWarehouse: checkoutMessages.npWarehouseInvalid } });
+      expect(env.orders).toHaveLength(0);
+    });
+
+    it("НП не знає такого пункту — помилка біля поля", async () => {
+      const form = npForm({ npWarehouseRef: "00000000-0000-0000-0000-000000000000" });
+      expect(await createOrder(request({ form }), ctx, env.deps)).toMatchObject({ status: "invalid" });
+      expect(env.orders).toHaveLength(0);
+    });
+
+    it("НП не відповідає під час оформлення — назви з форми, Ref-и зберігаються, не перевірено", async () => {
+      env.np.down = true;
+      const result = await createOrder(request({ form: npForm() }), ctx, env.deps);
+      expect(result).toMatchObject({ status: "ok", order: { npWarehouse: "№12 · вул. Героїв Крут, 78" } });
+      expect(env.orders[0]).toMatchObject({
+        npCity: "Запоріжжя",
+        npWarehouse: "№12 · вул. Героїв Крут, 78",
+        npCityRef: ZP_REF,
+        npWarehouseRef: NP_WAREHOUSE.ref,
+        npWarehouseKind: "branch",
+        npVerified: false,
+      });
+      expect(env.errors).toHaveLength(1);
+    });
+
+    it("повтор з тим самим ключем — той самий підсумок з пунктом", async () => {
+      await createOrder(request({ form: npForm() }), ctx, env.deps);
+      const again = await createOrder(request({ form: npForm() }), ctx, env.deps);
+      expect(again).toMatchObject({ status: "ok", order: { npPoint: "відділення №12" } });
+      expect(env.orders).toHaveLength(1);
+    });
   });
 
   describe("ціни змінились — замовлення не створюється", () => {

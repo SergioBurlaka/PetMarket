@@ -178,6 +178,28 @@ export const Orders: CollectionConfig = {
         { name: "npWarehouseRef", type: "text", label: "Ref відділення", admin: { readOnly: true } },
       ],
     },
+    {
+      name: "npWarehouseKind",
+      type: "select",
+      label: "Тип пункту (НП)",
+      options: [
+        { label: "Відділення", value: "branch" },
+        { label: "Поштомат", value: "postomat" },
+      ],
+      admin: { condition: isNovaPoshta, readOnly: true },
+    },
+    {
+      name: "npVerified",
+      type: "checkbox",
+      label: "Пункт НП перевірено",
+      admin: {
+        condition: isNovaPoshta,
+        readOnly: true,
+        position: "sidebar",
+        description:
+          "Відмічено — пункт вибрано з підказок і сервер звірив його з API НП. Не відмічено — НП не відповіла під час оформлення або адресу введено вручну: перевірте перед відправкою.",
+      },
+    },
     { name: "store", type: "relationship", label: "Магазин самовивозу", relationTo: "stores", admin: { condition: isPickup } },
     { name: "comment", type: "textarea", label: "Коментар покупця" },
     { name: "managerNote", type: "textarea", label: "Нотатка менеджера" },

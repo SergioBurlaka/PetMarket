@@ -63,7 +63,15 @@ export async function findOrderByKey(key: string): Promise<StoredOrder | null> {
     where: { checkoutKey: { equals: key } },
     limit: 1,
     depth: 1,
-    select: { orderNumber: true, phone: true, deliveryMethod: true, npCity: true, npWarehouse: true, store: true },
+    select: {
+      orderNumber: true,
+      phone: true,
+      deliveryMethod: true,
+      npCity: true,
+      npWarehouse: true,
+      npWarehouseKind: true,
+      store: true,
+    },
     populate: { stores: { address: true } },
     overrideAccess: true,
   });
@@ -75,6 +83,7 @@ export async function findOrderByKey(key: string): Promise<StoredOrder | null> {
     deliveryMethod: order.deliveryMethod,
     npCity: order.npCity ?? null,
     npWarehouse: order.npWarehouse ?? null,
+    npWarehouseKind: order.npWarehouseKind ?? null,
     storeAddress: typeof order.store === "object" && order.store ? order.store.address : null,
   };
 }

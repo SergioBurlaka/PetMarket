@@ -37,7 +37,7 @@ import { formatPhoneInput, PHONE_PREFIX } from "@/lib/phone";
 import { useCartQuote } from "../cart/useCartQuote";
 import { Icon } from "../Icon";
 import { fieldId, GroupError, groupDescribedBy, TextAreaField, TextField } from "./fields";
-import { NovaPoshtaFields } from "./NovaPoshtaFields";
+import { NovaPoshtaFields, type NovaPoshtaSelection } from "./NovaPoshtaFields";
 import { OrderSummaryPanel } from "./OrderSummaryPanel";
 
 export type CheckoutStore = { id: string; address: string; note: string | null; hours: string | null };
@@ -103,19 +103,22 @@ function CheckoutForm({ stores, formToken, items, onPlaced }: CheckoutFormProps)
   const router = useRouter();
   const quote = useCartQuote({ items }, true);
 
-  // Форма монтується лише в браузері — збережені ім'я й телефон можна прочитати одразу
-  const [values, setValues] = useState<CheckoutFormValues>(() => {
-    const saved = contactsStore.getSnapshot();
-    return {
-      name: saved.name,
-      phone: saved.phone || PHONE_PREFIX,
-      deliveryMethod: "nova_poshta",
-      storeId: "",
-      npCity: "",
-      npWarehouse: "",
-      comment: "",
-    };
-  });
+  // Форма монтується лише в браузері — збережені ім'я, телефон і вибір НП можна прочитати одразу
+  const [saved] = useState(() => contactsStore.getSnapshot());
+  const [values, setValues] = useState<CheckoutFormValues>(() => ({
+    name: saved.name,
+    phone: saved.phone || PHONE_PREFIX,
+    deliveryMethod: "nova_poshta",
+    storeId: "",
+    npCity: saved.np?.city.name ?? "",
+    npCityRef: saved.np?.city.ref ?? "",
+    npWarehouse: saved.np?.warehouse?.description ?? "",
+    npWarehouseRef: saved.np?.warehouse?.ref ?? "",
+    npWarehouseKind: saved.np?.warehouse?.kind ?? "",
+    comment: "",
+  }));
+  // Вибір НП для збереження після оформлення; null — ручні поля чи нічого не вибрано
+  const npSelection = useRef<NovaPoshtaSelection | null>(saved.np);
   const [extraNote, setExtraNote] = useState("");
   const [triedSubmit, setTriedSubmit] = useState(false);
   const [serverErrors, setServerErrors] = useState<FieldErrors>({});
@@ -180,7 +183,13 @@ function CheckoutForm({ stores, formToken, items, onPlaced }: CheckoutFormProps)
 
       if (result.status === "ok") {
         onPlaced();
-        contactsStore.update(() => ({ name: values.name.trim(), phone: values.phone }));
+        const np = npSelection.current;
+        contactsStore.update((prev) => ({
+          name: values.name.trim(),
+          phone: values.phone,
+          // Наступного разу — те саме місто й пункт; ручні поля й самовивіз попередній вибір не стирають
+          np: values.deliveryMethod === "nova_poshta" && np?.city && np.warehouse ? { city: np.city, kind: np.kind, warehouse: np.warehouse } : prev.np,
+        }));
         saveLastOrder(result.order);
         clearCart();
         router.replace("/checkout/thanks");
@@ -354,14 +363,20 @@ function CheckoutForm({ stores, formToken, items, onPlaced }: CheckoutFormProps)
             <GroupError name="deliveryMethod" error={errors.deliveryMethod} />
           </fieldset>
 
-          {values.deliveryMethod === "nova_poshta" ? (
+          {/* Блок НП лишається змонтованим і при самовивозі (лише ховається): його стан — те, що бачить покупець,
+              і він має збігатися з полями форми після перемикання туди й назад */}
+          <div hidden={values.deliveryMethod !== "nova_poshta"}>
             <NovaPoshtaFields
-              city={values.npCity}
-              warehouse={values.npWarehouse}
+              values={values}
+              initial={saved.np}
               errors={{ npCity: errors.npCity, npWarehouse: errors.npWarehouse }}
               onChange={update}
+              onSelectionChange={(selection) => {
+                npSelection.current = selection;
+              }}
             />
-          ) : (
+          </div>
+          {values.deliveryMethod === "pickup" && (
             <fieldset aria-describedby={groupDescribedBy("storeId", errors.storeId)} className="flex flex-col gap-2.5">
               <legend className="mb-2.5 text-sm font-semibold">Магазин</legend>
               <div className="flex flex-wrap gap-2.5">

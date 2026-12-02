@@ -14,6 +14,8 @@ export const TAGS = {
   brands: "brands",
   stores: "stores",
   siteSettings: "site-settings",
+  /** Довідники Нової Пошти (міста, відділення) — не з Payload, живуть за власними строками */
+  novaPoshta: "nova-poshta",
 } as const;
 
 export type CacheTag = (typeof TAGS)[keyof typeof TAGS];
@@ -27,7 +29,8 @@ const SAFETY_REVALIDATE_SECONDS = 3600;
 
 /**
  * Кешує результат асинхронної функції до інвалідації будь-якого з тегів
- * (або до SAFETY_REVALIDATE_SECONDS).
+ * (або до SAFETY_REVALIDATE_SECONDS; дані не з Payload задають свій строк — revalidateSeconds).
+ * Кинута помилка не кешується: так модулі відмовляються кешувати порожні чи неповні відповіді.
  * key — явний унікальний ключ запиту (напр. "home:hits"): на ім'я функції не покладаємось,
  * бо у продакшн-збірці імена можуть мінімізуватись.
  * Результат серіалізується в JSON: повертати прості об'єкти (view-моделі), не класи.
@@ -36,8 +39,9 @@ export function cached<Args extends unknown[], Result>(
   fn: (...args: Args) => Promise<Result>,
   tags: CacheTag[],
   key: string,
+  options: { revalidateSeconds?: number } = {},
 ): (...args: Args) => Promise<Result> {
-  return unstable_cache(fn, [key], { tags, revalidate: SAFETY_REVALIDATE_SECONDS });
+  return unstable_cache(fn, [key], { tags, revalidate: options.revalidateSeconds ?? SAFETY_REVALIDATE_SECONDS });
 }
 
 /**

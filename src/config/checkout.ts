@@ -1,6 +1,8 @@
 // Тексти кошика, оформлення й подяки (з макетів Cart / Checkout / Thanks), які не редагуються в адмінці.
 // Час дзвінка не обіцяємо — власники його ще не назвали.
 
+import type { City } from "@/lib/novaPoshta/cities";
+
 export const cartTexts = {
   emptyTitle: "У кошику поки порожньо",
   emptyText: "Загляньте в хіти продажів — там найпопулярніші корми й смаколики.",
@@ -23,6 +25,33 @@ export const deliveryOptions = {
     summary: "безкоштовно",
     icon: "store",
   },
+} as const;
+
+/**
+ * Популярні міста — показуються, поки поле «Місто» порожнє; Запоріжжя першим (там магазини).
+ * ref — DeliveryCity з відповіді Address.searchSettlements (звірено з API НП 2026-12-02).
+ */
+export const popularCities: City[] = [
+  { ref: "db5c88c6-391c-11dd-90d9-001a92567626", name: "Запоріжжя", area: "Запорізька", type: "м." },
+  { ref: "8d5a980d-391c-11dd-90d9-001a92567626", name: "Київ", area: "Київська", type: "м." },
+  { ref: "db5c88f0-391c-11dd-90d9-001a92567626", name: "Дніпро", area: "Дніпропетровська", type: "м." },
+  { ref: "db5c88f5-391c-11dd-90d9-001a92567626", name: "Львів", area: "Львівська", type: "м." },
+  { ref: "db5c88d0-391c-11dd-90d9-001a92567626", name: "Одеса", area: "Одеська", type: "м." },
+  { ref: "db5c88e0-391c-11dd-90d9-001a92567626", name: "Харків", area: "Харківська", type: "м." },
+];
+
+export const novaPoshtaTexts = {
+  popularCaption: "Популярні міста",
+  searching: "Шукаємо…",
+  notFound: "Нічого не знайдено — перевірте назву",
+  warehouseNotFound: "Нічого не знайдено — спробуйте номер або назву вулиці",
+  cityTooShort: "Введіть щонайменше 2 літери",
+  error: "Не вдалося завантажити підказки — спробуйте ще раз",
+  partial: "Частину пунктів Нова Пошта зараз не віддала — уточніть номер чи вулицю",
+  warehouseHint: (total: number) => `Введіть номер або вулицю — у місті ${total} пунктів`,
+  unavailable: "Пошук Нової Пошти тимчасово недоступний — введіть місто й відділення вручну",
+  pickCity: "Оберіть місто зі списку",
+  pickWarehouse: "Оберіть пункт зі списку",
 } as const;
 
 export const checkoutTexts = {

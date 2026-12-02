@@ -186,6 +186,11 @@ export interface Order {
   npCityRef?: string | null;
   npWarehouse?: string | null;
   npWarehouseRef?: string | null;
+  npWarehouseKind?: ('branch' | 'postomat') | null;
+  /**
+   * Відмічено — пункт вибрано з підказок і сервер звірив його з API НП. Не відмічено — НП не відповіла під час оформлення або адресу введено вручну: перевірте перед відправкою.
+   */
+  npVerified?: boolean | null;
   store?: (number | null) | Store;
   comment?: string | null;
   managerNote?: string | null;
@@ -595,6 +600,8 @@ export interface OrdersSelect<T extends boolean = true> {
   npCityRef?: T;
   npWarehouse?: T;
   npWarehouseRef?: T;
+  npWarehouseKind?: T;
+  npVerified?: T;
   store?: T;
   comment?: T;
   managerNote?: T;
