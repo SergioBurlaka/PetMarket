@@ -1,6 +1,27 @@
 import { describe, expect, it } from "vitest";
 
-import { formatPrice, formatUah } from "./format";
+import { bindUnits, formatPrice, formatUah } from "./format";
+
+const NBSP = " ";
+
+describe("bindUnits", () => {
+  it("число й одиниця — через нерозривний пробіл", () => {
+    expect(bindUnits("Сухий корм для кошенят, 400 г")).toBe(`Сухий корм для кошенят, 400${NBSP}г`);
+    expect(bindUnits("Корм для котів, 1,5 кг")).toBe(`Корм для котів, 1,5${NBSP}кг`);
+    expect(bindUnits("Наповнювач 3,8 л, пауч 85  мл")).toBe(`Наповнювач 3,8${NBSP}л, пауч 85${NBSP}мл`);
+  });
+
+  it("одиниця в кінці рядка, перед дужкою чи комою", () => {
+    expect(bindUnits("Корм 10 кг")).toBe(`Корм 10${NBSP}кг`);
+    expect(bindUnits("Корм (2 кг), сухий")).toBe(`Корм (2${NBSP}кг), сухий`);
+  });
+
+  it("не чіпає слова, що лише починаються як одиниця, і текст без чисел", () => {
+    expect(bindUnits("Шлейка для собак, розмір M")).toBe("Шлейка для собак, розмір M");
+    expect(bindUnits("Корм 5 гранул")).toBe("Корм 5 гранул");
+    expect(bindUnits("Ласощі 2 лососеві")).toBe("Ласощі 2 лососеві");
+  });
+});
 
 // Пробіл-роздільник тисяч у uk-UA — нерозривний; порівнюємо без нього
 const plain = (s: string) => s.replace(/\s/g, " ");
