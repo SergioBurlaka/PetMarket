@@ -16,7 +16,8 @@ paths:
 ## Конфіг ← `src/payload.config.ts`
 
 - Postgres-адаптер з `DATABASE_URI`, `secret` — `PAYLOAD_SECRET`; адмінка українською
-  (`i18n` `uk`), заголовок « — My Pets Shop».
+  (`i18n` `uk`), заголовок « — My Pets Shop»; іконка вкладки адмінки (`admin.meta.icons`) —
+  та сама, що в сайту: `/icon.svg`, `/favicon.ico`.
 - Адмінка й API — `src/app/(payload)/` (файли згенеровані Payload, руками не правити);
   сайт — `src/app/(frontend)/`. Alias `@payload-config` → `src/payload.config.ts` (`tsconfig.json`).
   Alias `@/*` → `src/*` — у `tsconfig.json` і такий самий у `vitest.config.ts`.
@@ -61,8 +62,14 @@ paths:
 - Запуск `npm run seed` (`payload run`). Ідемпотентний: `upsert` шукає запис і оновлює,
   інакше створює. Ключі: `animals`/`categories`/`brands` — `slug`, `stores` — `address`,
   `products` — `sku`, `users` — `email`.
-- Адмін — з `SEED_ADMIN_EMAIL`/`SEED_ADMIN_PASSWORD` (без них seed падає з помилкою);
-  наявному лише ставиться `role: "admin"`, пароль не перезаписується.
+- Персонал — `seedStaff` → `seedUser`; пошук наявного — за email у нижньому регістрі (так
+  його зберігає Payload), пароль наявного не перезаписується.
+  - Адмін — з `SEED_ADMIN_EMAIL`/`SEED_ADMIN_PASSWORD` (без них seed падає з помилкою);
+    наявному повертається `role: "admin"` (`forceRole`) — інакше нікому керувати користувачами.
+  - Тестовий менеджер (необов'язково) — з `SEED_MANAGER_EMAIL`/`SEED_MANAGER_PASSWORD`: обидві
+    порожні — не створюється; задана одна — помилка; email збігається з адмінським (без
+    регістру) — помилка. Змінні перевіряються до будь-якого запису. Наявному менеджеру ні роль,
+    ні пароль не змінюються (його могли підвищити в адмінці).
 - Категорії — дворівневі (`children` у `data.ts`), `order` — за позицією в масиві.
 - Товари: 43, з них 42 опубліковані й одна чернетка (перевірка, що чернетки не видно);
   25 — у «Корм» (різні бренди, ціни, наявність, на вагу й з фасуваннями — для фільтрів

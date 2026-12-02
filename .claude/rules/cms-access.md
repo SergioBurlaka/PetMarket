@@ -16,7 +16,11 @@ paths:
 - Змінювати `role` (field access `create`/`update`) може лише admin — менеджер не підвищить
   собі роль. ← `isAdminField`
 - `users`: create/delete — admin; read/update — admin усі, manager лише себе (`isAdminOrSelf`).
-- Покупці не мають акаунтів: увійти в адмінку може лише персонал.
+- Пункт меню «Користувачі» — лише адміну: `admin.hidden: ({ user }) => user?.role !== "admin"`.
+  Доступи від цього не змінюються: менеджер редагує себе й пароль через меню акаунта
+  `/admin/account`; `/admin/collections/users` для менеджера — 404.
+- Покупці не мають акаунтів: увійти в адмінку може лише персонал. Сесію на сайті перевіряє
+  браузер (`/api/users/me`, `/api/orders/count`) — смужка персоналу, `staff-access.md`.
 
 ## Функції доступу — `src/access/index.ts`
 
