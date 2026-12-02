@@ -103,8 +103,26 @@ paths:
 - «Обране» — `FavoriteButton` (`variant="card"`).
 - Картки в ряду сітки однакові: рядок бренду є завжди (`min-h-5`, `truncate`; без бренду —
   порожній), назва — `line-clamp-2` з повною назвою в атрибуті `title` посилання.
-- `line-clamp` дає `h3` `overflow: hidden`, тож рамка фокусу посилання-назви — внутрішня
-  (`focus-visible:-outline-offset-2`), інакше її обрізало б.
+- **Уся картка клікабельна (stretched link).** Справжнє посилання одне — назва
+  `<Link data-card-link>`; її `::after` (`absolute inset-0 rounded-3xl`) накриває весь
+  `article` (`relative`). `overflow: hidden` від `line-clamp` на `h3` його не обрізає, бо
+  контейнер псевдоелемента — `article`, а не `h3`: не додавати `position`/`transform`/`filter`
+  посиланню, `h3` і блоку між ними.
+- Кнопки над накладкою: `FavoriteButton` варіант `card` має `z-10`, кнопка «У кошик» /
+  посилання-кнопка на фасування (`buttonClass`) — `relative z-10`. Новий інтерактивний елемент
+  у картці — теж `relative z-10`; не вкладати `a`/`button` у посилання і не вішати `onClick` на
+  `article` (Ctrl/Cmd/середній клік працюють завдяки справжньому посиланню).
+- `FavoriteButton` стоїть у DOM після назви (`absolute` відносно `article`, у куті фото) —
+  порядок Tab: назва → «Обране» → кошик.
+- Фокус: рамка навколо всієї картки — `CARD_FOCUS` на `article`
+  (`has-[a[data-card-link]:focus-visible]:outline-2 / outline-offset-4 / outline-navy`);
+  у посилання `focus-visible:outline-none`.
+- Наведення: `group` на `article`; обгортка фото — `group-hover:scale-[1.03]`,
+  `transition-transform duration-200`, вимкнено під `motion-reduce`; назва `group-hover:text-navy`.
+  Масштаб — на обгортці в картці, не в `ProductImage` (галерея сторінки товару не зачеплена).
+- Відоме обмеження (рішення користувача): текст картки не виділяється звичайним перетягуванням
+  мишею (накладка починає drag посилання) — Alt+перетягування в Chromium/Firefox або Ctrl+A;
+  повний текст є на сторінці товару.
 - `h-full` на картці, `mt-auto` і `items-end` у рядку ціни — кнопки в ряду сітки на одному рівні,
   навіть коли в сусідньої картки є стара ціна (вищий блок ціни).
 
