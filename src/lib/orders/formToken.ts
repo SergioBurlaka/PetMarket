@@ -8,6 +8,13 @@ export const MIN_FILL_MS = 2000;
 
 const PURPOSE = "checkout-form";
 
+/** Секрет підпису — той самий PAYLOAD_SECRET (окрема мета в підписі не дає сплутати з токенами Payload) */
+export function formTokenSecret(): string {
+  const secret = process.env.PAYLOAD_SECRET;
+  if (!secret) throw new Error("PAYLOAD_SECRET не задано");
+  return secret;
+}
+
 const sign = (secret: string, issuedAt: number) => createHmac("sha256", secret).update(`${PURPOSE}:${issuedAt}`).digest("base64url");
 
 export function issueFormToken(secret: string, now: number): string {
