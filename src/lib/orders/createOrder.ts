@@ -24,8 +24,11 @@ export type PlaceOrderResult =
   | { status: "invalid"; fieldErrors: FieldErrors }
   /** Ціни, наявність у продажу чи правила ваги змінились — замовлення НЕ створене */
   | { status: "cart_changed"; changes: LineChange[] }
-  /** rejected — фільтр спаму чи зіпсований запит; покупцю — загальна помилка */
-  | { status: "error"; reason: "rejected" | "rate_limited" | "server" };
+  /**
+   * rejected — фільтр спаму чи зіпсований запит (покупцю — загальна помилка);
+   * expired — сторінка відкрита понад добу, треба оновити (токен форми застарів)
+   */
+  | { status: "error"; reason: "rejected" | "rate_limited" | "expired" | "server" };
 
 /** Збережене замовлення — для повтору запиту з тим самим ключем */
 export type StoredOrder = {
@@ -63,7 +66,10 @@ export type OrderDraft = {
   comment?: string;
 };
 
-export type SpamReason = "honeypot" | "bad_token" | "too_fast" | "rate_limit" | "bad_request";
+export type SpamReason = "honeypot" | "bad_token" | "too_fast" | "expired" | "rate_limit" | "bad_request";
+
+/** Скільки разів повторити вставку, якщо номер замовлення зайняв паралельний запит (хук видасть наступний) */
+const INSERT_ATTEMPTS = 3;
 
 export type CreateOrderDeps = {
   /** Секрет підпису токена форми */
@@ -98,7 +104,8 @@ const textField = (input: unknown, key: string): string | null => {
 export async function createOrder(input: unknown, ctx: RequestContext, deps: CreateOrderDeps): Promise<PlaceOrderResult> {
   const reject = (reason: SpamReason): PlaceOrderResult => {
     deps.logRejected(reason);
-    return { status: "error", reason: reason === "rate_limit" ? "rate_limited" : "rejected" };
+    const shown = reason === "rate_limit" ? "rate_limited" : reason === "expired" ? "expired" : "rejected";
+    return { status: "error", reason: shown };
   };
 
   // 1. Пастка й час заповнення — до будь-якої іншої роботи
@@ -122,7 +129,7 @@ export async function createOrder(input: unknown, ctx: RequestContext, deps: Cre
     if (existing) return { status: "ok", order: summaryOf(existing) };
 
     // 4. Ліміт за IP
-    if (!deps.rateLimiter.hit(ctx.ip, ctx.now).allowed) return reject("rate_limit");
+    if (!(await deps.rateLimiter.hit(ctx.ip, ctx.now)).allowed) return reject("rate_limit");
 
     const { form } = request;
 
@@ -175,14 +182,17 @@ export async function createOrder(input: unknown, ctx: RequestContext, deps: Cre
       storeAddress,
     };
 
-    try {
-      const { orderNumber } = await deps.insertOrder(draft);
-      return { status: "ok", order: summaryOf({ ...stored, orderNumber }) };
-    } catch (error) {
-      // Два запити з одним ключем упритул: другий падає на unique-індексі — віддаємо перше замовлення
-      const raced = await deps.findOrderByKey(request.idempotencyKey);
-      if (raced) return { status: "ok", order: summaryOf(raced) };
-      throw error;
+    for (let attempt = 1; ; attempt++) {
+      try {
+        const { orderNumber } = await deps.insertOrder(draft);
+        return { status: "ok", order: summaryOf({ ...stored, orderNumber }) };
+      } catch (error) {
+        // Два запити з одним ключем упритул: другий падає на unique-індексі ключа — віддаємо перше замовлення
+        const raced = await deps.findOrderByKey(request.idempotencyKey);
+        if (raced) return { status: "ok", order: summaryOf(raced) };
+        // Інакше найчастіше це зайнятий номер (два різні замовлення одночасно) — пробуємо ще раз
+        if (attempt >= INSERT_ATTEMPTS) throw error;
+      }
     }
   } catch (error) {
     deps.logError(error);

@@ -186,10 +186,18 @@ describe("orderLines / applyServerChanges", () => {
   it("нові ціни й виправлена кількість від сервера", () => {
     const next = applyServerChanges(cart, [
       { sku: piece.sku, change: "price", oldPriceKopiyky: 68900, newPriceKopiyky: 70000 },
-      { sku: weight.sku, change: "amount", amount: 600 },
+      { sku: weight.sku, change: "amount", amount: 600, minGrams: 100, stepGrams: 10 },
       { sku: "GONE", change: "unavailable" },
     ]);
     expect(next.items[0]).toMatchObject({ priceKopiyky: 70000, quantity: 2 });
     expect(next.items[1]).toMatchObject({ grams: 600 });
+  });
+
+  it("вага від сервера — разом із новими правилами, і після перечитування кошика не змінюється", () => {
+    const next = applyServerChanges({ items: [{ ...weight, stepGrams: 100 }] }, [
+      { sku: weight.sku, change: "amount", amount: 550, minGrams: 50, stepGrams: 50 },
+    ]);
+    expect(next.items[0]).toMatchObject({ grams: 550, minGrams: 50, stepGrams: 50 });
+    expect(parseCart(serializeCart(next)).items[0]).toMatchObject({ grams: 550 });
   });
 });

@@ -65,15 +65,16 @@ describe("priceOrder", () => {
       ],
       offers,
     );
+    const rules = { minGrams: 100, stepGrams: 10 };
     expect(result.changes).toEqual([
-      { sku: "BOWL", change: "amount", amount: 99 },
-      { sku: "LOOSE", change: "amount", amount: 360 },
+      { sku: "BOWL", change: "amount", amount: 99, ...rules },
+      { sku: "LOOSE", change: "amount", amount: 360, ...rules },
     ]);
     expect(priceOrder([{ sku: "LOOSE", amount: 50, seenPriceKopiyky: 21900 }], offers).changes).toEqual([
-      { sku: "LOOSE", change: "amount", amount: 100 },
+      { sku: "LOOSE", change: "amount", amount: 100, ...rules },
     ]);
     expect(priceOrder([{ sku: "LOOSE", amount: 20_000, seenPriceKopiyky: 21900 }], offers).changes).toEqual([
-      { sku: "LOOSE", change: "amount", amount: 10_000 },
+      { sku: "LOOSE", change: "amount", amount: 10_000, ...rules },
     ]);
   });
 

@@ -32,10 +32,14 @@ function Message({ name, error, hint }: Pick<Common, "name" | "error" | "hint">)
 
 const describedBy = (name: string, error?: string, hint?: string) => (error || hint ? messageId(name) : undefined);
 
+// Підказка чи помилка — поза <label>: інакше вона увійшла б і в назву поля, і в опис (прочиталась би двічі)
+
 export function TextField({ name, label, error, hint, className = "", ...input }: Common & InputHTMLAttributes<HTMLInputElement>) {
   return (
-    <label htmlFor={fieldId(name)} className={`flex flex-col gap-1.5 text-sm font-semibold text-ink ${className}`}>
-      {label}
+    <div className={`flex flex-col gap-1.5 ${className}`}>
+      <label htmlFor={fieldId(name)} className="text-sm font-semibold text-ink">
+        {label}
+      </label>
       <input
         id={fieldId(name)}
         name={name}
@@ -45,14 +49,16 @@ export function TextField({ name, label, error, hint, className = "", ...input }
         {...input}
       />
       <Message name={name} error={error} hint={hint} />
-    </label>
+    </div>
   );
 }
 
 export function TextAreaField({ name, label, error, hint, className = "", ...input }: Common & TextareaHTMLAttributes<HTMLTextAreaElement>) {
   return (
-    <label htmlFor={fieldId(name)} className={`flex flex-col gap-1.5 text-sm font-semibold text-ink ${className}`}>
-      {label}
+    <div className={`flex flex-col gap-1.5 ${className}`}>
+      <label htmlFor={fieldId(name)} className="text-sm font-semibold text-ink">
+        {label}
+      </label>
       <textarea
         id={fieldId(name)}
         name={name}
@@ -62,7 +68,7 @@ export function TextAreaField({ name, label, error, hint, className = "", ...inp
         {...input}
       />
       <Message name={name} error={error} hint={hint} />
-    </label>
+    </div>
   );
 }
 

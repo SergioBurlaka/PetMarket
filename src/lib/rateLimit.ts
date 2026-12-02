@@ -1,13 +1,14 @@
 // Ліміт запитів за ключем (IP). Інтерфейс окремо від реалізації: action отримує RateLimiter і не знає,
-// де лічильники. Зараз — у пам'яті процесу (MVP, один інстанс).
+// де лічильники. Інтерфейс асинхронний — реалізація з Postgres чи Redis вкладеться в нього без змін у коді,
+// що його викликає. Зараз — у пам'яті процесу (MVP, один інстанс).
 // Технічний борг: на serverless (Vercel) інстансів багато, і ліміт у пам'яті майже не діє —
-// перед деплоєм замінити на реалізацію з Postgres-таблицею чи Redis (README, «Технічний борг»).
+// перед деплоєм замінити реалізацію (README, «Технічний борг»).
 
 export type RateLimitResult = { allowed: boolean; retryAfterMs: number };
 
 export interface RateLimiter {
   /** Зарахувати спробу для ключа на момент `now` (мс) */
-  hit(key: string, now: number): RateLimitResult;
+  hit(key: string, now: number): Promise<RateLimitResult>;
 }
 
 type MemoryOptions = {
@@ -32,16 +33,16 @@ export function createMemoryRateLimiter({ limit, windowMs, sweepAfterKeys = 1000
     }
   };
 
-  return {
-    hit(key, now) {
-      if (hits.size > sweepAfterKeys) sweep(now);
-      const times = recent(key, now);
-      if (times.length >= limit) {
-        hits.set(key, times);
-        return { allowed: false, retryAfterMs: times[0] + windowMs - now };
-      }
-      hits.set(key, [...times, now]);
-      return { allowed: true, retryAfterMs: 0 };
-    },
+  const hitSync = (key: string, now: number): RateLimitResult => {
+    if (hits.size > sweepAfterKeys) sweep(now);
+    const times = recent(key, now);
+    if (times.length >= limit) {
+      hits.set(key, times);
+      return { allowed: false, retryAfterMs: times[0] + windowMs - now };
+    }
+    hits.set(key, [...times, now]);
+    return { allowed: true, retryAfterMs: 0 };
   };
+
+  return { hit: async (key, now) => hitSync(key, now) };
 }

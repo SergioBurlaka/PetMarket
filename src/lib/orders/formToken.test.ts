@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { checkFormToken, issueFormToken, MIN_FILL_MS } from "./formToken";
+import { checkFormToken, issueFormToken, MAX_TOKEN_AGE_MS, MIN_FILL_MS } from "./formToken";
 
 const SECRET = "test-secret";
 const T0 = 1_780_000_000_000;
@@ -10,6 +10,12 @@ describe("formToken", () => {
     const token = issueFormToken(SECRET, T0);
     expect(checkFormToken(token, SECRET, T0 + MIN_FILL_MS)).toBe("ok");
     expect(checkFormToken(token, SECRET, T0 + 3_600_000)).toBe("ok");
+  });
+
+  it("токен старший за добу — expired", () => {
+    const token = issueFormToken(SECRET, T0);
+    expect(checkFormToken(token, SECRET, T0 + MAX_TOKEN_AGE_MS)).toBe("ok");
+    expect(checkFormToken(token, SECRET, T0 + MAX_TOKEN_AGE_MS + 1)).toBe("expired");
   });
 
   it("відправка швидше за 2 с — too_fast", () => {

@@ -192,15 +192,24 @@ export const orderLines = (cart: Cart) =>
 export type ServerLineChange =
   | { sku: string; change: "price"; oldPriceKopiyky: number; newPriceKopiyky: number }
   | { sku: string; change: "unavailable" }
-  | { sku: string; change: "amount"; amount: number };
+  | { sku: string; change: "amount"; amount: number; minGrams: number; stepGrams: number };
 
-/** Застосувати нові ціни й виправлені кількості від сервера; «немає в продажу» лишається — його видаляє покупець */
+/**
+ * Застосувати нові ціни й виправлені кількості від сервера; «немає в продажу» лишається — його видаляє покупець.
+ * Для ваги разом із кількістю беруться чинні правила (мінімум, крок): інакше кошик переокруглив би
+ * виправлену сервером вагу за старими правилами і сервер знову відповів би «кошик змінився».
+ */
 export function applyServerChanges(cart: Cart, changes: ServerLineChange[]): Cart {
   return changes.reduce<Cart>((c, ch) => {
-    if (ch.change === "price") {
-      return { items: c.items.map((i) => (i.sku === ch.sku ? { ...i, priceKopiyky: ch.newPriceKopiyky } : i)) };
-    }
-    if (ch.change === "amount") return setQuantity(c, ch.sku, ch.amount);
-    return c;
+    if (ch.change === "unavailable") return c;
+    return {
+      items: c.items.map((i): CartItem => {
+        if (i.sku !== ch.sku) return i;
+        if (ch.change === "price") return { ...i, priceKopiyky: ch.newPriceKopiyky };
+        return i.unit === "kg"
+          ? withAmount({ ...i, minGrams: ch.minGrams, stepGrams: ch.stepGrams }, ch.amount)
+          : withAmount(i, ch.amount);
+      }),
+    };
   }, cart);
 }

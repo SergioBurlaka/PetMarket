@@ -10,8 +10,8 @@ import type { OrderLineInput } from "./schema";
 export type LineChange =
   | { sku: string; change: "price"; oldPriceKopiyky: number; newPriceKopiyky: number }
   | { sku: string; change: "unavailable" }
-  /** Кількість чи вага поза правилами товару (змінився мінімум чи крок) — виправлене значення */
-  | { sku: string; change: "amount"; amount: number };
+  /** Кількість чи вага поза правилами товару (змінився мінімум чи крок) — виправлене значення й чинні правила ваги */
+  | { sku: string; change: "amount"; amount: number; minGrams: number; stepGrams: number };
 
 export type PricedLine = {
   offer: SkuOffer;
@@ -46,7 +46,9 @@ export function priceOrder(lines: OrderLineInput[], offers: Map<string, SkuOffer
       changes.push({ sku: line.sku, change: "price", oldPriceKopiyky: line.seenPriceKopiyky, newPriceKopiyky: offer.priceKopiyky });
     }
     const amount = allowedAmount(offer, line.amount);
-    if (amount !== line.amount) changes.push({ sku: line.sku, change: "amount", amount });
+    if (amount !== line.amount) {
+      changes.push({ sku: line.sku, change: "amount", amount, minGrams: offer.minGrams, stepGrams: offer.stepGrams });
+    }
 
     priced.push({ offer, amount, totalKopiyky: lineTotal(offer, amount), preorder: offer.stockQuantity < amount });
   }

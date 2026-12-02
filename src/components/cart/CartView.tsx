@@ -4,7 +4,7 @@
 // До гідратації — заглушка: серверний знімок кошика порожній, «Кошик порожній» блимнув би.
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { cartTexts } from "@/config/checkout";
 import { cartSubtotalKopiyky } from "@/lib/cart/cart";
@@ -22,6 +22,8 @@ export function CartView() {
   const cart = useCart();
   const quote = useCartQuote(cart, isClient);
   const [announcement, setAnnouncement] = useState("");
+  // Після «Так, очистити» кнопки зникають разом зі списком — фокус переводимо на порожній стан
+  const [cleared, setCleared] = useState(false);
 
   const available = cart.items.filter((i) => !quote.unavailable.has(i.sku));
   const blocked = available.length < cart.items.length;
@@ -42,7 +44,7 @@ export function CartView() {
       {!isClient ? (
         <p className="min-h-60 text-muted">Завантажуємо кошик…</p>
       ) : cart.items.length === 0 ? (
-        <EmptyCart />
+        <EmptyCart focusOnMount={cleared} />
       ) : (
         <div className="flex flex-wrap items-start gap-10">
           <section aria-label="Товари в кошику" className="min-w-0 flex-[2_1_620px]">
@@ -63,7 +65,13 @@ export function CartView() {
                 <Icon name="back" size={18} strokeWidth={2} />
                 Продовжити покупки
               </Link>
-              <ClearCartButton onClear={clearCart} announce={setAnnouncement} />
+              <ClearCartButton
+                onClear={() => {
+                  setCleared(true);
+                  clearCart();
+                }}
+                announce={setAnnouncement}
+              />
             </div>
           </section>
 
@@ -113,13 +121,20 @@ export function CartView() {
   );
 }
 
-function EmptyCart() {
+function EmptyCart({ focusOnMount }: { focusOnMount: boolean }) {
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (focusOnMount) headingRef.current?.focus();
+  }, [focusOnMount]);
+
   return (
     <section className="flex flex-col items-center gap-3.5 rounded-[28px] border border-line px-6 py-12 text-center">
       <span className="flex size-24 items-center justify-center rounded-[28px] bg-pink text-navy">
         <Icon name="bag" size={44} strokeWidth={1.6} />
       </span>
-      <h2 className="text-[26px] font-bold">{cartTexts.emptyTitle}</h2>
+      <h2 ref={headingRef} tabIndex={-1} className="text-[26px] font-bold outline-none">
+        {cartTexts.emptyTitle}
+      </h2>
       <p className="text-base text-ink-soft">{cartTexts.emptyText}</p>
       <Link href="/catalog" className="mt-1 flex h-[50px] items-center rounded-full bg-navy px-7 font-semibold text-white hover:bg-navy/90">
         До каталогу

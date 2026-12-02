@@ -24,7 +24,10 @@ export function issueFormToken(secret: string, now: number): string {
 /** Токен для сторінки /checkout — час поточного запиту */
 export const issueCheckoutFormToken = (): string => issueFormToken(formTokenSecret(), Date.now());
 
-export type FormTokenCheck = "ok" | "bad_token" | "too_fast";
+/** Токен живе добу: інакше один раз отриманий токен бот повторював би безкінечно */
+export const MAX_TOKEN_AGE_MS = 24 * 60 * 60 * 1000;
+
+export type FormTokenCheck = "ok" | "bad_token" | "too_fast" | "expired";
 
 export function checkFormToken(token: string, secret: string, now: number, minFillMs = MIN_FILL_MS): FormTokenCheck {
   const [issued, signature] = token.split(".");
@@ -36,5 +39,6 @@ export function checkFormToken(token: string, secret: string, now: number, minFi
   if (actual.length !== expected.length || !timingSafeEqual(actual, expected)) return "bad_token";
 
   // Час із майбутнього (розсинхрон годинників між інстансами) теж вважаємо «щойно»
-  return now - issuedAt < minFillMs ? "too_fast" : "ok";
+  if (now - issuedAt < minFillMs) return "too_fast";
+  return now - issuedAt > MAX_TOKEN_AGE_MS ? "expired" : "ok";
 }

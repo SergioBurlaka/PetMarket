@@ -62,20 +62,24 @@ export function CheckoutView(props: CheckoutViewProps) {
   const cart = useCart();
   const router = useRouter();
   // Після успіху кошик очищається — це не привід відправляти на /cart
-  const placed = useRef(false);
+  const [placed, setPlaced] = useState(false);
 
   const empty = isClient && cart.items.length === 0;
   useEffect(() => {
-    if (empty && !placed.current) router.replace("/cart");
-  }, [empty, router]);
+    if (empty && !placed) router.replace("/cart");
+  }, [empty, placed, router]);
+
+  const waiting = placed ? "Замовлення оформлено — відкриваємо підтвердження…" : empty ? "Кошик порожній — повертаємо до кошика…" : "Завантажуємо замовлення…";
 
   return (
     <>
       <h1 className="pb-6 pt-1 text-[32px] font-bold leading-tight sm:text-[40px]">Оформлення замовлення</h1>
       {!isClient || empty ? (
-        <p className="min-h-60 text-muted">{empty ? "Кошик порожній — повертаємо до кошика…" : "Завантажуємо замовлення…"}</p>
+        <p role="status" className="min-h-60 text-muted">
+          {waiting}
+        </p>
       ) : (
-        <CheckoutForm {...props} items={cart.items} onPlaced={() => (placed.current = true)} />
+        <CheckoutForm {...props} items={cart.items} onPlaced={() => setPlaced(true)} />
       )}
     </>
   );
@@ -191,7 +195,13 @@ function CheckoutForm({ stores, formToken, items, onPlaced }: CheckoutFormProps)
         quote.applyChanges(result.changes);
         setAlert({ kind: "changed", lines: describeChanges(result.changes, titles) });
       } else {
-        setAlert({ kind: "error", text: result.reason === "rate_limited" ? checkoutTexts.rateLimited : checkoutTexts.networkError });
+        const text =
+          result.reason === "rate_limited"
+            ? checkoutTexts.rateLimited
+            : result.reason === "expired"
+              ? checkoutTexts.expired
+              : checkoutTexts.networkError;
+        setAlert({ kind: "error", text });
       }
     } catch {
       // Мережа впала: ключ лишається тим самим — якщо замовлення таки створилось, повтор поверне його
@@ -201,8 +211,26 @@ function CheckoutForm({ stores, formToken, items, onPlaced }: CheckoutFormProps)
     setPending(false);
   };
 
+  // Ціни, які сторінка оновила сама (до натискання «Підтвердити»), — щоб «Разом» не мінявся мовчки
+  const refreshed = items.flatMap((i) => {
+    const before = quote.priceChanged.get(i.sku);
+    return before === undefined || before === i.priceKopiyky
+      ? []
+      : [`${i.title} — ${formatPrice(before)} → ${formatPrice(i.priceKopiyky)}`];
+  });
+
   const alerts = (
     <>
+      {refreshed.length > 0 && alert?.kind !== "changed" && (
+        <div role="status" className="flex flex-col gap-1.5 rounded-[18px] bg-lavender px-4.5 py-3.5 text-sm leading-snug text-navy">
+          <strong>{checkoutTexts.pricesRefreshed}</strong>
+          <ul className="flex list-disc flex-col gap-1 pl-5">
+            {refreshed.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+        </div>
+      )}
       {unavailable.length > 0 && (
         <div role="alert" className="rounded-[18px] border border-error-line bg-error-soft px-4.5 py-4 text-[15px] leading-snug text-error-ink">
           {checkoutTexts.unavailable}{" "}
@@ -213,7 +241,7 @@ function CheckoutForm({ stores, formToken, items, onPlaced }: CheckoutFormProps)
       )}
       {alert?.kind === "changed" && (
         <div role="alert" className="flex flex-col gap-2 rounded-[18px] border border-lavender-line bg-lavender px-4.5 py-4 text-[15px] leading-snug text-navy">
-          <strong>{alert.lines.length > 0 ? "Ціни оновилися:" : "Сума оновилася."}</strong>
+          <strong>{alert.lines.length > 0 ? "Кошик змінився:" : "Сума оновилася."}</strong>
           {alert.lines.length > 0 && (
             <ul className="flex list-disc flex-col gap-1 pl-5">
               {alert.lines.map((line) => (
@@ -293,7 +321,7 @@ function CheckoutForm({ stores, formToken, items, onPlaced }: CheckoutFormProps)
         <Step number={2} title="Як отримати">
           <fieldset aria-describedby={groupDescribedBy("deliveryMethod", errors.deliveryMethod)} className="flex flex-col gap-2">
             <legend className="sr-only">Спосіб отримання</legend>
-            <div role="radiogroup" aria-label="Спосіб отримання" className="flex flex-wrap gap-3">
+            <div className="flex flex-wrap gap-3">
               {(["nova_poshta", "pickup"] as const)
                 .filter((m) => m === "nova_poshta" || pickupAvailable)
                 .map((method) => {

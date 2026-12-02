@@ -240,6 +240,23 @@ describe("createOrder", () => {
     });
   });
 
+  it("номер зайняв паралельний запит — вставка повторюється", async () => {
+    const insert = env.deps.insertOrder;
+    let calls = 0;
+    env.deps.insertOrder = async (draft) => {
+      if (calls++ === 0) throw new Error("duplicate orderNumber");
+      return insert(draft);
+    };
+    expect(await createOrder(request(), ctx, env.deps)).toMatchObject({ status: "ok" });
+    expect(calls).toBe(2);
+    expect(env.orders).toHaveLength(1);
+  });
+
+  it("сторінка відкрита понад добу — expired, покупець оновлює сторінку", async () => {
+    const result = await createOrder(request(), { ...ctx, now: T0 + 25 * 60 * 60 * 1000 }, env.deps);
+    expect(result).toEqual({ status: "error", reason: "expired" });
+  });
+
   it("збій бази — загальна помилка, лог без даних покупця", async () => {
     env.deps.insertOrder = async () => {
       throw new Error("db down");

@@ -66,7 +66,7 @@ export function CartLine({ item, index, brand, previousPriceKopiyky, unavailable
       </div>
 
       {/* Кількість, сума й «Видалити» на мобільному — окремим рядком на всю ширину */}
-      <div className="flex w-full items-center justify-between gap-4 sm:w-auto sm:flex-none sm:gap-5">
+      <div className="flex w-full flex-wrap items-center justify-between gap-x-4 gap-y-3 sm:w-auto sm:flex-none sm:gap-x-5">
         {item.unit === "kg" ? (
           <WeightInput rules={item} grams={item.grams} onChange={(g) => setCartAmount(item.sku, g)} label={`Вага: ${item.title}`} variant="compact" />
         ) : (
@@ -83,8 +83,8 @@ export function CartLine({ item, index, brand, previousPriceKopiyky, unavailable
           </Stepper>
         )}
 
-        <span className="flex items-center gap-2 sm:gap-5">
-          <strong className={`min-w-[100px] text-right text-xl ${unavailable ? "text-subtle line-through" : ""}`}>
+        <span className="ml-auto flex items-center gap-2 sm:gap-5">
+          <strong className={`text-right text-xl sm:min-w-[100px] ${unavailable ? "text-subtle line-through" : ""}`}>
             {formatPrice(lineTotalKopiyky(item))}
           </strong>
           <button
