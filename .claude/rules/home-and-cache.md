@@ -130,19 +130,22 @@ paths:
 
 - **Кеш — лише через `src/lib/cache.ts`.** Запити в `src/lib/queries/` і хуки Payload
   не викликають `unstable_cache` / `revalidateTag` напряму (вимога користувача).
-- `cached(fn, tags, key)` — обгортка `unstable_cache`; `key` явний і унікальний
-  (`"home:hits"`), бо імена функцій у продакшн-збірці мінімізуються.
+- `cached(fn, tags, key, { revalidateSeconds? })` — обгортка `unstable_cache`; `key` явний і унікальний
+  (`"home:hits"`), бо імена функцій у продакшн-збірці мінімізуються. `revalidateSeconds` — власний
+  строк для даних не з Payload (без нього — `SAFETY_REVALIDATE_SECONDS`). Кинута помилка не
+  кешується — так модулі відмовляються кешувати порожні чи неповні відповіді.
 - `invalidate(tags)` — `revalidateTag(tag, { expire: 0 })`: наступний запит бачить нові дані.
   Поза запитом Next (`payload run`, скрипти) `revalidateTag` кидає помилку — `invalidate`
   лише пише `console.warn`.
 - `TAGS` — один тег на колекцію/global: `products`, `categories`, `animals`, `brands`,
-  `stores`, `site-settings`.
+  `stores`, `site-settings`; плюс `nova-poshta` (`TAGS.novaPoshta`) — довідники НП, не з Payload,
+  живуть за власними строками (`nova-poshta.md`).
 - Страхувальний строк `SAFETY_REVALIDATE_SECONDS` = 3600: хук Payload спрацьовує ще всередині
   транзакції, тож запит між скиданням і комітом може покласти в кеш старі дані — вони
   проживуть не довше години.
 - **Новий getter тегувати всіма колекціями, які він читає, включно з `populate`**
   (напр. `getHits` — `products`, `brands`, `animals`). Ключі: `home:*`, `site:*`
-  (`site.ts`), `catalog:*` (`catalog-pages.md`), `product:*` (`product-and-cart.md`).
+  (`site.ts`), `catalog:*` (`catalog-pages.md`), `product:*` (`product-and-cart.md`), `np:*` (`nova-poshta.md`).
 - **Технічний борг:** перехід на "use cache" + cacheTag, коли Payload офіційно підтримає
   cacheComponents, змінюється лише `src/lib/cache.ts`.
 

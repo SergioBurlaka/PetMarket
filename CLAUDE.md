@@ -51,6 +51,7 @@
 | Сторінка товару, вага й ціна за кг/л, кошик і обране в браузері (`localStorage`), сторінка `/cart`, оновлення цін кошика з сервера | `.claude/rules/product-and-cart.md` |
 | Склад: залишки, журнал `stockMovements` | `.claude/rules/inventory.md` |
 | Замовлення, нумерація; оформлення з сайту (`/checkout`, подяка), ціни лише з сервера, захист від спаму (пастка, токен форми, ліміт за IP, `TRUSTED_PROXY_HOPS`) | `.claude/rules/orders.md` |
+| Нова Пошта: клієнт API (`NP_API_KEY`), підказки міст і пунктів, кеш `np:*`, проксі `/np/*`, combobox, ручні поля при збої | `.claude/rules/nova-poshta.md` |
 | Головна, шапка й підвал, картка товару: дані з Payload, view-моделі, кеш і ревалідація | `.claude/rules/home-and-cache.md` |
 | Конфіг Payload, БД, міграції, seed, згенеровані файли | `.claude/rules/db-and-seed.md` |
 | Специфікації завдань | `docs/tasks/` (виконані — `docs/tasks/done/`) |

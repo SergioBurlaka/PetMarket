@@ -188,7 +188,7 @@ paths:
 | :-- | :-- |
 | `mps-cart-v1` | `{"items": CartItem[]}` (`serializeCart`) |
 | `mps-favorites-v1` | `string[]` — id товарів |
-| `mps-checkout-v1` | `{name, phone}` — контакти останнього оформлення (`orders.md`; там і sessionStorage `mps-last-order`) |
+| `mps-checkout-v1` | `{name, phone, np}` — контакти й вибір Нової Пошти останнього оформлення (`orders.md`; там і sessionStorage `mps-last-order`) |
 
 ## `createLocalStore` ← `src/lib/localStore.ts`
 
