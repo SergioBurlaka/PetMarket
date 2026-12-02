@@ -4,6 +4,7 @@ import { anyone, isStaff } from "@/access";
 import { slugField } from "@/fields";
 import { revalidateCollection } from "@/hooks/revalidate";
 import { TAGS } from "@/lib/cache";
+import { animalPreviewUrl } from "@/lib/sitePreview";
 import { isReservedSlug } from "@/lib/reservedSlugs";
 
 // Сторінка тварини — /<slug> на верхньому рівні: slug не може збігтися з маршрутом сайту
@@ -19,6 +20,8 @@ export const Animals: CollectionConfig = {
     useAsTitle: "name",
     defaultColumns: ["name", "slug", "icon", "order"],
     group: "Каталог",
+    // «Переглянути» — сторінка тварини на сайті
+    preview: (doc) => animalPreviewUrl(doc),
   },
   defaultSort: "order",
   access: { read: anyone, create: isStaff, update: isStaff, delete: isStaff },

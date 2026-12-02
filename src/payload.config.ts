@@ -24,7 +24,14 @@ export default buildConfig({
   admin: {
     user: Users.slug,
     importMap: { baseDir: path.resolve(dirname) },
-    meta: { titleSuffix: " — My Pets Shop" },
+    meta: {
+      titleSuffix: " — My Pets Shop",
+      // Вкладка адмінки — з тією ж лапкою, що й сайт (src/app/icon.svg, favicon.ico)
+      icons: [
+        { rel: "icon", type: "image/svg+xml", url: "/icon.svg" },
+        { rel: "icon", sizes: "any", url: "/favicon.ico" },
+      ],
+    },
   },
   // Адмінка українською для менеджерів магазинів
   i18n: {
