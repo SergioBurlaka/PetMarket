@@ -62,6 +62,14 @@ describe("searchWarehouses", () => {
     expect(result.items[0]).not.toHaveProperty("cityRef");
   });
 
+  it("total: без запиту — сума totalCount типів, з запитом — скільки знайдено", async () => {
+    respond({ [CARGO_TYPE]: cargoResponse }, branchResponse);
+    const all = await searchWarehouses(CITY, "branch", "");
+    expect(all).toMatchObject({ partial: false, total: 1 + 5 + 5 });
+    const found = await searchWarehouses(CITY, "branch", "12");
+    expect(found.total).toBe(found.items.length);
+  });
+
   it("повна непорожня відповідь кешується: варіант того ж запиту не йде в НП", async () => {
     respond({ [CARGO_TYPE]: cargoResponse }, branchResponse);
     await searchWarehouses(CITY, "branch", "12");
@@ -71,7 +79,7 @@ describe("searchWarehouses", () => {
 
   it("порожній результат не кешується", async () => {
     respond({});
-    expect(await searchWarehouses(CITY, "branch", "99999")).toEqual({ items: [], total: 0 });
+    expect(await searchWarehouses(CITY, "branch", "99999")).toEqual({ items: [], total: 0, partial: false });
     await searchWarehouses(CITY, "branch", "99999");
     expect(warehouseCalls()).toBe(6);
   });
@@ -80,6 +88,7 @@ describe("searchWarehouses", () => {
     respond({ [CARGO_TYPE]: unavailable() }, branchResponse);
     const result = await searchWarehouses(CITY, "branch", "12");
     expect(result.items.length).toBeGreaterThan(0);
+    expect(result.partial).toBe(true);
     await searchWarehouses(CITY, "branch", "12");
     expect(warehouseCalls()).toBe(6);
   });

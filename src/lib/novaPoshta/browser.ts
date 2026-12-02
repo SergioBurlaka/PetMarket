@@ -8,7 +8,7 @@ import type { Warehouse, WarehouseKind } from "./warehouses";
 export type NpResult<T> = { status: "ok"; data: T } | { status: "unavailable" } | { status: "error" };
 
 export type CitiesResponse = { items: City[] };
-export type WarehousesResponse = { items: Warehouse[]; total: number };
+export type WarehousesResponse = { items: Warehouse[]; total: number; partial: boolean };
 
 export const citiesUrl = (q: string) => `/np/cities?${new URLSearchParams({ q })}`;
 

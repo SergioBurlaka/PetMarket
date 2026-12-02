@@ -81,8 +81,9 @@ export function Combobox<T>({
       </label>
       <div className="relative">
         <span
-          className={`flex h-[52px] items-center gap-2.5 rounded-2xl px-4 transition focus-within:ring-2 focus-within:ring-navy/20 ${
-            error ? "border-2 border-coral-ink bg-error-soft" : "border border-line-strong bg-white focus-within:border-navy"
+          // Фокус — рамка 2px navy, як у макеті (1px рамка + 1px ring, щоб поле не стрибало)
+          className={`flex h-[52px] items-center gap-2.5 rounded-2xl px-4 transition ${
+            error ? "border-2 border-coral-ink bg-error-soft" : "border border-line-strong bg-white focus-within:border-navy focus-within:ring-1 focus-within:ring-navy"
           } ${disabled ? "opacity-60" : ""}`}
         >
           <Icon name="search" size={18} className="shrink-0 text-muted" />

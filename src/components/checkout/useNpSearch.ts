@@ -2,6 +2,8 @@
 
 // Запит до проксі /np/* з затримкою (debounce) і скасуванням застарілих: результат прив'язаний до URL,
 // тож відповідь на старий запит не перекриє новий. Поки нова відповідь іде — показуються попередні дані.
+// НП відповідає нестабільно (таймаут, «To many requests»), тож «недоступна» — лише після повтору:
+// разовий збій не перемикає форму на ручні поля.
 
 import { useEffect, useRef, useState } from "react";
 
@@ -13,10 +15,13 @@ export type NpSearch<T> =
   | { status: "loading"; last: T | null }
   | NpResult<T>;
 
+/** Пауза перед повтором запиту, який НП не обслужила */
+const RETRY_DELAY_MS = 1500;
+
 type Options = {
   /** Затримка перед запитом, мс (debounce введення) */
   delayMs?: number;
-  /** НП недоступна (503 чи мережа) — викликається з відповіді, не під час рендера */
+  /** НП недоступна (503 чи мережа двічі поспіль) — викликається з відповіді, не під час рендера */
   onUnavailable?: () => void;
 };
 
@@ -32,9 +37,14 @@ export function useNpSearch<T>(url: string | null, { delayMs = 300, onUnavailabl
   useEffect(() => {
     if (!url) return;
     const controller = new AbortController();
-    const timer = setTimeout(() => {
+    let retryTimer: ReturnType<typeof setTimeout> | undefined;
+    const attempt = (retriesLeft: number) =>
       fetchNp<T>(url, controller.signal)
         .then((result) => {
+          if (result.status === "unavailable" && retriesLeft > 0) {
+            retryTimer = setTimeout(() => void attempt(retriesLeft - 1), RETRY_DELAY_MS);
+            return;
+          }
           setState({ url, result });
           if (result.status === "ok") setLastOk(result.data);
           if (result.status === "unavailable") onUnavailableRef.current?.();
@@ -42,9 +52,10 @@ export function useNpSearch<T>(url: string | null, { delayMs = 300, onUnavailabl
         .catch(() => {
           // Скасовано новішим запитом — нічого не робимо
         });
-    }, delayMs);
+    const timer = setTimeout(() => void attempt(1), delayMs);
     return () => {
       clearTimeout(timer);
+      clearTimeout(retryTimer);
       controller.abort();
     };
   }, [url, delayMs]);

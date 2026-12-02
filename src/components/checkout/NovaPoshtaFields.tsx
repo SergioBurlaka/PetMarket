@@ -166,6 +166,7 @@ export function NovaPoshtaFields({ values, initial, errors, onChange, onSelectio
       if (warehouseSearch.status === "loading" && warehouseOptions.length === 0) warehouseMessage = novaPoshtaTexts.searching;
       else if (warehouseSearch.status === "error") warehouseMessage = novaPoshtaTexts.error;
       else if (warehouseSearch.status === "ok" && warehouseOptions.length === 0) warehouseMessage = novaPoshtaTexts.warehouseNotFound;
+      else if (found?.partial) warehouseMessage = novaPoshtaTexts.partial;
     } else if (allWarehouses.status === "loading" && !all) {
       warehouseMessage = novaPoshtaTexts.searching;
     } else if (allWarehouses.status === "error") {
@@ -234,7 +235,8 @@ export function NovaPoshtaFields({ values, initial, errors, onChange, onSelectio
       />
 
       <fieldset disabled={!city} className="flex flex-col gap-2 disabled:opacity-60">
-        <legend className="mb-2 text-sm font-semibold text-ink">Тип пункту</legend>
+        {/* Як у макеті: видимого підпису нема, для скрінрідера — назва групи */}
+        <legend className="sr-only">Тип пункту</legend>
         <div className="flex gap-2">
           {(["branch", "postomat"] as const).map((k) => (
             <label
@@ -267,7 +269,7 @@ export function NovaPoshtaFields({ values, initial, errors, onChange, onSelectio
         error={warehouseError}
         hint={weightHint}
         disabled={!city}
-        placeholder={city ? "Номер або вулиця" : "Спершу оберіть місто"}
+        placeholder={city ? "Почніть вводити номер або адресу" : "Спершу оберіть місто"}
         maxLength={NP_QUERY_MAX}
       />
     </div>

@@ -71,8 +71,13 @@ export async function searchCities(raw: string): Promise<City[]> {
 
 export type WarehouseSearch = {
   items: Warehouse[];
-  /** Скільки пунктів цього виду в місті за запитом (за даними НП) — для «показати всі при фокусі» */
+  /**
+   * Без запиту — скільки пунктів цього виду в місті (totalCount НП, для «показати всі при фокусі»);
+   * з запитом — скільки знайдено (totalCount НП з FindByString по типах неточний)
+   */
   total: number;
+  /** Частина типів пунктів не відповіла — список може бути неповним (не кешується) */
+  partial: boolean;
 };
 
 /**
@@ -84,7 +89,7 @@ export async function searchWarehouses(cityRef: string, kind: WarehouseKind, raw
   const query = npQuery(raw);
   const types = await getWarehouseTypes();
   const typeRefs = typeRefsOfKind(types, kind);
-  if (typeRefs.length === 0) return { items: [], total: 0 };
+  if (typeRefs.length === 0) return { items: [], total: 0, partial: false };
 
   return cachedUnlessUncached(`np:warehouses:${cityRef}:${kind}:${npCacheKey(raw)}`, WAREHOUSES_TTL, async () => {
     const results = await Promise.allSettled(
@@ -109,8 +114,8 @@ export async function searchWarehouses(cityRef: string, kind: WarehouseKind, raw
     // міг не відповісти), тож це недоступність — браузер покаже ручні поля
     if (failed && items.length === 0) throw failed.reason;
 
-    const total = ok.reduce((sum, env) => sum + (totalCountOf(env.info) ?? env.data.length), 0);
-    const result = { items, total };
+    const total = query ? items.length : ok.reduce((sum, env) => sum + (totalCountOf(env.info) ?? env.data.length), 0);
+    const result = { items, total, partial: Boolean(failed) };
     if (failed || items.length === 0) throw new Uncached(result);
     return result;
   });
