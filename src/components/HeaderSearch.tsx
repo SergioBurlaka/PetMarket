@@ -80,13 +80,14 @@ function SearchForm({ initialQuery }: { initialQuery: string }) {
           </span>
         </button>
       )}
+      {/* Ціль дотику 44px на всіх ширинах: < 640px — кругла лупа 44px; від sm — «пігулка» 36px, як на макеті */}
       <button
         type="submit"
         aria-label="Знайти"
-        className="flex size-11 shrink-0 items-center justify-center rounded-full bg-pink text-sm font-semibold text-navy hover:bg-pink/80 sm:h-9 sm:w-auto sm:px-4"
+        className="group flex size-11 shrink-0 items-center justify-center rounded-full text-sm font-semibold text-navy max-sm:bg-pink max-sm:hover:bg-pink/80 sm:w-auto"
       >
         <Icon name="search" size={18} strokeWidth={2} className="sm:hidden" />
-        <span className="hidden sm:inline" aria-hidden="true">
+        <span className="hidden h-9 items-center rounded-full bg-pink px-4 group-hover:bg-pink/80 sm:flex" aria-hidden="true">
           Знайти
         </span>
       </button>
