@@ -38,7 +38,14 @@ export default buildConfig({
       afterNavLinks: [{ path: "@/components/admin/BackToSite", clientProps: { variant: "nav" } }],
     },
     meta: {
-      titleSuffix: " — My Pets Shop",
+      // Payload сам ставить пробіл між назвою сторінки й суфіксом: «Увійти — My Pets Shop»
+      titleSuffix: "— My Pets Shop",
+      // Інакше в мета-тегах і прев'ю посилання на адмінку — «Payload App» / опис Payload
+      description: "Адмінка магазину My Pets Shop: товари, залишки, замовлення.",
+      openGraph: {
+        siteName: "My Pets Shop",
+        description: "Адмінка магазину My Pets Shop: товари, залишки, замовлення.",
+      },
       // Вкладка адмінки — з тією ж лапкою, що й сайт (src/app/icon.svg, favicon.ico)
       icons: [
         { rel: "icon", type: "image/svg+xml", url: "/icon.svg" },

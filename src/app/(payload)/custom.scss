@@ -184,11 +184,14 @@ $auth-page: ":is(html, body):has(.template-minimal.login, .forgot-password__form
     /* Підказка валідації Payload («обов'язкове поле», «коректна адреса») — токени помилки, однаково
        в обох темах. Payload малює її спливною над полем в один рядок (max-width 75%, обрізка «…»):
        довгий текст накривав підпис поля. Тут вона в потоці, з переносом, на всю ширину — як текст
-       помилки на сайті. Прихована (без --show) не займає місця. Класи Payload, перевірити при оновленні */
+       помилки на сайті (Payload ставить її між підписом і полем). Прихована (без --show) не займає
+       місця; показана — display: block явно, бо Payload до 1024px ховає всі .tooltip, і на телефоні
+       лишалася б червона рамка без пояснення. Класи Payload, перевірити при оновленні */
     .field-error.tooltip {
+      display: block;
       position: static;
       max-width: 100%;
-      margin: 6px 0 0;
+      margin: 0 0 6px;
       padding: 6px 12px;
       transform: none;
       border: 1px solid var(--mps-error-line);
