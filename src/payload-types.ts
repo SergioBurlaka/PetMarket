@@ -246,6 +246,9 @@ export interface Product {
    * Закреслена ціна під час акції. У копійках.
    */
   oldPriceKopiyky?: number | null;
+  /**
+   * Не менше 50 г.
+   */
   minGrams?: number | null;
   stepGrams?: number | null;
   /**

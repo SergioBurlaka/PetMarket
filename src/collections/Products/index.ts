@@ -4,6 +4,7 @@ import { isStaff } from "@/access";
 import { kopiykyField, slugField, stockQuantityField } from "@/fields";
 import { revalidateCollection } from "@/hooks/revalidate";
 import { TAGS } from "@/lib/cache";
+import { DEFAULT_MIN_GRAMS, MIN_WEIGHT_GRAMS } from "@/lib/productDerived";
 import { productPreviewUrl } from "@/lib/sitePreview";
 
 import { logStockMovements } from "./hooks/logStockMovements";
@@ -103,7 +104,14 @@ export const Products: CollectionConfig = {
       type: "row",
       admin: { condition: isSoldByWeight },
       fields: [
-        { name: "minGrams", type: "number", label: "Мінімум, г", defaultValue: 100, min: 1 },
+        {
+          name: "minGrams",
+          type: "number",
+          label: "Мінімум, г",
+          defaultValue: DEFAULT_MIN_GRAMS,
+          min: MIN_WEIGHT_GRAMS,
+          admin: { description: `Не менше ${MIN_WEIGHT_GRAMS} г.` },
+        },
         { name: "stepGrams", type: "number", label: "Крок, г (зазвичай 10)", defaultValue: 10, min: 1 },
       ],
     },

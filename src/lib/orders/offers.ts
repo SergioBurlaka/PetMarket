@@ -3,7 +3,7 @@
 
 import type { Product } from "@/payload-types";
 
-import { DEFAULT_MIN_GRAMS } from "../productDerived";
+import { effectiveMinGrams } from "../productDerived";
 import { DEFAULT_STEP_GRAMS } from "../productPage";
 
 type Relation<T> = number | T | null | undefined;
@@ -64,7 +64,7 @@ export function offersFromProducts(products: OfferSource[]): Map<string, SkuOffe
       title: product.title,
       brand: populated(product.brand)?.name?.trim() || null,
       image: firstImage(product),
-      minGrams: product.minGrams || DEFAULT_MIN_GRAMS,
+      minGrams: effectiveMinGrams(product.minGrams),
       stepGrams: product.stepGrams || DEFAULT_STEP_GRAMS,
     };
     const variants = product.variants ?? [];
