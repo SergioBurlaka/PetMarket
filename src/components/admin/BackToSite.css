@@ -1,4 +1,4 @@
-/* Посилання «на сайт» в адмінці Payload — кольори лише зі змінних теми Payload */
+/* Посилання «на сайт» в адмінці Payload: у меню — змінні теми Payload, під входом — бренд */
 
 .mps-back-to-site {
   color: var(--theme-elevation-800);
@@ -11,11 +11,31 @@
   text-decoration: underline;
 }
 
-/* Під формою входу — окремим рядком по центру */
+/* Під карткою входу — біла пігулка, як на макеті. Сторінка входу брендована й однакова в обох
+   темах, тому тут кольори з дзеркала токенів --mps-* (custom.scss), а не змінні теми Payload */
 .mps-back-to-site--login {
-  display: block;
-  margin-top: calc(var(--base) * 1.5);
-  text-align: center;
+  display: inline-flex;
+  align-items: center;
+  height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: var(--mps-white);
+  box-shadow: var(--mps-shadow-pill);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--mps-navy);
+}
+
+.mps-back-to-site--login:hover,
+.mps-back-to-site--login:focus-visible {
+  background: var(--mps-mist);
+  color: var(--mps-navy);
+  text-decoration: none;
+}
+
+.mps-back-to-site--login:focus-visible {
+  outline: 2px solid var(--mps-navy);
+  outline-offset: 3px;
 }
 
 /* Пункт бічного меню — як посилання на колекції Payload */

@@ -1,7 +1,8 @@
 // Посилання з адмінки Payload на сайт: під формою входу (admin.components.afterLogin)
 // і внизу бічного меню над кнопкою виходу (afterNavLinks, variant "nav").
 // Звичайне <a>, не next/link: адмінка й сайт — різні root layout, потрібен повний перехід.
-// Стилі — лише CSS-змінні теми Payload (світла й темна тема адмінки), без hex.
+// Стилі — BackToSite.css, без hex: «nav» — змінні теми Payload (світла й темна тема адмінки),
+// «login» — бренд-змінні --mps-* (сторінка входу однакова в обох темах).
 
 import "./BackToSite.css";
 
