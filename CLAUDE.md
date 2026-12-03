@@ -52,6 +52,7 @@
 | Персонал на сайті: «Вхід для персоналу», смужка персоналу, «Редагувати цю сторінку», «Переглянути» і «На сайт» в адмінці; брендовані сторінки входу в адмінку (логотип, `custom.scss`, дзеркало `--mps-*`) | `.claude/rules/staff-access.md` |
 | Каталог: товари, категорії, slug, SKU, ціни, фасування | `.claude/rules/catalog.md` |
 | Сторінки каталогу: маршрути, фільтри в URL, фасети, SEO, `SITE_URL`, зарезервовані slug | `.claude/rules/catalog-pages.md` |
+| Пошук `/search?q=…`: нормалізація запиту, основи слів, умова `where`, точний артикул → товар, «нічого не знайшли», поле в шапці (`HeaderSearch`) | `.claude/rules/search.md` |
 | Сторінка товару: маршрут, дані, view-модель, SEO, компоненти (`BuyBox`, `PackPicker`, `WeightInput`, вкладки, галерея), вага й ціна за кг/л | `.claude/rules/product-page.md` |
 | Кошик і обране в браузері (`localStorage`, `createLocalStore`), сторінка `/cart`, оновлення цін кошика з сервера | `.claude/rules/cart.md` |
 | Склад: залишки, журнал `stockMovements` | `.claude/rules/inventory.md` |
