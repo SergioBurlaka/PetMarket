@@ -1,6 +1,25 @@
 import { describe, expect, it } from "vitest";
 
-import { commonHours, hitFilters, instagramHandle, storeRouteUrl, telHref, toneAt } from "./homeView";
+import { commonHours, hitFilters, instagramHandle, storeRouteUrl, telHref, toneAt, trimToFullRows } from "./homeView";
+
+describe("trimToFullRows", () => {
+  const list = (n: number) => Array.from({ length: n }, (_, i) => i);
+
+  it("обрізає до повних рядів", () => {
+    expect(trimToFullRows(list(7), 4)).toEqual([0, 1, 2, 3]);
+    expect(trimToFullRows(list(9), 4)).toEqual(list(8));
+  });
+
+  it("кратну кількість лишає як є", () => {
+    expect(trimToFullRows(list(4), 4)).toEqual(list(4));
+    expect(trimToFullRows(list(8), 4)).toEqual(list(8));
+  });
+
+  it("менше одного ряду — показує все", () => {
+    expect(trimToFullRows(list(3), 4)).toEqual(list(3));
+    expect(trimToFullRows([], 4)).toEqual([]);
+  });
+});
 
 describe("hitFilters", () => {
   const animals = [

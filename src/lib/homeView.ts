@@ -57,6 +57,15 @@ export function hitFilters(
   ];
 }
 
+/**
+ * Лише повні ряди сітки, без «сиріт» в останньому ряду: 7 при 4 в ряду → 4, 9 → 8.
+ * Менше одного ряду — показуємо все, що є (краще неповний ряд, ніж порожній блок).
+ */
+export function trimToFullRows<T>(items: T[], perRow: number): T[] {
+  if (items.length < perRow) return items;
+  return items.slice(0, Math.floor(items.length / perRow) * perRow);
+}
+
 /** Спільний графік, якщо всі магазини працюють однаково; інакше null (графік — у картці магазину) */
 export function commonHours(stores: { hours?: string | null }[]): string | null {
   const first = stores[0]?.hours?.trim();
