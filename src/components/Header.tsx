@@ -45,10 +45,10 @@ export function Header({ topBarText, phone }: HeaderProps) {
           </div>
         </div>
 
-        {/* < 640px — два ряди (сітка): логотип і кнопки зверху, «Каталог»-іконка й пошук на всю ширину знизу.
-            Від sm — один ряд (flex), порядок задають order-* */}
-        <header className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2 gap-y-3 py-3 sm:flex sm:flex-wrap sm:gap-5 sm:py-5">
-          <Link href="/" aria-label="My Pets Shop — на головну" className="order-1">
+        {/* < 640px — два ряди (сітка на 3 колонки): логотип (2 колонки) і кнопки зверху; знизу «Каталог»-іконка
+            в першій колонці (48px) і пошук на решту ширини. Від sm — один ряд (flex), порядок задають order-* */}
+        <header className="grid grid-cols-[3rem_minmax(0,1fr)_auto] items-center gap-x-2 gap-y-3 py-3 sm:flex sm:flex-wrap sm:gap-5 sm:py-5">
+          <Link href="/" aria-label="My Pets Shop — на головну" className="order-1 col-span-2 justify-self-start">
             <Logo />
           </Link>
 
@@ -60,7 +60,7 @@ export function Header({ topBarText, phone }: HeaderProps) {
             <span className="sr-only sm:not-sr-only">Каталог</span>
           </button>
 
-          <div className="order-4 min-w-0 sm:order-3 sm:flex-[1_1_320px]">
+          <div className="order-4 col-span-2 min-w-0 sm:order-3 sm:flex-[1_1_320px]">
             <HeaderSearch />
           </div>
 

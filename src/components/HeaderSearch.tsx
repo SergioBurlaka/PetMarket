@@ -4,22 +4,18 @@
 // поточний запит; «×» очищає поле. Порожній запит (чи самі пробіли) не відправляється.
 
 import { usePathname, useSearchParams } from "next/navigation";
-import { type FormEvent, Suspense, useRef, useState } from "react";
+import { type FormEvent, useRef, useState } from "react";
 
 import { QUERY_MAX } from "@/lib/catalog/search";
 
 import { Icon } from "./Icon";
 
+/**
+ * Без Suspense навмисно: layout динамічний (`connection()`), тож useSearchParams рендериться
+ * на сервері вже з запитом — поле показує його одразу, навіть без JS. Із Suspense сервер
+ * віддав би спершу порожню заглушку.
+ */
 export function HeaderSearch() {
-  // useSearchParams потребує Suspense: до гідратації — те саме поле, лише порожнє
-  return (
-    <Suspense fallback={<SearchForm initialQuery="" />}>
-      <SearchFormWithQuery />
-    </Suspense>
-  );
-}
-
-function SearchFormWithQuery() {
   const pathname = usePathname();
   const params = useSearchParams();
   const query = pathname === "/search" ? (params.get("q") ?? "") : "";
@@ -76,9 +72,12 @@ function SearchForm({ initialQuery }: { initialQuery: string }) {
           type="button"
           onClick={clear}
           aria-label="Очистити запит"
-          className="flex size-11 shrink-0 items-center justify-center rounded-full text-muted sm:size-8 sm:bg-mist sm:hover:bg-lavender"
+          // Ціль дотику 44px на всіх ширинах; від sm видно кружок 32px, як на макеті
+          className="group flex size-11 shrink-0 items-center justify-center rounded-full text-muted sm:-mx-1.5"
         >
-          <Icon name="close" size={14} strokeWidth={2.4} />
+          <span className="flex size-8 items-center justify-center rounded-full sm:bg-mist sm:group-hover:bg-lavender">
+            <Icon name="close" size={14} strokeWidth={2.4} />
+          </span>
         </button>
       )}
       <button
