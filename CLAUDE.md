@@ -7,7 +7,8 @@
 - Завдання лежать у `docs/tasks/` — виконувати по одному, починаючи з найменшого номера, що ще не виконаний
   (виконані переносяться в `docs/tasks/done/`).
 - Дизайн-токени — лише в `src/app/(frontend)/globals.css` (`@theme`), опис і правила — `docs/design-system.md`. Нові кольори «на око» не додавати.
-  Адмінка Payload — дзеркало токенів `--mps-*` у `src/app/(payload)/custom.scss`, змінювати разом.
+  Адмінка Payload — дзеркало токенів `--mps-*` у `src/app/(payload)/custom.scss`, картинка для соцмереж —
+  `COLORS` у `src/app/opengraph-image.tsx`; змінювати разом.
 - Гроші — тільки копійки (integer). Ціни замовлення перераховуються на сервері.
 - Склад спільний на всі магазини: залишок — одне число на товар/фасування.
 - UI і коментарі — українською, ідентифікатори — англійською.
@@ -52,6 +53,7 @@
 | Персонал на сайті: «Вхід для персоналу», смужка персоналу, «Редагувати цю сторінку», «Переглянути» і «На сайт» в адмінці; брендовані сторінки входу в адмінку (логотип, `custom.scss`, дзеркало `--mps-*`) | `.claude/rules/staff-access.md` |
 | Каталог: товари, категорії, slug, SKU, ціни, фасування | `.claude/rules/catalog.md` |
 | Сторінки каталогу: маршрути, фільтри в URL, фасети, SEO, `SITE_URL`, зарезервовані slug | `.claude/rules/catalog-pages.md` |
+| SEO сайту: вимикач індексації (`SITE_INDEXING`, `pageRobots`), `robots.txt`, `sitemap.xml`, Open Graph (`pageOpenGraph`, `/opengraph-image`), JSON-LD магазину (`Organization`, `PetStore`, `JsonLd`) | `.claude/rules/seo.md` |
 | Пошук `/search?q=…`: нормалізація запиту, основи слів, умова `where`, точний артикул → товар, «нічого не знайшли», поле в шапці (`HeaderSearch`) | `.claude/rules/search.md` |
 | Сторінка товару: маршрут, дані, view-модель, SEO, компоненти (`BuyBox`, `PackPicker`, `WeightInput`, вкладки, галерея), вага й ціна за кг/л | `.claude/rules/product-page.md` |
 | Кошик і обране в браузері (`localStorage`, `createLocalStore`), сторінка `/cart`, оновлення цін кошика з сервера | `.claude/rules/cart.md` |

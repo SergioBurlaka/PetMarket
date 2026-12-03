@@ -66,8 +66,9 @@ paths:
 - `TextPage` і `textPageMetadata` викликають `await connection()` (build без БД). Нема сторінки в БД
   (видалив адміністратор) → `notFound()`, метадані — `{}`.
 - Метадані: `title` «{title} | My Pets Shop», `description` — `seoDescription`, інакше `intro`;
-  canonical і `openGraph.url` — `/{slug}` (абсолютні через `metadataBase`). У `sitemap` сторінок нема —
-  `src/app/sitemap.ts` не існує.
+  canonical — `/{slug}` (абсолютний через `metadataBase`), `openGraph` — `pageOpenGraph` з `url` `/{slug}`
+  і загальною картинкою сайту. Сторінки є в `sitemap.xml` (`seo.md`).
+- `/about` з магазинами — JSON-LD `PetStore` на кожен (`petStoreJsonLd`, `seo.md`).
 - Склад сторінки: `StaffEditTarget` (`adminEditUrl("page", id)`); `Breadcrumbs` «Головна › {title}»
   (з JSON-LD `BreadcrumbList`); колонка `max-w-[760px]`: H1 (30 px, від `sm` — 44 px), `intro`,
   `RichTextContent`; на `LEGAL_PAGES` — «Оновлено: {дата}» (іконка `clock`, `<time dateTime>`) і

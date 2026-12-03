@@ -77,11 +77,15 @@ paths:
 
 - title — `seo.title` або «{Назва} — купити в Запоріжжі | My Pets Shop»; description —
   `seo.description` або шаблон з брендом і ціною (`priceText`: «від …» для фасувань, «… ₴/кг»).
-- canonical — `/product/{slug}` без `?pack`; Open Graph — перше фото розміру `full`.
+- canonical — `/product/{slug}` без `?pack`; `openGraph` — `pageOpenGraph` (`seo.md`) з першим фото
+  розміру `full` (`alt` — назва товару), без фото — загальна картинка сайту `/opengraph-image`.
 - JSON-LD `Product` (name, sku, brand, description): фасування — `AggregateOffer`
   (lowPrice/highPrice, offerCount), інакше `Offer`; на вагу — ще `UnitPriceSpecification`
-  за 1 `KGM`. `availability` — `InStock` / `PreOrder`. Ціни — гривні рядком з 2 знаками.
-  Без фото поле `image` не пишеться (порожній масив Rich Results вважає помилкою). `<` екранується.
+  за 1 `KGM`. `availability` — лише `InStock` / `PreOrder` (`AVAILABILITY`): `OutOfStock` навмисно
+  нема — товар без залишку не знімається з продажу, а привозиться під замовлення (рішення власника),
+  не «виправляти». Ціни — гривні рядком з 2 знаками.
+  Без фото поле `image` не пишеться (порожній масив Rich Results вважає помилкою). Виводить спільний
+  `JsonLd` (`<` екранується).
 
 ## Компоненти ← `src/components/product/`, тексти — `src/config/product.ts`
 

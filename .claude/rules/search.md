@@ -60,7 +60,8 @@ UI — `docs/design-system.md` (макет `#artboard-Search`).
 - Нуль товарів **без фільтрів** → `emptyState` = `SearchNoResults` замість панелі фільтрів і сітки:
   поради, «Перейти в каталог», рожева плашка з телефоном (лише якщо телефон задано), плитки
   швидких категорій (`CategoryTiles compact`). З фільтрами — звичайний порожній стан каталогу.
-- SEO: title «Пошук: {queryTitle} | My Pets Shop», `robots: noindex, follow`, без canonical.
+- SEO: title «Пошук: {queryTitle} | My Pets Shop», `robots` — `pageRobots({ index: false, follow: true })`
+  (`seo.md`), `openGraph` — `pageOpenGraph` з тим самим title, без canonical.
 - `search` — у `RESERVED_TOP_LEVEL_SLUGS` (`catalog-pages.md`).
 
 ## Поле в шапці ← `src/components/HeaderSearch.tsx` (клієнтський)

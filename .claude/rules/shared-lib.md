@@ -13,7 +13,7 @@ paths:
 ## Телефон ← `src/lib/phone.ts`
 
 - `normalizePhone` — «067 123 45 67», «+38 (067)…» → `+380671234567`, не номер — `null`
-  (також основа `telHref`, `home-and-cache.md`).
+  (також основа `telHref` і телефонів у JSON-LD: `site.phone.e164`, `StoreView.phone`, `home-and-cache.md`).
 - `formatPhoneInput` — маска поля `+380 XX XXX XX XX` (`PHONE_PREFIX`), приймає вставлене «0671234567».
 - `maskPhone` — `+380 67 *** ** 45` для сторінки подяки.
 - `formatPhone` — номер для показу `+380 96 179 33 26` з будь-якого запису (не номер — `null`);

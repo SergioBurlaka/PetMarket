@@ -8,7 +8,6 @@ paths:
   - "src/config/catalog.ts"
   - "src/lib/reservedSlugs*.ts"
   - "src/lib/siteUrl.ts"
-  - "src/app/robots.ts"
 ---
 
 # Сторінки каталогу: маршрути, фільтри, фасети, SEO
@@ -132,18 +131,19 @@ paths:
 
 - title — «{name} — купити в Запоріжжі | My Pets Shop»; description — шаблон з `name`.
 - canonical — шлях сторінки без фільтрів, для `page > 1` — `?page=N`.
-- З фільтрами чи нестандартним сортуванням — `robots: noindex, follow`.
-- JSON-LD `BreadcrumbList` — у `Breadcrumbs.tsx` (абсолютні URL через `absoluteUrl`, `<`
-  екранується); останній пункт крихт — без посилання.
+- З фільтрами чи нестандартним сортуванням — `robots: pageRobots({ index: false, follow: true })`
+  (`noindex, follow`; при вимкненій індексації — `noindex, nofollow`, `seo.md`).
+- `openGraph` — `pageOpenGraph` з title, description і canonical (`seo.md`).
+- JSON-LD `BreadcrumbList` — у `Breadcrumbs.tsx` (абсолютні URL через `absoluteUrl`, виводить
+  спільний `JsonLd`); останній пункт крихт — без посилання.
 - Невідома категорія/тварина: `generateMetadata` повертає `{}`, 404 віддає сама сторінка.
-- `robots.txt` — `src/app/robots.ts`: усім `allow: /`, `disallow: /admin`, `/np/` (адмінка й
-  проксі Нової Пошти).
+- `robots.txt`, `sitemap.xml`, вимикач індексації — `seo.md`.
 
 ## Адреса сайту ← `src/lib/siteUrl.ts`
 
 - `SITE_URL` — серверна змінна (без `NEXT_PUBLIC_`), читається в рантаймі; кінцеві `/`
   обрізаються. Використовується в `metadataBase` (`src/app/(frontend)/layout.tsx`) — відносні
-  canonical стають абсолютними — і в `absoluteUrl` (JSON-LD).
+  canonical стають абсолютними — і в `absoluteUrl` (JSON-LD, sitemap, robots.txt).
 - Не задано — `http://localhost:3000`; у продакшені — `console.warn`, але не під час
   `next build` (`NEXT_PHASE`), бо там змінна навмисно може бути відсутня.
 
