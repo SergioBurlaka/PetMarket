@@ -75,6 +75,9 @@ export type OrderDraft = {
   comment?: string;
 };
 
+/** Щойно створене замовлення — для сповіщення менеджера (повний склад, телефон і id для посилання в адмінку) */
+export type CreatedOrder = OrderDraft & { id: number; orderNumber: string; storeAddress: string | null };
+
 export type SpamReason = "honeypot" | "bad_token" | "too_fast" | "expired" | "rate_limit" | "bad_request";
 
 /** Скільки разів повторити вставку, якщо номер замовлення зайняв паралельний запит (хук видасть наступний) */
@@ -90,7 +93,12 @@ export type CreateOrderDeps = {
   findNpWarehouse: (ref: string) => Promise<WarehouseWithCity | null>;
   findOrderByKey: (key: string) => Promise<StoredOrder | null>;
   /** Кидає помилку, якщо замовлення з таким ключем уже є (unique-індекс) */
-  insertOrder: (draft: OrderDraft) => Promise<{ orderNumber: string }>;
+  insertOrder: (draft: OrderDraft) => Promise<{ id: number; orderNumber: string }>;
+  /**
+   * Викликається рівно раз — лише для нового замовлення, одразу після вставки (не для повтору з тим
+   * самим ключем і не для гонки). Має не блокувати відповідь; помилка не змінює результат оформлення.
+   */
+  onCreated: (order: CreatedOrder) => void | Promise<void>;
   /** Лог спрацювань фільтра — без персональних даних, лише причина */
   logRejected: (reason: SpamReason) => void;
   logError: (error: unknown) => void;
@@ -114,6 +122,15 @@ const textField = (input: unknown, key: string): string | null => {
 };
 
 export async function createOrder(input: unknown, ctx: RequestContext, deps: CreateOrderDeps): Promise<PlaceOrderResult> {
+  // Замовлення вже в базі: збій сповіщення лише логуємо, покупець бачить «Дякуємо»
+  const notifyCreated = async (order: CreatedOrder) => {
+    try {
+      await deps.onCreated(order);
+    } catch (error) {
+      deps.logError(error);
+    }
+  };
+
   const reject = (reason: SpamReason): PlaceOrderResult => {
     deps.logRejected(reason);
     const shown = reason === "rate_limit" ? "rate_limited" : reason === "expired" ? "expired" : "rejected";
@@ -218,7 +235,8 @@ export async function createOrder(input: unknown, ctx: RequestContext, deps: Cre
 
     for (let attempt = 1; ; attempt++) {
       try {
-        const { orderNumber } = await deps.insertOrder(draft);
+        const { id, orderNumber } = await deps.insertOrder(draft);
+        await notifyCreated({ ...draft, id, orderNumber, storeAddress });
         return { status: "ok", order: summaryOf({ ...stored, orderNumber }) };
       } catch (error) {
         // Два запити з одним ключем упритул: другий падає на unique-індексі ключа — віддаємо перше замовлення

@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 
 import type { WarehouseWithCity } from "../novaPoshta/warehouses";
 import { createMemoryRateLimiter } from "../rateLimit";
-import { createOrder, type CreateOrderDeps, type OrderDraft, type SpamReason, type StoredOrder } from "./createOrder";
+import { type CreatedOrder, createOrder, type CreateOrderDeps, type OrderDraft, type SpamReason, type StoredOrder } from "./createOrder";
 import { issueFormToken } from "./formToken";
 import type { SkuOffer } from "./offers";
 import { checkoutMessages } from "./schema";
@@ -45,6 +45,7 @@ function setup(catalog: SkuOffer[] = [offer({ sku: "BOWL", productId: "5", price
   const orders: (OrderDraft & { orderNumber: string })[] = [];
   const rejected: SpamReason[] = [];
   const errors: unknown[] = [];
+  const created: CreatedOrder[] = [];
   /** «НП»: пункти за Ref; down — API не відповідає */
   const np = { warehouses: new Map([[NP_WAREHOUSE.ref, NP_WAREHOUSE]]), down: false };
   const deps: CreateOrderDeps = {
@@ -74,12 +75,15 @@ function setup(catalog: SkuOffer[] = [offer({ sku: "BOWL", productId: "5", price
       if (orders.some((o) => o.checkoutKey === draft.checkoutKey)) throw new Error("unique violation");
       const orderNumber = `2026-${String(orders.length + 1).padStart(6, "0")}`;
       orders.push({ ...draft, orderNumber });
-      return { orderNumber };
+      return { id: orders.length, orderNumber };
+    },
+    onCreated: (order) => {
+      created.push(order);
     },
     logRejected: (reason) => rejected.push(reason),
     logError: (e) => errors.push(e),
   };
-  return { deps, orders, rejected, errors, offers, np };
+  return { deps, orders, rejected, errors, offers, np, created };
 }
 
 const request = (patch: Record<string, unknown> = {}) => ({
@@ -362,5 +366,61 @@ describe("createOrder", () => {
     };
     expect(await createOrder(request(), ctx, env.deps)).toEqual({ status: "error", reason: "server" });
     expect(env.errors).toHaveLength(1);
+  });
+  describe("onCreated — сповіщення про нове замовлення", () => {
+    it("викликається один раз з id, номером, складом і адресою магазину", async () => {
+      await createOrder(request(), ctx, env.deps);
+      expect(env.created).toHaveLength(1);
+      expect(env.created[0]).toMatchObject({
+        id: 1,
+        orderNumber: "2026-000001",
+        customerName: "Олена Коваль",
+        phone: "+380671234545",
+        storeAddress: "вул. Чарівна, 145г",
+        totalKopiyky: 50000,
+        items: [{ sku: "BOWL", quantity: 2 }],
+      });
+    });
+
+    it("не викликається при повторі з тим самим ключем", async () => {
+      await createOrder(request(), ctx, env.deps);
+      await createOrder(request(), ctx, env.deps);
+      expect(env.created).toHaveLength(1);
+    });
+
+    it("не викликається, коли паралельний запит уже створив замовлення (raced)", async () => {
+      const { deps } = env;
+      let lookups = 0;
+      const racing: CreateOrderDeps = {
+        ...deps,
+        findOrderByKey: async (key) => (lookups++ === 0 ? null : deps.findOrderByKey(key)),
+        insertOrder: async () => {
+          throw new Error("unique violation");
+        },
+      };
+      env.orders.push({ status: "new", source: "site", checkoutKey: KEY, customerName: "x", phone: "+380671234545", items: [], totalKopiyky: 0, deliveryMethod: "pickup", store: 2, orderNumber: "2026-000001" });
+      expect(await createOrder(request(), ctx, racing)).toMatchObject({ status: "ok", order: { orderNumber: "2026-000001" } });
+      expect(env.created).toHaveLength(0);
+    });
+
+    it("не викликається при cart_changed, помилках валідації, спамі й збої бази", async () => {
+      await createOrder(request({ seenTotalKopiyky: 1 }), ctx, env.deps);
+      await createOrder(request({ form: { ...request().form, name: "О" } }), ctx, env.deps);
+      await createOrder(request({ extraNote: "spam" }), ctx, env.deps);
+      env.deps.insertOrder = async () => {
+        throw new Error("db down");
+      };
+      await createOrder(request(), ctx, env.deps);
+      expect(env.created).toHaveLength(0);
+    });
+
+    it("виняток в onCreated не змінює результат: ok, помилка в лозі", async () => {
+      env.deps.onCreated = async () => {
+        throw new Error("telegram down");
+      };
+      expect(await createOrder(request(), ctx, env.deps)).toMatchObject({ status: "ok", order: { orderNumber: "2026-000001" } });
+      expect(env.orders).toHaveLength(1);
+      expect(env.errors).toHaveLength(1);
+    });
   });
 });
