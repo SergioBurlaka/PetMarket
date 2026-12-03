@@ -70,3 +70,6 @@
   (напр. `AppData/Local/Temp`): на Windows Claude Code такі команди не може перевірити й завжди питає.
   Чекати dev-сервер — один виклик `curl -s http://localhost:3000/` (за потреби повтори його окремо);
   лог dev-сервера читай інструментом Read, а не `cat`/`grep`.
+- PowerShell — так само прості cmdlet-и: без script block `{...}`, `@{...}`, `$_`, `ForEach-Object`/`Where-Object`
+  з блоками і без `|` між кількома cmdlet-ами. Напр. порт 3000 — окремо `Get-NetTCPConnection -LocalPort 3000 -State Listen`,
+  потім окремо `Get-Process -Id <PID>`.
