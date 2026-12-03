@@ -41,9 +41,10 @@ paths:
 - `media` — лише `image/*`, `alt` обов'язковий; розміри `thumbnail` 300, `card` 600, `full` 1200
   (webp). Файли лежать у `/media/` (у `.gitignore`), віддаються Payload з
   `/api/media/file/…` — цей шлях дозволено для `next/image` (`images.localPatterns` у `next.config.ts`).
-- `siteSettings` (global): `phone`, `topBarText`, `instagramUrl`, `weeklyPromos[]`
-  (`label`, `badge`, `accent`: `navy` | `coral`).
-- `products`, `categories`, `animals` мають `admin.preview` — кнопка «Переглянути» веде на
+- `siteSettings` (global, група адмінки «Сайт»): `phone`, `topBarText`, `instagramUrl`, collapsible
+  «Продавець» (`sellerName`, `sellerTaxId`, `sellerAddress`, `sellerEmail` — `text-pages.md`),
+  `weeklyPromos[]` (`label`, `badge`, `accent`: `navy` | `coral`).
+- `products`, `categories`, `animals` (і `pages`, `text-pages.md`) мають `admin.preview` — кнопка «Переглянути» веде на
   сторінку сайту (у чернетки товару її нема); адреси — `src/lib/sitePreview.ts`, `staff-access.md`.
 - Кожна з цих колекцій (і `siteSettings`) має хуки ревалідації кешу сайту
   (`revalidateCollection` / `revalidateGlobal`, `src/hooks/revalidate.ts`) — див. `home-and-cache.md`.

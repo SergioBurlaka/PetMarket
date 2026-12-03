@@ -49,7 +49,9 @@ paths:
   `orders.checkout_key` з unique-індексом, `orders_items.pack_label`, `orders_items.preorder`),
   `20261202_171442_orders_nova_poshta_fields` (`orders.np_warehouse_kind` enum `branch`/`postomat`,
   `orders.np_verified` boolean), `20261203_105213_orders_telegram_notification`
-  (`orders.notification_telegram_sent_at` timestamptz, `orders.notification_telegram_error` varchar).
+  (`orders.notification_telegram_sent_at` timestamptz, `orders.notification_telegram_error` varchar),
+  `20261203_120349_pages_and_seller` (таблиця `pages` з enum `enum_pages_slug` і unique-індексом
+  `pages_slug_idx`; `site_settings.seller_name`/`seller_tax_id`/`seller_address`/`seller_email`).
 - Бекфіл даних у міграції — чистим SQL, а не `payload.update`: міграція не залежить від
   майбутньої схеми й валідації і не чіпає `updated_at` (від нього залежить сортування
   «популярні»). Бекфіл похідних полів повторює правила `src/lib/productDerived.ts`.
@@ -63,7 +65,7 @@ paths:
 ## Seed ← `src/seed/index.ts`, дані — `src/seed/data.ts`
 
 - Запуск `npm run seed` (`payload run`). Ідемпотентний: `upsert` шукає запис і оновлює,
-  інакше створює. Ключі: `animals`/`categories`/`brands` — `slug`, `stores` — `address`,
+  інакше створює (крім `pages` — див. нижче). Ключі: `animals`/`categories`/`brands` — `slug`, `stores` — `address`,
   `products` — `sku`, `users` — `email`.
 - Персонал — `seedStaff` → `seedUser`; пошук наявного — за email у нижньому регістрі (так
   його зберігає Payload), пароль наявного не перезаписується.
@@ -88,6 +90,9 @@ paths:
 - Категорії: `shortName` і `showOnHome` пишуться явно (`?? null` / `?? false`, дочірні —
   завжди `false`), щоб повторний seed повертав плитки головної до стану з `data.ts`.
 - `siteSettings` — з `siteSettings` у `src/seed/data.ts`.
+- Текстові сторінки — `seedPages`: `parsePagesDraft` читає `docs/content/pages-draft.md`,
+  `convertMarkdownToLexical` з редактором на `pageContentFeatures` (`text-pages.md`). Створюються
+  лише відсутні за `slug`; наявні не перезаписуються — їх могли відредагувати в адмінці.
 - Усі операції seed передають `context: DISABLE_REVALIDATE` (`src/hooks/revalidate.ts`):
   seed іде поза Next і кеш сайту не скидає — при запущеному сервері сайт оновиться за
   годину або після збереження відповідного запису в адмінці (див. `home-and-cache.md`).

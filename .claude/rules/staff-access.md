@@ -48,15 +48,17 @@ paths:
   ціль у контекст в `useEffect` і прибирає при розмонтуванні: на сторінках без маркера (кошик,
   оформлення, подяка) пункту нема. `label` — у `title` посилання: «Редагувати {label} в адмінці».
 - Маркери: головна (`adminEditUrl("home")` → `/admin/globals/siteSettings`), товар, категорія,
-  тварина (`/admin/collections/{products|categories|animals}/{id}`). ← `adminEditUrl` у `src/lib/staff.ts`
+  тварина, текстова сторінка (`/admin/collections/{products|categories|animals|pages}/{id}`).
+  ← `adminEditUrl` у `src/lib/staff.ts`
 - Маркер отримують усі відвідувачі (сервер про персонал не знає); бачить пункт лише персонал.
 
 ## «Переглянути» в адмінці ← `src/lib/sitePreview.ts`
 
-- `admin.preview` у `products`, `categories`, `animals` повертає відносну адресу сторінки сайту
+- `admin.preview` у `products`, `categories`, `animals`, `pages` повертає відносну адресу сторінки сайту
   (сайт і адмінка на одному домені); `null` — Payload кнопку не показує.
 - Товар — `/product/{slug}` лише для `status: "published"`; чернетка — `null` (сторінка була б 404).
 - Тварина — `/{slug}`.
+- Текстова сторінка — `/{slug}` (`pagePreviewUrl`), лише для п'яти відомих slug (`isPageSlug`), інакше `null`.
 - Категорія — `categoryHref` з дерева (`/catalog/{slug предків}/{slug}`); `preview` у
   `src/collections/Categories.ts` читає всі категорії (`pagination: false`, лише `name`/`slug`/`parent`).
   Якщо поточної категорії нема в списку (щойно збережена) — береться сам документ.
