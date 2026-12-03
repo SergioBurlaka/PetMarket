@@ -63,9 +63,11 @@
       "Bash(gh pr list:*)",
       "Bash(gh pr create:*)",
       "Bash(npm view:*)",
-      "Bash(npm ls:*)"
+      "Bash(npm ls:*)",
+      "mcp__playwright"
     ]
   },
+  "enabledMcpjsonServers": ["playwright"],
   "hooks": {
     "PreToolUse": [
       {
