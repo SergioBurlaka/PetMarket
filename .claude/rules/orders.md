@@ -85,8 +85,7 @@ paths:
   npWarehouse)`, адреса магазину — без складу й повного телефону) | `invalid` |
   `cart_changed` | `error` (`rejected` | `rate_limited` | `expired` | `server`).
 - Логи: `logRejected` пише лише причину (`SpamReason`), без IP, імені й телефону; `logError` —
-  `logSafeMessage(error)` (`src/lib/logSafe.ts`): `message` до `params:` (у параметрах помилки
-  drizzle — ім'я й телефон), до 500 символів; не `Error` — «невідома помилка».
+  `logSafeMessage(error)` (`orders-notify.md`, «Логи без персональних даних»).
 - **Залишок при оформленні не списується** (це робить менеджер); `preorder` позиції =
   `stockQuantity < amount`, вирішує сервер.
 

@@ -3,12 +3,14 @@ paths:
   - "src/lib/notify/**"
   - "src/lib/logSafe*.ts"
   - "scripts/telegram-chat-id.mjs"
+  - "src/app/(frontend)/checkout/actions.ts"
 ---
 
 # Сповіщення про замовлення
 
 Сповіщення в Telegram-групу про нові замовлення з сайту. Колекція `orders` (поле `notification`),
-`createOrder` і `onCreated` — `orders.md`. Телефон (`formatPhoneInput`) — `shared-lib.md`.
+`createOrder` і `onCreated` — `orders.md`. Логи без персональних даних (`logSafe`) — тут, нижче.
+Телефон (`formatPhoneInput`) — `shared-lib.md`.
 
 ## Сповіщення в Telegram ← `src/lib/notify/`
 
@@ -38,3 +40,9 @@ paths:
   (`pluralUk`), «Разом» — завжди повна сума. Коментар обрізається до `COMMENT_PREVIEW_MAX` = 500.
 - ID групи — `npm run telegram:chat-id` (`scripts/telegram-chat-id.mjs`, `node --env-file=.env`):
   `getUpdates`, друкує id і назви чатів, токен не друкує. Запускає людина.
+
+## Логи без персональних даних ← `src/lib/logSafe.ts`
+
+- `logSafeMessage(error)`: `message` до `params:` (у параметрах помилки drizzle — ім'я й телефон),
+  до 500 символів; не `Error` — «невідома помилка». Використовують `placeOrder`
+  (`src/app/(frontend)/checkout/actions.ts`, `logError`) і `createOrderNotifier`.
