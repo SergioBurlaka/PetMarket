@@ -142,15 +142,14 @@ export default async function ProductPage({ params, searchParams }: Props) {
           <h2 id="similar-title" className="mb-6 text-[28px] font-bold sm:text-[30px]">
             Схожі товари
           </h2>
-          {/* 5 колонок лише від xl — інакше ціна й кнопка в картці не вміщаються в рядок.
-              На 4 колонках 5-та картка ховається, щоб не висіла сама в другому ряду */}
-          <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-4 lg:gap-x-5 xl:grid-cols-5 lg:max-xl:[&>*:nth-child(5)]:hidden">
+          {/* Сітка як у каталозі (картка однакової ширини скрізь); до 4 товарів — один ряд на десктопі */}
+          <div className="grid grid-cols-2 gap-x-4 gap-y-7 sm:gap-x-5 md:grid-cols-3 xl:grid-cols-4">
             {similar.map((p, i) => (
               <ProductCard
                 key={p.id}
                 product={p}
                 tone={toneAt(i)}
-                imageSizes="(min-width: 1280px) 260px, (min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
+                imageSizes="(min-width: 1280px) 300px, (min-width: 768px) 33vw, 50vw"
               />
             ))}
           </div>

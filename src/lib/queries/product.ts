@@ -15,8 +15,8 @@ import { PUBLISHED, similarProductsWhere } from "./filters";
 import { PRODUCT_CARD_POPULATE, PRODUCT_CARD_SELECT } from "./productCard";
 import { AS_VISITOR } from "./site";
 
-/** Скільки товарів у «Схожих» і коли доповнювати з батьківської категорії */
-export const SIMILAR_LIMIT = 5;
+/** Скільки товарів у «Схожих» (один ряд з 4, як сітка каталогу) і коли доповнювати з батьківської категорії */
+export const SIMILAR_LIMIT = 4;
 const SIMILAR_MIN = 3;
 
 const sizeFields = { url: true, width: true, height: true, filename: true } as const;
