@@ -91,9 +91,9 @@ export function StarSolid({ size = 14, className }: { size?: number; className?:
   );
 }
 
-export function PawLogo({ size = 26 }: { size?: number }) {
+export function PawLogo({ size = 26, className }: { size?: number; className?: string }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={className}>
       <ellipse cx="6" cy="10" rx="2" ry="2.6" />
       <ellipse cx="10" cy="6" rx="2" ry="2.6" />
       <ellipse cx="14" cy="6" rx="2" ry="2.6" />

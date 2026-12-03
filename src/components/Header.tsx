@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { SiteView } from "@/lib/queries/site";
 
 import { CartButton } from "./CartButton";
+import { HeaderSearch } from "./HeaderSearch";
 import { Icon } from "./Icon";
 import { Logo } from "./Logo";
 
@@ -44,42 +45,27 @@ export function Header({ topBarText, phone }: HeaderProps) {
           </div>
         </div>
 
-        <header className="flex flex-wrap items-center gap-5 py-5">
-          <Link href="/" aria-label="My Pets Shop — на головну">
+        {/* < 640px — два ряди (сітка): логотип і кнопки зверху, «Каталог»-іконка й пошук на всю ширину знизу.
+            Від sm — один ряд (flex), порядок задають order-* */}
+        <header className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2 gap-y-3 py-3 sm:flex sm:flex-wrap sm:gap-5 sm:py-5">
+          <Link href="/" aria-label="My Pets Shop — на головну" className="order-1">
             <Logo />
           </Link>
 
           <button
             type="button"
-            className="flex h-12 items-center gap-2.5 rounded-full bg-navy px-6 font-semibold text-white transition hover:bg-navy/90"
+            className="order-3 flex size-12 items-center justify-center gap-2.5 rounded-full bg-navy font-semibold text-white transition hover:bg-navy/90 sm:order-2 sm:w-auto sm:px-6"
           >
             <Icon name="grid" size={18} strokeWidth={2} />
-            Каталог
+            <span className="sr-only sm:not-sr-only">Каталог</span>
           </button>
 
-          <form
-            role="search"
-            action="/search"
-            className="flex h-12 min-w-0 flex-[1_1_320px] items-center gap-2.5 rounded-full border border-lavender bg-mist-strong pl-5 pr-2 focus-within:border-navy"
-          >
-            <label htmlFor="q" className="sr-only">
-              Пошук товарів
-            </label>
-            <Icon name="search" size={18} strokeWidth={2} className="text-muted" />
-            <input
-              id="q"
-              name="q"
-              type="search"
-              placeholder="Корм на вагу для котів"
-              className="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-subtle"
-            />
-            <button type="submit" className="h-9 rounded-full bg-pink px-4 text-sm font-semibold text-navy hover:bg-pink/80">
-              Знайти
-            </button>
-          </form>
+          <div className="order-4 min-w-0 sm:order-3 sm:flex-[1_1_320px]">
+            <HeaderSearch />
+          </div>
 
-          <div className="flex items-center gap-1.5">
-            <Link href="/favorites" aria-label="Обране" className="flex size-12 items-center justify-center rounded-full text-navy hover:bg-mist-strong">
+          <div className="order-2 flex items-center gap-1 justify-self-end sm:order-4 sm:gap-1.5">
+            <Link href="/favorites" aria-label="Обране" className="flex size-11 items-center justify-center rounded-full text-navy hover:bg-mist-strong sm:size-12">
               <Icon name="heart" size={22} />
             </Link>
             <CartButton />
