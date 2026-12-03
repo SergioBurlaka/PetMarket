@@ -4,9 +4,10 @@ paths:
   - "src/lib/staff*.ts"
   - "src/lib/sitePreview*.ts"
   - "src/components/admin/**"
+  - "src/app/(payload)/custom.scss"
 ---
 
-# Персонал на сайті: смужка персоналу, «Редагувати», «Переглянути», шлях назад на сайт
+# Персонал на сайті: смужка персоналу, «Редагувати», «Переглянути», шлях назад на сайт, сторінки входу в адмінку
 
 Ролі й доступи — `cms-access.md`. Layout сайту — `home-and-cache.md`. UI і токени — `docs/design-system.md`.
 
@@ -64,11 +65,57 @@ paths:
 ## З адмінки на сайт ← `src/components/admin/BackToSite.tsx`
 
 - Один серверний компонент у двох місцях `admin.components` (`src/payload.config.ts`):
-  `afterLogin` — «← Повернутися на сайт» під формою входу; `afterNavLinks` (`clientProps:
+  `afterLogin` (перший, перед `LoginFooter`) — «← Повернутися на сайт» під карткою входу; `afterNavLinks` (`clientProps:
   { variant: "nav" }`) — «На сайт» у бічному меню після груп колекцій, над кнопками
   налаштувань і виходу. На `/admin/forgot` і `/admin/reset` Payload `afterLogin` не рендерить.
 - Звичайний `<a href="/">` (з `eslint-disable` для `no-html-link-for-pages`): потрібен повний
   перехід з root layout Payload на сайт.
-- Стилі — `BackToSite.css`, лише CSS-змінні теми Payload (`--theme-elevation-800/1000`, `--base`),
-  тож працюють і в темній темі адмінки; hex немає.
+- Стилі — `BackToSite.css`, без hex. Варіант `nav` — CSS-змінні теми Payload
+  (`--theme-elevation-800/1000`, `--base`), працює і в темній темі адмінки. Варіант `login` — біла
+  пігулка 44 px на бренд-змінних `--mps-*` (`custom.scss`; hover/фокус — фон `--mps-mist`, фокус —
+  рамка 2px navy): сторінка входу однакова в обох темах.
 - Після зміни шляху чи експорту — `npm run generate:importmap` (`db-and-seed.md`).
+
+## Сторінки входу в адмінку ← `src/app/(payload)/custom.scss`, `src/components/admin/`
+
+- `admin.components` у `src/payload.config.ts`: `graphics.Logo` → `AdminLogo`, `graphics.Icon` →
+  `AdminIcon`, `beforeLogin` → `LoginIntro`, `afterLogin` → `[BackToSite, LoginFooter]`. Усі
+  серверні, без Tailwind (адмінка його не підключає); стилі логотипа й іконки — `AdminBrand.css`.
+- `AdminLogo` — лапка `PawLogo` (`@/components/Icon`, та сама, що в `Logo` сайту) на рожевому
+  квадраті 60×60 + «MY PETS» / «SHOP»; звичайний `<a href="/">` з `aria-label="My Pets Shop — на сайт"`.
+  Payload рендерить `Logo` лише на login і verify.
+- `AdminIcon` — лапка на рожевому квадраті 18×18: Payload показує `graphics.Icon` першою «крихтою»
+  в шапці адмінки (посилання на дашборд), відводить 18×18 з `overflow: hidden` — більше обріжеться.
+  У бічному меню іконки нема (там «На сайт»).
+- `LoginIntro` — «Вхід для персоналу» + «Адмінка магазину: товари, залишки, замовлення.»;
+  `LoginFooter` — «© {поточний рік} My Pets Shop · Запоріжжя» (`new Date()` на кожен запит).
+- **Брендовані лише сторінки входу** (`/admin/login`, `/admin/forgot`, `/admin/reset/<токен>`); решта
+  адмінки й `admin.theme` не змінені. Область — SCSS-змінна `$auth` =
+  `.template-minimal:is(.login, :has(.forgot-password__form), :has(.reset-password__wrap))`:
+  reset не має класу сторінки (клас береться з токена URL); forgot — лише з формою (залогіненому
+  Payload показує там інший вміст у кольорах теми, його не чіпаємо). Фон `html`/`body` і тости —
+  через `$auth-page` = `:is(html, body):has(…)` (`:has` не вкладається в `:has`).
+- CSS Payload лежить у `@layer payload-default`, `custom.scss` — поза шарами: перемагає без
+  `!important`. Кольори — явні `var(--mps-*)` (дзеркало токенів, `docs/design-system.md`), тож вхід
+  однаковий у світлій і темній темі. Шрифт Onest 400–800 — `@import` Google Fonts на початку файлу
+  (layout адмінки згенерований Payload, `next/font` не підходить).
+- Картка: на login — `::before` обгортки `.template-minimal__wrap` на рядках 2–3 сітки (`LoginIntro`
+  і форма — сусіди без спільної обгортки; порядок DOM і Tab лишається payload-івський); на
+  forgot/reset — сама `.forgot-password__form` / `.reset-password__wrap`. Фон `mist-strong`, дві
+  декоративні лапки — `::before`/`::after` області (`mask`, `pointer-events: none`).
+- Поля `.field-type.email/.password/.confirm-password`: 52 px, радіус 14, фокус — рамка 2px navy +
+  ореол 4px lavender, помилка — рамка 2px coral-ink + фон error-soft. Підказка валідації
+  `.field-error.tooltip` — у потоці між підписом і полем, з переносом, `display: block` явно (Payload
+  до 1024 px ховає всі `.tooltip`). Кнопка `.btn--style-primary` — пігулка navy 54 px на всю ширину.
+- Класи Payload (`.field-type`, `.btn--style-primary`, `.field-error.tooltip`, `.payload-toast-*`) —
+  перевірити при оновленні Payload.
+
+### Погоджені відхилення від специфікації (`docs/tasks/06c-admin-branding.md`)
+
+- **Помилка входу — лише тост Payload** (inline-блоку в формі Payload не має): токени `error-*`,
+  радіус 14, лише на сторінках входу; позиція — як у всій адмінці (правий нижній кут). Власний
+  view входу заради одного блоку не робимо.
+- **`/admin/forgot` і reset — без логотипа**: Payload рендерить `Logo` лише на login і verify;
+  логотип через псевдоелемент не робимо. Картка, поля, кнопка, фон і шрифт — як на login.
+- **`graphics.Icon` — у шапці адмінки**, не в бічному меню (так рендерить Payload 3).
+- **Кольори помилки — токени `error-*`**, а не значення з макета: макет був «на око», токени головніші.
