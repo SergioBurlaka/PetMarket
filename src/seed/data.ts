@@ -255,7 +255,7 @@ export const products: ProductSeed[] = [
     promoLabel: "−12%",
   },
   { title: "Дряпка-стовпчик для котів", sku: "PM-0016", category: "scratchers", animals: ["cat"], priceKopiyky: 45900, stockQuantity: 0 },
-  { title: "Гіпоалергенний шампунь для собак", sku: "PM-0017", category: "shampoos", animals: ["dog"], priceKopiyky: 21900, stockQuantity: 9 },
+  { title: "Гіпоалергенний шампунь для собак", sku: "PM-0017", category: "shampoos", animals: ["dog"], priceKopiyky: 21900, stockQuantity: 9, badges: ["hit"] },
   { title: "Кігтеріз для котів і собак", sku: "PM-0018", category: "nail-clippers", animals: ["cat", "dog"], priceKopiyky: 18900, stockQuantity: 7 },
   // Чернетка: не має бути видно в публічному API
   { title: "Клітка для гризунів, 60 см", sku: "PM-0019", category: "cages", animals: ["rodent"], priceKopiyky: 189900, stockQuantity: 1, status: "draft" },
