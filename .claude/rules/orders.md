@@ -4,21 +4,15 @@ paths:
   - "src/lib/orderNumber*.ts"
   - "src/lib/orders/**"
   - "src/lib/queries/checkout.ts"
-  - "src/app/(frontend)/checkout/**"
-  - "src/components/checkout/**"
-  - "src/config/checkout.ts"
-  - "src/lib/phone*.ts"
-  - "src/lib/rateLimit*.ts"
-  - "src/lib/clientIp*.ts"
-  - "src/lib/notify/**"
-  - "src/lib/logSafe*.ts"
-  - "scripts/telegram-chat-id.mjs"
+  - "src/app/(frontend)/checkout/actions.ts"
 ---
 
-# Замовлення й оформлення
+# Замовлення
 
-Колекція `orders`, нумерація, оформлення з сайту (`/checkout`, `/checkout/thanks`). Кошик у
-браузері й сторінка `/cart` — `product-and-cart.md`. Доступи — `cms-access.md`.
+Колекція `orders`, нумерація, створення замовлення з сайту (`createOrder`), ціни з бази, схема
+запиту, захист від спаму. Сторінки `/checkout`, `/checkout/thanks` і сховище браузера —
+`checkout.md`; сповіщення в Telegram і `logSafe` — `orders-notify.md`; телефон, ліміт запитів, IP —
+`shared-lib.md`. Кошик у браузері й сторінка `/cart` — `cart.md`. Доступи — `cms-access.md`.
 
 ## Схема ← `src/collections/Orders.ts`
 
@@ -40,7 +34,7 @@ paths:
 - `notification` (група «Сповіщення» в sidebar): `telegramSentAt` (date), `telegramError` (text);
   обидва readOnly, field access `create`/`update` → `false` — пише лише сервер
   (`saveOrderNotification`, `overrideAccess: true`). Обидва порожні — сповіщення вимкнені або
-  замовлення з адмінки. Див. «Сповіщення в Telegram».
+  замовлення з адмінки. Див. `orders-notify.md`.
 - Міграції: `source`, `checkoutKey`, `packLabel`, `preorder` — `20261202_152641_orders_checkout_fields`;
   `npWarehouseKind`, `npVerified` — `20261202_171442_orders_nova_poshta_fields`; `notification` —
   `20261203_105213_orders_telegram_notification` (`db-and-seed.md`).
@@ -91,39 +85,9 @@ paths:
   npWarehouse)`, адреса магазину — без складу й повного телефону) | `invalid` |
   `cart_changed` | `error` (`rejected` | `rate_limited` | `expired` | `server`).
 - Логи: `logRejected` пише лише причину (`SpamReason`), без IP, імені й телефону; `logError` —
-  `logSafeMessage(error)` (`src/lib/logSafe.ts`): `message` до `params:` (у параметрах помилки
-  drizzle — ім'я й телефон), до 500 символів; не `Error` — «невідома помилка».
+  `logSafeMessage(error)` (`orders-notify.md`, «Логи без персональних даних»).
 - **Залишок при оформленні не списується** (це робить менеджер); `preorder` позиції =
   `stockQuantity < amount`, вирішує сервер.
-
-## Сповіщення в Telegram ← `src/lib/notify/`
-
-- `placeOrder` передає `onCreated: (order) => after(() => notifyNewOrder(order))` (`after` з
-  `next/server`): відповідь покупцю не чекає Telegram, надсилання не губиться після відповіді.
-  `notifyNewOrder` — `createOrderNotifier` (один на процес) з `TELEGRAM_BOT_TOKEN`,
-  `TELEGRAM_CHAT_ID`, `SITE_URL`, `saveResult: saveOrderNotification`. Лише замовлення з сайту.
-- `createOrderNotifier` (`notifyNewOrder.ts`) нічого не кидає. Нема токена чи chat id (після
-  `trim`) → нічого не шле, `warn` один раз на процес. Інакше `formatOrderMessage` →
-  `sendTelegramMessage` → `saveResult(id, NotificationResult)`: `{ telegramSentAt: ISO }` або
-  `{ telegramError }` (текст `TelegramError`; інша помилка — «невідома помилка», бо могла містити URL
-  з токеном). Збій `saveResult` лише логується. Логи — лише номер замовлення й текст помилки.
-- `sendTelegramMessage` (`telegram.ts`): Bot API `sendMessage`, `parse_mode: "HTML"`, без
-  прев'ю посилань. Тайм-аут `TELEGRAM_TIMEOUT_MS` = 10 с — **без повтору** (запит міг дійти, повтор
-  дав би дубль). Мережева помилка чи 5xx — один повтор через `TELEGRAM_RETRY_DELAY_MS` = 2 с;
-  429 — через `retry_after`, у межах 2…10 с (`TELEGRAM_MAX_RETRY_AFTER_MS`); інші 4xx — без повтору.
-  `TelegramError` містить лише код і `description` (до 200 символів), без токена й URL.
-- `formatOrderMessage(order, siteUrl)` (`formatOrderMessage.ts`, чиста функція): номер, ім'я й
-  телефон (`formatPhoneInput`), доставка (самовивіз — адреса магазину; НП — місто й пункт через
-  `warehouseLabelFrom`, ручне введення як є; `npVerified === false` → «Пункт не перевірено»),
-  позиції, «Разом», коментар, посилання `<siteUrl>/admin/collections/orders/<id>`. Суми —
-  `formatUah` + «₴», вага — `formatWeight`, передзамовлення позначене. Дані покупця —
-  `escapeHtml` (`&`, `<`, `>`).
-- `lineTitle`: фасування (`packLabel`) дописується до назви через кому, лише якщо назва його ще не
-  містить (порівняння без регістру й пробілів: «2 кг» = «2кг»).
-- Ліміт `TELEGRAM_TEXT_LIMIT` = 4096: позиції ховаються з кінця з рядком «…і ще N позицій»
-  (`pluralUk`), «Разом» — завжди повна сума. Коментар обрізається до `COMMENT_PREVIEW_MAX` = 500.
-- ID групи — `npm run telegram:chat-id` (`scripts/telegram-chat-id.mjs`, `node --env-file=.env`):
-  `getUpdates`, друкує id і назви чатів, токен не друкує. Запускає людина.
 
 ## Ціни лише з сервера ← `src/lib/orders/offers.ts`, `src/lib/orders/pricing.ts`
 
@@ -160,62 +124,4 @@ paths:
   — `<час рендера>.<HMAC-SHA256>`, секрет — `PAYLOAD_SECRET` (`formTokenSecret`, мета
   `checkout-form` у підписі). Відправка раніше `MIN_FILL_MS` = 2 с → `too_fast`; старіше
   `MAX_TOKEN_AGE_MS` = 24 год → `expired` (покупцю — «оновіть сторінку»).
-- Ліміт ← `src/lib/rateLimit.ts`: інтерфейс `RateLimiter` асинхронний (`hit(key, now)`), щоб
-  реалізацію з Postgres чи Redis підставити без змін у викликах. Зараз —
-  `createMemoryRateLimiter` (ковзне вікно в пам'яті процесу, чистка після `sweepAfterKeys`
-  ключів): оформлення — 5 спроб / 10 хв з IP. На serverless ліміт у пам'яті майже не діє —
-  технічний борг у `README.md`.
-- IP ← `src/lib/clientIp.ts`: `clientIpFrom` бере елемент `X-Forwarded-For` на позиції
-  `TRUSTED_PROXY_HOPS` з кінця (перший елемент підробляє клієнт); ланцюжок коротший —
-  `X-Real-IP`, інакше `unknown`; `0` — заголовкам не довіряємо, ліміт спільний (`direct`).
-  Не задано чи невалідне — `DEFAULT_TRUSTED_PROXY_HOPS` = 1. Значення має відповідати
-  кількості проксі на деплої, інакше ліміт обходиться підміною заголовка.
-
-## Телефон ← `src/lib/phone.ts`
-
-- `normalizePhone` — «067 123 45 67», «+38 (067)…» → `+380671234567`, не номер — `null`
-  (також основа `telHref`, `home-and-cache.md`).
-- `formatPhoneInput` — маска поля `+380 XX XXX XX XX` (`PHONE_PREFIX`), приймає вставлене «0671234567».
-- `maskPhone` — `+380 67 *** ** 45` для сторінки подяки.
-- `formatPhone` — номер для показу `+380 96 179 33 26` з будь-якого запису (не номер — `null`);
-  ним `getSite` будує `site.phone.label` (шапка, підвал, плашки, блок «Продавець»), `href` — `telHref` без пробілів.
-
-## Сторінка `/checkout` ← `src/app/(frontend)/checkout/page.tsx`, `src/components/checkout/`
-
-- Сервер: `await connection()`, магазини — `getStores()`, токен форми; `noindex, nofollow`.
-- `CheckoutView` (клієнтський): до гідратації — заглушка; порожній кошик → `router.replace("/cart")`
-  (крім щойно оформленого). Кроки: Контакти → Як отримати → Коментар; праворуч `OrderSummaryPanel`
-  (позиції, «Змінити» → `/cart`, доставка з `deliveryOptions`, «Разом», кнопка).
-- За замовчуванням `nova_poshta`; самовивіз показується, лише якщо є магазини.
-- `NovaPoshtaFields` — місто й пункт з підказками НП, при збої НП — ручні поля (`nova-poshta.md`).
-  Блок лишається змонтованим (`hidden`) і при самовивозі: його стан має збігатися з полями форми
-  після перемикання туди й назад. Поля форми — `fields.tsx`
-  (`TextField`, `TextAreaField`, `GroupError`; помилка — `aria-invalid` + `aria-describedby`).
-- Валідація тією самою схемою: помилки показуються після першої спроби; фокус — на перше поле з
-  помилкою. Позиції «Немає в продажу» (`useCartQuote`) блокують відправку — одна плашка з
-  посиланням у кошик. Ціни, які сторінка оновила сама, показуються списком «Ціни оновлено…».
-- Відправка: `idempotencyKey` = `crypto.randomUUID()` один на спробу (збій мережі → повтор з тим
-  самим ключем); `lines` — `orderLines(cart)`, `seenTotalKopiyky` — сума кошика.
-  `cart_changed` → `applyChanges` оновлює кошик, плашка «Кошик змінився» з переліком, покупець
-  підтверджує ще раз. Успіх → контакти й вибір НП у `mps-checkout-v1`, підсумок у `mps-last-order`,
-  `clearCart()`, `router.replace("/checkout/thanks")`.
-- Під кнопкою й `confirmNote` — рядок згоди: «Підтверджуючи замовлення, ви погоджуєтеся з умовами
-  публічної оферти (`/terms`) і політикою конфіденційності (`/privacy`)». Без чекбокса — оформлення
-  означає прийняття оферти. Посилання — `target="_blank"` (щоб не загубити заповнену форму) зі
-  `sr-only`-підказкою «(відкриється в новій вкладці)». Тексти — `consent*`, `newTabHint`.
-- Тексти — `checkoutTexts`, `deliveryOptions` у `src/config/checkout.ts`.
-
-## Сторінка подяки `/checkout/thanks` ← `src/components/checkout/ThanksView.tsx`
-
-- Сервер замовлення не читає (лише телефон магазину з `getSite`). Номер, маскований телефон і
-  доставка — лише з sessionStorage `mps-last-order` цієї вкладки (`readLastOrder`); нема чи
-  зіпсоване — загальний текст без номера. Пункт НП — `npPoint` («у відділення №12, Запоріжжя»),
-  ручне введення — `npWarehouse` як ввів покупець. Замовлення за номером сервер не віддає: номери
-  послідовні, чужі дані можна було б перебрати.
-
-## Сховище браузера ← `src/lib/orders/clientStorage.ts`
-
-| Ключ | Де | Значення |
-| :-- | :-- | :-- |
-| `mps-checkout-v1` | localStorage | `{name, phone, np}` — підставляються в наступне оформлення (`parseContacts`). `np` — `{city, kind, warehouse}` останнього вибору з підказок (zod-схема; пункт іншого виду, ніж `kind`, — відкидається); ручні поля й самовивіз попередній `np` не стирають |
-| `mps-last-order` | sessionStorage | `OrderSummary` (`saveLastOrder` / `parseLastOrder`: номер `\d{4}-\d{6}`) |
+- Ліміт запитів (`rateLimit`), IP клієнта (`clientIpFrom`, `TRUSTED_PROXY_HOPS`) і телефон (`phone.ts`) — `shared-lib.md`.

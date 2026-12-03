@@ -84,9 +84,9 @@ paths:
 ## Посилання на сторінки
 
 - Підвал: `/privacy`, `/terms` і рядок продавця — `home-and-cache.md`.
-- Оформлення: рядок згоди під кнопкою — `orders.md`.
+- Оформлення: рядок згоди під кнопкою — `checkout.md`.
 - Сторінка товару: у вкладці «Доставка і оплата» — «Детальніше про доставку й оплату» → `/delivery`
-  (`product-and-cart.md`).
+  (`product-page.md`).
 
 ## Чернетки текстів ← `docs/content/pages-draft.md`, `src/lib/pagesDraft.ts`
 

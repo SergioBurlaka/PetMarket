@@ -2,26 +2,18 @@
 paths:
   - "src/app/(frontend)/product/**"
   - "src/components/product/**"
-  - "src/components/CartButton.tsx"
-  - "src/components/CartToast.tsx"
-  - "src/components/FavoriteButton.tsx"
   - "src/lib/productPage*.ts"
   - "src/lib/queries/product.ts"
   - "src/config/product.ts"
   - "src/lib/weight*.ts"
-  - "src/lib/cart/**"
-  - "src/lib/favorites/**"
-  - "src/lib/localStore*.ts"
-  - "src/app/(frontend)/cart/**"
-  - "src/components/cart/**"
-  - "src/config/checkout.ts"
 ---
 
-# Сторінка товару, кошик і обране в браузері
+# Сторінка товару
 
 Поля товару (`variants`, `packAmount`/`packUnit`, `minGrams`/`stepGrams`) — `catalog.md`.
 Картка товару, шапка, кеш — `home-and-cache.md`. Крихти, `SITE_URL`, зарезервовані slug —
-`catalog-pages.md`. Оформлення, ціни з бази, сторінка подяки — `orders.md`. UI — `docs/design-system.md`.
+`catalog-pages.md`. Кошик, обране, `CartButton`/`FavoriteButton` — `cart.md`. Оформлення, ціни з
+бази — `orders.md`. UI — `docs/design-system.md`.
 
 ## Маршрут ← `src/app/(frontend)/product/[slug]/page.tsx`
 
@@ -127,81 +119,3 @@ paths:
 - `weightTotalKopiyky` = `Math.round(ціна за кг × г / 1000)`.
 - `unitPriceKopiyky(price, packAmount, packUnit)` — `round(price × 1000 / packAmount)` за `кг`
   (`g`) чи `л` (`ml`); нема обсягу — `null`. `formatUnitPrice` → «344,50 ₴ за кг».
-
-## Кошик у браузері ← `src/lib/cart/cart.ts` (логіка), `src/lib/cart/store.ts` (стан)
-
-- Позиція `CartItem`: `sku` (ключ: артикул фасування або товару), `productId`, `slug`, `title`,
-  `packLabel`, `image`, `priceKopiyky`, `preorder`; далі `unit: "piece"` + `quantity` або
-  `unit: "kg"` + `grams`, `minGrams`, `stepGrams`.
-- **Ціни в кошику — лише для показу** (на момент додавання; для `kg` — за 1 кг). При оформленні
-  сервер перераховує все за `sku` (`orders.md`).
-- `addItem` — той самий `sku` зливається: кількість/вага сумуються в межах (`MAX_QUANTITY` = 99;
-  вага — `normalizeGrams`), решта полів оновлюється, `preorder` лишається `true`, якщо був.
-  `setQuantity` ≤ 0 — видаляє. `cartCount` — кількість позицій (не штук). `cartSubtotalKopiyky` —
-  сума `lineTotalKopiyky` (на вагу — `weightTotalKopiyky`).
-- «Замовити» (нема залишку) додає позицію з `preorder: true`.
-- `parseCart`: пошкоджений JSON — порожній кошик; невалідні позиції відкидаються, кількість/вага
-  нормалізуються, дублікати `sku` зливаються.
-- Стор: `useCart()`, `addToCart(item)` (також сповіщає `onCartAdded`-слухачів — тост),
-  `updateCart(fn)` (довільна чиста функція з `cart.ts`), `removeFromCart(sku)`,
-  `setCartAmount(sku, amount)` (через `setQuantity`), `clearCart()` (інші вкладки теж очищаються
-  через подію `storage`). `useIsClient()` — `false` на сервері й під час гідратації: сторінки
-  кошика й оформлення до гідратації показують заглушку, а не «кошик порожній».
-  Текст тосту (`CartToast`: назва + фасування чи вага) — через `bindUnits`; `title` у кошику
-  зберігається без змін.
-
-## Синхронізація з сервером ← `src/lib/cart/cart.ts`, `src/components/cart/useCartQuote.ts`
-
-- Server action `quoteCart(skus)` (`src/app/(frontend)/cart/actions.ts`): браузер шле лише
-  артикули (zod, до `MAX_ORDER_LINES`), відповідь — `CartQuoteLine[]` з `quoteLines`
-  (`orders.md`): `ok` з ціною, назвою, фасуванням, фото, брендом, `inStock`, правилами ваги, або
-  `unavailable`. Ліміт — 60 запитів / хв з IP (`createMemoryRateLimiter`, IP — `clientIpFrom`).
-  Зіпсований запит чи ліміт → `null`: кошик показує збережені ціни (`cartTexts.quoteError`).
-- `useCartQuote(cart, active)` (спільний для `/cart` і `/checkout`) питає сервер **лише про
-  артикули, про які ще не питав**: зміна кількості чи видалення запиту не повторюють. Віддає
-  `status` (`loading` | `ready` | `error`), `brands`, `priceChanged` (sku → ціна до оновлення),
-  `unavailable`, `applyChanges`.
-- `applyQuote(cart, quote)` — оновлює ціну, назву, фото, фасування, `preorder = !inStock`,
-  правила ваги (вага переокруглюється). Артикула нема або змінилась одиниця (штуки ↔ вага) —
-  позиція `unavailable`: її треба видалити й додати заново.
-- `applyServerChanges(cart, changes)` — зміни з відповіді `cart_changed`: нова ціна; виправлена
-  кількість, для ваги разом із чинними `minGrams`/`stepGrams` (інакше кошик переокруглив би вагу
-  за старими правилами й сервер знову відповів би «кошик змінився»). `unavailable` не видаляє.
-- `orderLines(cart)` — позиції для оформлення: лише `sku`, `amount` (шт / г), `seenPriceKopiyky`.
-
-## Сторінка `/cart` ← `src/app/(frontend)/cart/page.tsx`, `src/components/cart/`
-
-- Сервер не читає Payload; `noindex, follow`. Крихти «Головна → Кошик».
-- `CartView`: до гідратації — «Завантажуємо кошик…»; порожній — `EmptyCart` (кнопка «До каталогу»).
-  Рядки — `CartLine`: фото, бренд (з `useCartQuote`), назва-посилання (`/product/{slug}`, для
-  фасування — `?pack={sku}`), ціна за одиницю, бейджі «Немає в продажу» / «Ціну оновлено: було …» /
-  «Під замовлення», кількість (`Stepper`, 1…`MAX_QUANTITY`) або вага (`WeightInput` `compact`),
-  сума, «Видалити» (іконка `trash`).
-- Позиції `unavailable` не входять у суму й блокують «Оформити замовлення» (`cartTexts.unavailableNote`).
-  Панель «Ваше замовлення»: «Товари (N)», доставка «на наступному кроці», «Разом»; є вага —
-  `cartTexts.weightNote`; завжди — `cartTexts.paymentNote`.
-- `ClearCartButton` — підтвердження на місці (без `confirm()`): фокус на «Ні», Esc скасовує;
-  після очищення фокус — на заголовок порожнього стану. Тексти — `cartTexts` (`src/config/checkout.ts`).
-
-## Обране ← `src/lib/favorites/favorites.ts`, `src/lib/favorites/store.ts`
-
-- Масив id товарів (рядки), без дублікатів, не більше `MAX_FAVORITES` = 200 (найстаріше випадає).
-- `useFavorite(productId)` → `[isFav, toggle]`; кнопка — `FavoriteButton` (`variant` `card` | `page`,
-  `aria-pressed`). Сторінки `/favorites` поки нема.
-
-## Формат localStorage
-
-| Ключ | Значення |
-| :-- | :-- |
-| `mps-cart-v1` | `{"items": CartItem[]}` (`serializeCart`) |
-| `mps-favorites-v1` | `string[]` — id товарів |
-| `mps-checkout-v1` | `{name, phone, np}` — контакти й вибір Нової Пошти останнього оформлення (`orders.md`; там і sessionStorage `mps-last-order`) |
-
-## `createLocalStore` ← `src/lib/localStore.ts`
-
-- Спільна основа для `useSyncExternalStore`: `subscribe`, `getSnapshot`, `getServerSnapshot`, `update`.
-- Знімок стабільний, поки сирий рядок у сховищі не змінився (кеш за рядком).
-- Серверний знімок — порожнє значення: до гідратації шапка показує «Кошик», серце — порожнє,
-  без помилки гідратації.
-- Подія `storage` (свій ключ або `key === null`) — синхронізація між вкладками.
-- localStorage недоступний або кидає (приватний режим, переповнення) — стан живе в пам'яті вкладки.
