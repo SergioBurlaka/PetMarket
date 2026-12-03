@@ -15,7 +15,11 @@ export function ProductTabs({ tabs }: { tabs: ProductTab[] }) {
   const focusTab = (index: number) => {
     const next = (index + tabs.length) % tabs.length;
     setActive(next);
-    buttons.current[next]?.focus();
+    const button = buttons.current[next];
+    button?.focus();
+    // На вузькому екрані ряд прокручується: вкладка, обрізана краєм, має з'явитися цілком.
+    // block: "nearest" — сторінка вертикально не стрибає
+    button?.scrollIntoView({ inline: "nearest", block: "nearest" });
   };
 
   const onKeyDown = (e: KeyboardEvent) => {
