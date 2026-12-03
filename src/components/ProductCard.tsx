@@ -31,7 +31,8 @@ export function ProductCard({ product: p, tone, imageSizes }: ProductCardProps) 
   const quick = p.quickAdd;
   const label = p.inStock ? "У кошик" : "Замовити";
   // relative z-10 — кнопка над розтягнутим посиланням картки
-  const buttonClass = `relative z-10 flex h-11 items-center gap-2 whitespace-nowrap rounded-full px-4.5 text-sm font-semibold ${
+  // У вузькій картці — на всю ширину під ціною, у широкій — праворуч від ціни (див. блок ціни нижче)
+  const buttonClass = `relative z-10 flex h-11 w-full items-center justify-center gap-2 whitespace-nowrap rounded-full px-4.5 text-sm font-semibold @min-[16rem]:w-auto ${
     p.inStock ? "bg-navy text-white hover:bg-navy/90" : "bg-lavender text-navy hover:bg-lavender-line"
   }`;
 
@@ -39,9 +40,10 @@ export function ProductCard({ product: p, tone, imageSizes }: ProductCardProps) 
     // Уся картка веде на товар: посилання-назва розтягнуте псевдоелементом ::after на весь article
     // (він — найближчий позиціонований предок). Кнопки лежать вище (z-10) і роблять свою дію.
     // Рамка фокусу — навколо всієї картки, коли фокус на посиланні-назві (has-[…]).
-    // h-full + mt-auto у рядку ціни: картки в ряду сітки мають кнопки на одному рівні, з брендом чи без
+    // h-full + mt-auto у рядку ціни: картки в ряду сітки мають кнопки на одному рівні, з брендом чи без.
+    // @container: блок ціни будується від ширини самої картки, а не екрана — однаково в «Хітах», каталозі й «Схожих»
     <article
-      className={`group relative flex h-full cursor-pointer flex-col gap-3 rounded-3xl ${CARD_FOCUS}`}
+      className={`@container group relative flex h-full cursor-pointer flex-col gap-3 rounded-3xl ${CARD_FOCUS}`}
     >
       <div className={`relative flex aspect-square items-center justify-center overflow-hidden rounded-3xl ${toneSoftBg[tone]}`}>
         {/* Наведення: фото трохи збільшується всередині квадрата (без анімації при reduced motion) */}
@@ -75,11 +77,12 @@ export function ProductCard({ product: p, tone, imageSizes }: ProductCardProps) 
       </div>
       {/* «Обране» — після назви в DOM, щоб Tab ішов назва → обране → кошик; на екрані — у куті фото */}
       <FavoriteButton productId={p.id} variant="card" />
-      {/* Ціна й кнопка не розриваються всередині; у вузькій картці кнопка переходить під ціну */}
-      {/* items-end: картка зі старою ціною (вищий блок ціни) не піднімає кнопку над сусідніми */}
-      <div className="mt-auto flex flex-wrap items-end justify-between gap-2">
+      {/* Схема залежить лише від ширини картки, не від довжини ціни — тож однакова в усьому ряду:
+          вузька (< 16rem) — ціна зверху, кнопка під нею на всю ширину; ширша — ціна ліворуч, кнопка праворуч */}
+      <div className="mt-auto flex flex-col gap-2 @min-[16rem]:flex-row @min-[16rem]:items-end @min-[16rem]:justify-between">
         <span className="flex flex-col whitespace-nowrap">
-          {p.oldPrice && <s className="text-[13px] text-subtle">{p.oldPrice}</s>}
+          {/* Рядок старої ціни є завжди (порожній — без знижки): ціни в ряду стоять на одній лінії */}
+          <span className="min-h-5 text-[13px] leading-5 text-subtle">{p.oldPrice && <s>{p.oldPrice}</s>}</span>
           <span className={`text-xl font-bold ${p.oldPrice ? "text-coral-ink" : ""}`}>{p.price}</span>
         </span>
         {quick ? (
