@@ -16,8 +16,10 @@ paths:
 ## Конфіг ← `src/payload.config.ts`
 
 - Postgres-адаптер з `DATABASE_URI`, `secret` — `PAYLOAD_SECRET`; адмінка українською
-  (`i18n` `uk`), заголовок « — My Pets Shop»; іконка вкладки адмінки (`admin.meta.icons`) —
-  та сама, що в сайту: `/icon.svg`, `/favicon.ico`.
+  (`i18n` `uk`). `admin.meta`: `titleSuffix` «— My Pets Shop» (пробіл перед суфіксом Payload ставить
+  сам: «Увійти — My Pets Shop»); `description` і `openGraph` (`siteName` «My Pets Shop») — інакше
+  в мета-тегах адмінки «Payload App»; іконка вкладки (`icons`) — та сама, що в сайту: `/icon.svg`,
+  `/favicon.ico`. Брендовані компоненти адмінки (`admin.components`) — `staff-access.md`.
 - Адмінка й API — `src/app/(payload)/` (файли згенеровані Payload, руками не правити);
   сайт — `src/app/(frontend)/`. Alias `@payload-config` → `src/payload.config.ts` (`tsconfig.json`).
   Alias `@/*` → `src/*` — у `tsconfig.json` і такий самий у `vitest.config.ts`.

@@ -1,0 +1,61 @@
+/* Логотип і іконка магазину в адмінці Payload.
+   Кольори — лише var(--mps-*) (дзеркало токенів сайту, src/app/(payload)/custom.scss):
+   бренд однаковий у світлій і темній темі адмінки. */
+
+.mps-admin-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+}
+
+.mps-admin-logo:focus-visible {
+  outline: 2px solid var(--mps-navy);
+  outline-offset: 4px;
+  border-radius: 18px;
+}
+
+.mps-admin-logo__mark {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 18px;
+  background: var(--mps-pink);
+  color: var(--mps-navy);
+}
+
+.mps-admin-logo__text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+}
+
+.mps-admin-logo__name {
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  color: var(--mps-navy);
+}
+
+.mps-admin-logo__shop {
+  margin-top: 4px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  color: var(--mps-coral);
+}
+
+/* У шапці Payload відводить під іконку 18×18 з overflow: hidden — більше обріжеться */
+.mps-admin-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  background: var(--mps-pink);
+  color: var(--mps-navy);
+}

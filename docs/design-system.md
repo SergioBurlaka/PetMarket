@@ -25,6 +25,7 @@ _Оновлено: 2026-12-01. Джерело: чат claude.ai (проєкт «
 ## Логотип на сайті
 - Іконка: темно-синя лапка `navy` на рожевому заокругленому квадраті `pink` (52px, радіус 16px; у підвалі 44px, радіус 14px). Компонент `src/components/Logo.tsx`.
 - Поруч текст: «MY PETS» `navy` (Onest 800) + «SHOP» `coral` з розрядкою (у підвалі — `pink`).
+- В адмінці — `src/components/admin/AdminLogo.tsx` (квадрат 60px, радіус 18px; сторінка входу) і `AdminIcon.tsx` (18px, шапка адмінки), та сама лапка `PawLogo`.
 - Бірюзовий логотип власників з Instagram на сайті не використовуємо.
 - **Favicon і іконки застосунку** — та сама лапка на рожевому квадраті (радіус 64/256): `src/app/favicon.ico` (16/32/48), `src/app/icon.svg`, `src/app/apple-icon.png` (180), `src/app/manifest.webmanifest` + `public/icon-192.png`, `icon-512.png`, `maskable-512.png`. Next.js підключає їх автоматично (file conventions), `<head>` вручну не правити.
 
@@ -66,8 +67,10 @@ _Оновлено: 2026-12-01. Джерело: чат claude.ai (проєкт «
 
 Тінь випадного списку: `0 12px 32px rgba(31,52,112,0.12)` (navy 12%) — токен `--shadow-popover` (клас `shadow-popover`) ✅.
 
+**Адмінка Payload** (сторінки входу, логотип, `BackToSite`) Tailwind не підключає: у ній — дзеркало токенів `--mps-<токен>` на початку `src/app/(payload)/custom.scss` (hex лише там, далі `var(--mps-…)`), плюс `--mps-white` і тіні `--mps-shadow-card` (картка, `0 12px 40px` navy 10%) / `--mps-shadow-pill` (пігулка, `0 2px 10px` navy 6%). **Змінюєш токен у `globals.css` — зміни й `--mps-*` у `custom.scss`.**
+
 ## Типографіка
-- Шрифт: **Onest** 400–800 (кирилиця), підключено через `next/font`.
+- Шрифт: **Onest** 400–800 (кирилиця), підключено через `next/font`; в адмінці — `@import` Google Fonts у `custom.scss` (ті самі ваги).
 - Заголовок сторінки (H1): 40px / 700, letter-spacing −0.5px; на банері — 50px.
 - Секція (H2): 28–36px / 700; підсекція (H3): 20–22px / 700.
 - Основний текст: 16px, line-height 1.5–1.65; підписи: 13–14px.

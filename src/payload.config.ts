@@ -25,12 +25,27 @@ export default buildConfig({
     user: Users.slug,
     importMap: { baseDir: path.resolve(dirname) },
     components: {
+      // Бренд магазину замість Payload: логотип на сторінці входу, лапка в шапці адмінки
+      graphics: {
+        Logo: "@/components/admin/AdminLogo",
+        Icon: "@/components/admin/AdminIcon",
+      },
+      // Сторінка входу: заголовок над полями; під формою — шлях на сайт і копірайт.
+      // Вигляд сторінок входу — src/app/(payload)/custom.scss
+      beforeLogin: ["@/components/admin/LoginIntro"],
       // Шлях назад на сайт: під формою входу й внизу бічного меню (над кнопкою виходу)
-      afterLogin: ["@/components/admin/BackToSite"],
+      afterLogin: ["@/components/admin/BackToSite", "@/components/admin/LoginFooter"],
       afterNavLinks: [{ path: "@/components/admin/BackToSite", clientProps: { variant: "nav" } }],
     },
     meta: {
-      titleSuffix: " — My Pets Shop",
+      // Payload сам ставить пробіл між назвою сторінки й суфіксом: «Увійти — My Pets Shop»
+      titleSuffix: "— My Pets Shop",
+      // Інакше в мета-тегах і прев'ю посилання на адмінку — «Payload App» / опис Payload
+      description: "Адмінка магазину My Pets Shop: товари, залишки, замовлення.",
+      openGraph: {
+        siteName: "My Pets Shop",
+        description: "Адмінка магазину My Pets Shop: товари, залишки, замовлення.",
+      },
       // Вкладка адмінки — з тією ж лапкою, що й сайт (src/app/icon.svg, favicon.ico)
       icons: [
         { rel: "icon", type: "image/svg+xml", url: "/icon.svg" },
