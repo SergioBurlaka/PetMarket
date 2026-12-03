@@ -62,7 +62,7 @@ paths:
 - `productSale` → `Sale` трьох видів:
   - `packs` — є `variants`: кожне фасування з `sku`, ціною, старою ціною (лише якщо більша),
     `inStock` (залишок > 0) і `unitPrice` (`unitPriceKopiyky`, нема `packAmount` — `null`);
-  - `weight` — `unit = kg`: ціна за 1 кг, `minGrams` (порожньо — `DEFAULT_MIN_GRAMS` = 100),
+  - `weight` — `unit = kg`: ціна за 1 кг, `minGrams` — `effectiveMinGrams` (порожньо — 100, не менше 50; `catalog.md`),
     `stepGrams` (порожньо — `DEFAULT_STEP_GRAMS` = 10), `inStock` — `isInStock`;
   - `piece` — решта.
 - `selectPack(packs, ?pack)` — фасування з `?pack`, інакше перше із залишком, інакше перше.
