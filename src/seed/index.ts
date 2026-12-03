@@ -164,6 +164,9 @@ for (const product of data.products) {
     ...product,
     description: lexicalFromText(product.description),
     variants: keepVariantIds(product.variants, existing),
+    // Явно, як showOnHome у категорій: повторний seed повертає бейджі до data.ts —
+    // інакше відмічений в адмінці «hit» лишився б і хітів стало б більше 8
+    badges: product.badges ?? [],
     status: product.status ?? "published",
     unit: product.unit ?? "piece",
     category: idOf(categoryIds, product.category, "категорія"),

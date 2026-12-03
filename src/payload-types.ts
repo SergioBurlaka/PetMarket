@@ -273,6 +273,9 @@ export interface Product {
         id?: string | null;
       }[]
     | null;
+  /**
+   * На головній хіти показуються рядами по 4 — відмічайте 4 або 8 товарів
+   */
   badges?: ('hit' | 'new' | 'promo')[] | null;
   promoLabel?: string | null;
   minPriceKopiyky?: number | null;

@@ -4,7 +4,10 @@ import type { IconName } from "@/components/Icon";
 import type { Tone } from "@/lib/homeView";
 
 /** Скільки елементів показує головна */
-export const HOME_LIMITS = { categories: 8, hits: 12, brands: 12 } as const;
+export const HOME_LIMITS = { categories: 8, hits: 8, brands: 12 } as const;
+
+/** Колонок у сітці «Хітів» на десктопі (як у каталозі): хіти показуються лише повними рядами */
+export const HITS_PER_ROW = 4;
 
 /** Пункти бокового меню після тварин з CMS */
 export const sidebarExtras: { label: string; href: string; icon: IconName; tone: "coral" | "mist" }[] = [

@@ -57,6 +57,25 @@ export function hitFilters(
   ];
 }
 
+/**
+ * Лише повні ряди сітки, без «сиріт» в останньому ряду: 7 при 4 в ряду → 4, 9 → 8.
+ * Менше одного ряду — показуємо все, що є (краще неповний ряд, ніж порожній блок).
+ */
+export function trimToFullRows<T>(items: T[], perRow: number): T[] {
+  if (items.length < perRow) return items;
+  return items.slice(0, Math.floor(items.length / perRow) * perRow);
+}
+
+/**
+ * Чи ховати картку на 3 колонках (md…xl), щоб останній ряд не був неповним: з n карток
+ * лишаються перші floor(n / 3) * 3 (4 → 3, 8 → 6). Менше 3 — не ховаємо нічого.
+ * Компонент додає за цією ознакою `md:max-xl:hidden` (на 2 і 4 колонках видно всі).
+ */
+export function hideOnThreeCols(index: number, count: number): boolean {
+  if (count < 3) return false;
+  return index >= Math.floor(count / 3) * 3;
+}
+
 /** Спільний графік, якщо всі магазини працюють однаково; інакше null (графік — у картці магазину) */
 export function commonHours(stores: { hours?: string | null }[]): string | null {
   const first = stores[0]?.hours?.trim();
