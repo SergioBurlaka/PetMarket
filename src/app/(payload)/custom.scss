@@ -124,9 +124,11 @@ $auth-body: "body:has(.template-minimal.login, .template-minimal.forgot-password
     color: var(--mps-muted);
   }
 
-  /* Поля: email і пароль (класи Payload .field-type — перевірити при оновленні) */
+  /* Поля: email, пароль і «Підтвердження паролю» на reset
+     (класи Payload .field-type — перевірити при оновленні) */
   .field-type.email,
-  .field-type.password {
+  .field-type.password,
+  .field-type.confirm-password {
     .field-label {
       margin-bottom: 8px;
       padding-bottom: 0;
@@ -175,6 +177,23 @@ $auth-body: "body:has(.template-minimal.login, .template-minimal.forgot-password
       padding: 0 15px;
       border: 2px solid var(--mps-coral-ink);
       background: var(--mps-error-soft);
+    }
+
+    /* Підказка валідації Payload («обов'язкове поле») — токени помилки, однаково в обох темах.
+       Колір «хвостика» — змінна border-color псевдоелемента; клас Payload, перевірити при оновленні */
+    .field-error.tooltip {
+      padding: 4px 10px;
+      border-radius: 8px;
+      background-color: var(--mps-error-soft);
+      box-shadow: 0 0 0 1px var(--mps-error-line);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--mps-error-ink);
+
+      &::after {
+        border-top-color: var(--mps-error-line);
+        border-bottom-color: var(--mps-error-line);
+      }
     }
   }
 
