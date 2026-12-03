@@ -35,12 +35,13 @@ export function staffFrom(response: unknown): Staff | null {
   return { name: user.name?.trim() || user.email, role, roleLabel: STAFF_ROLE_LABELS[role] };
 }
 
-export type AdminEditKind = "product" | "category" | "animal" | "home";
+export type AdminEditKind = "product" | "category" | "animal" | "page" | "home";
 
 const COLLECTION_OF: Record<Exclude<AdminEditKind, "home">, string> = {
   product: "products",
   category: "categories",
   animal: "animals",
+  page: "pages",
 };
 
 /** Документ в адмінці для сторінки сайту; головна — глобальні налаштування сайту */

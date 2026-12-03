@@ -75,6 +75,7 @@ export interface Config {
     media: Media;
     stockMovements: StockMovement;
     stores: Store;
+    pages: Page;
     users: User;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
@@ -91,6 +92,7 @@ export interface Config {
     media: MediaSelect<false> | MediaSelect<true>;
     stockMovements: StockMovementsSelect<false> | StockMovementsSelect<true>;
     stores: StoresSelect<false> | StoresSelect<true>;
+    pages: PagesSelect<false> | PagesSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -476,6 +478,46 @@ export interface User {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pages".
+ */
+export interface Page {
+  id: number;
+  /**
+   * Адреса сторінки на сайті. Кожна сторінка — лише одна.
+   */
+  slug: 'delivery' | 'about' | 'returns' | 'privacy' | 'terms';
+  title: string;
+  /**
+   * Одне-два речення під заголовком. Необов'язково.
+   */
+  intro?: string | null;
+  /**
+   * Перед запуском замініть усі [ЗАПОВНИТИ] і [УТОЧНИТИ].
+   */
+  content?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * До 160 символів — довший текст Google обріже. Показується під посиланням у результатах пошуку.
+   */
+  seoDescription?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -529,6 +571,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'stores';
         value: number | Store;
+      } | null)
+    | ({
+        relationTo: 'pages';
+        value: number | Page;
       } | null)
     | ({
         relationTo: 'users';
@@ -803,6 +849,19 @@ export interface StoresSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pages_select".
+ */
+export interface PagesSelect<T extends boolean = true> {
+  slug?: T;
+  title?: T;
+  intro?: T;
+  content?: T;
+  seoDescription?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users_select".
  */
 export interface UsersSelect<T extends boolean = true> {
@@ -875,6 +934,13 @@ export interface SiteSetting {
   phone?: string | null;
   topBarText?: string | null;
   instagramUrl?: string | null;
+  /**
+   * Напр. «ФОП Іваненко Іван Іванович».
+   */
+  sellerName?: string | null;
+  sellerTaxId?: string | null;
+  sellerAddress?: string | null;
+  sellerEmail?: string | null;
   weeklyPromos?:
     | {
         label: string;
@@ -897,6 +963,10 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   phone?: T;
   topBarText?: T;
   instagramUrl?: T;
+  sellerName?: T;
+  sellerTaxId?: T;
+  sellerAddress?: T;
+  sellerEmail?: T;
   weeklyPromos?:
     | T
     | {

@@ -5,6 +5,7 @@ import * as migration_20261202_123141_product_pack_amount_weight_step from './20
 import * as migration_20261202_152641_orders_checkout_fields from './20261202_152641_orders_checkout_fields';
 import * as migration_20261202_171442_orders_nova_poshta_fields from './20261202_171442_orders_nova_poshta_fields';
 import * as migration_20261203_105213_orders_telegram_notification from './20261203_105213_orders_telegram_notification';
+import * as migration_20261203_120349_pages_and_seller from './20261203_120349_pages_and_seller';
 
 export const migrations = [
   {
@@ -40,6 +41,11 @@ export const migrations = [
   {
     up: migration_20261203_105213_orders_telegram_notification.up,
     down: migration_20261203_105213_orders_telegram_notification.down,
-    name: '20261203_105213_orders_telegram_notification'
+    name: '20261203_105213_orders_telegram_notification',
+  },
+  {
+    up: migration_20261203_120349_pages_and_seller.up,
+    down: migration_20261203_120349_pages_and_seller.down,
+    name: '20261203_120349_pages_and_seller'
   },
 ];
