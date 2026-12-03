@@ -30,8 +30,9 @@ const MIN_STEM = 3;
  * Порожній (чи лише зі службових символів) — null: шукати нічого.
  */
 export function cleanQuery(raw: string | null | undefined): string | null {
-  if (!raw || normalizeQuery(raw) === null) return null;
-  return raw.replace(/\s+/g, " ").trim().slice(0, QUERY_MAX).trim();
+  const q = (raw ?? "").replace(/\s+/g, " ").trim().slice(0, QUERY_MAX).trim();
+  // Перевіряємо вже обрізаний: «%%%…%корм» довжиною понад 100 не має стати запитом без слів
+  return normalizeQuery(q) === null ? null : q;
 }
 
 /**
@@ -77,6 +78,12 @@ export function stem(word: string): string {
 }
 
 /**
+ * Шаблон like для назви: апостроф → `_` (будь-який один символ), бо в назві з адмінки він може бути
+ * будь-яким (' ’ ʼ). Свого `_` у запиті бути не може — normalizeQuery його прибирає.
+ */
+const textPattern = (term: string): string => stem(term).replace(/'/g, "_");
+
+/**
  * Кожне слово має знайтися хоча б в одному полі: основа — у назві чи бренді,
  * слово цілком — в артикулі товару чи фасування. Без слів — null (умови немає).
  */
@@ -85,8 +92,8 @@ export function buildSearchWhere(terms: string[]): Where | null {
   return {
     and: terms.map((term): Where => ({
       or: [
-        { title: { like: stem(term) } },
-        { "brand.name": { like: stem(term) } },
+        { title: { like: textPattern(term) } },
+        { "brand.name": { like: textPattern(term) } },
         { sku: { like: term } },
         { "variants.sku": { like: term } },
       ],

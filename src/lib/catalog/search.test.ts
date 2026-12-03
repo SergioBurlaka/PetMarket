@@ -63,6 +63,10 @@ describe("cleanQuery", () => {
     expect(cleanQuery("%%")).toBeNull();
     expect(cleanQuery(undefined)).toBeNull();
   });
+
+  it("зміст перевіряється після обрізання: слова за межею 100 символів не рахуються", () => {
+    expect(cleanQuery(`${"%".repeat(100)}корм`)).toBeNull();
+  });
 });
 
 describe("stem", () => {
@@ -161,6 +165,23 @@ describe("buildSearchWhere", () => {
             { "brand.name": { like: "pm-0004" } },
             { sku: { like: "pm-0004" } },
             { "variants.sku": { like: "pm-0004" } },
+          ],
+        },
+      ],
+    });
+  });
+});
+
+describe("buildSearchWhere: апостроф", () => {
+  it("у назві й бренді — будь-який символ (' ’ ʼ у БД), в артикулі — як є", () => {
+    expect(buildSearchWhere(["м'ячик"])).toEqual({
+      and: [
+        {
+          or: [
+            { title: { like: "м_ячик" } },
+            { "brand.name": { like: "м_ячик" } },
+            { sku: { like: "м'ячик" } },
+            { "variants.sku": { like: "м'ячик" } },
           ],
         },
       ],
