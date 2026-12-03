@@ -177,6 +177,8 @@ paths:
   (також основа `telHref`, `home-and-cache.md`).
 - `formatPhoneInput` — маска поля `+380 XX XXX XX XX` (`PHONE_PREFIX`), приймає вставлене «0671234567».
 - `maskPhone` — `+380 67 *** ** 45` для сторінки подяки.
+- `formatPhone` — номер для показу `+380 96 179 33 26` з будь-якого запису (не номер — `null`);
+  ним `getSite` будує `site.phone.label` (шапка, підвал, плашки, блок «Продавець»), `href` — `telHref` без пробілів.
 
 ## Сторінка `/checkout` ← `src/app/(frontend)/checkout/page.tsx`, `src/components/checkout/`
 

@@ -26,6 +26,8 @@ paths:
   `getStores` (тег `stores`), `getAnimals` (усі тварини за `order` — меню, `/[animal]`,
   фільтр каталогу; тег `animals`).
 - `getSiteChrome()` — `site`, `stores`, `storesHours` (`commonHours`) для шапки й підвалу.
+- `site.phone` — `{ label, href }`: `label` — `formatPhone` («+380 96 179 33 26», `src/lib/phone.ts`),
+  `href` — `telHref` (`tel:+380961793326`); номер не розпізнано — `phone: null`.
 - Сайт читає дані як відвідувач: `overrideAccess: false` (константа `AS_VISITOR` тут же) —
   застосовуються доступи колекцій. Статус товару все одно фільтрується явно в `where`.
 
