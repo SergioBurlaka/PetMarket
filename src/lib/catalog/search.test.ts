@@ -8,6 +8,7 @@ import {
   normalizeSku,
   queryTerms,
   queryTitle,
+  searchStem,
   skuRedirect,
   stem,
 } from "./search";
@@ -16,7 +17,7 @@ import {
 const finds = (query: string, title: string) => {
   const q = normalizeQuery(query);
   const haystack = title.toLowerCase();
-  return q !== null && queryTerms(q).every((t) => haystack.includes(stem(t)));
+  return q !== null && queryTerms(q).every((t) => haystack.includes(searchStem(t)));
 };
 
 describe("normalizeQuery", () => {
@@ -93,6 +94,49 @@ describe("stem", () => {
     expect(stem("400")).toBe("400");
     expect(stem("pm-0001")).toBe("pm-0001");
     expect(stem("optimeal")).toBe("optimeal");
+  });
+});
+
+describe("searchStem: словник синонімів після stem", () => {
+  it.each([
+    ["кіт", "кот"],
+    ["кішка", "кот"],
+    ["кішки", "кот"],
+    ["киця", "кот"],
+    ["котик", "кот"],
+    ["котики", "кот"],
+    ["пес", "собак"],
+    ["песик", "собак"],
+    ["песика", "собак"],
+    ["цуценя", "цуцен"],
+    ["цуценят", "цуцен"],
+    ["кошеня", "кошен"],
+    ["кошенят", "кошен"],
+    ["папужка", "папуг"],
+    ["папужки", "папуг"],
+    ["хомяк", "хом'я"],
+    ["хом'як", "хом'я"],
+    ["хом'яка", "хом'я"],
+  ])("%s → %s", (word, expected) => {
+    expect(searchStem(word)).toBe(expected);
+  });
+
+  it("слова поза словником — як stem", () => {
+    expect(searchStem("котів")).toBe("кот");
+    expect(searchStem("корму")).toBe("корм");
+    expect(searchStem("optimeal")).toBe("optimeal");
+  });
+
+  it.each([
+    ["корм для кішки", "Сухий корм для стерилізованих котів"],
+    ["кіт", "Іграшка-вудочка з пір'ям для котів"],
+    ["шлейка для песика", "Шлейка для собак, розмір M"],
+    ["корм цуценя", "Сухий корм для цуценят дрібних порід, 2 кг"],
+    ["корм для кошеняти", "Сухий корм для кошенят, 400 г"],
+    ["корм папужки", "Корм для хвилястих папуг з фруктами, 1 кг"],
+    ["хом'як", "Корм для хом'ячків, 500 г"],
+  ])("«%s» знаходить «%s»", (query, title) => {
+    expect(finds(query, title)).toBe(true);
   });
 });
 
