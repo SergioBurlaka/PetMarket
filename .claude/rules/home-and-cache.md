@@ -21,10 +21,13 @@ paths:
 
 ## Спільні дані сайту ← `src/lib/queries/site.ts`
 
-- Кешовані getter-и: `getSite` (global `siteSettings` → `SiteView`, тег `site-settings`),
+- Кешовані getter-и: `getSite` (global `siteSettings` → `SiteView`, включно з `seller` —
+  `text-pages.md`; тег `site-settings`),
   `getStores` (тег `stores`), `getAnimals` (усі тварини за `order` — меню, `/[animal]`,
   фільтр каталогу; тег `animals`).
 - `getSiteChrome()` — `site`, `stores`, `storesHours` (`commonHours`) для шапки й підвалу.
+- `site.phone` — `{ label, href }`: `label` — `formatPhone` («+380 96 179 33 26», `src/lib/phone.ts`),
+  `href` — `telHref` (`tel:+380961793326`); номер не розпізнано — `phone: null`.
 - Сайт читає дані як відвідувач: `overrideAccess: false` (константа `AS_VISITOR` тут же) —
   застосовуються доступи колекцій. Статус товару все одно фільтрується явно в `where`.
 
@@ -88,6 +91,11 @@ paths:
 - Layout задає `metadataBase` з `SITE_URL` (`catalog-pages.md`) і метадані за замовчуванням.
 - Блоки з порожніми даними ховаються: хіти (`page.tsx`), промо й плитки категорій (`Hero`),
   магазини, бренди, Instagram (`Sections.tsx`), верхня смуга й телефон (`Header`).
+- `Stores` (`Sections.tsx`) має проп `title`: за замовчуванням «Наші магазини в Запоріжжі» (головна);
+  текстові сторінки передають свій (`text-pages.md`).
+- Нижній рядок підвалу (`Footer`, дані продавця — `site.seller` з layout): ліворуч «© {рік} My Pets
+  Shop» і, якщо `sellerLine` не `null`, « · {продавець}»; праворуч посилання «Політика
+  конфіденційності» → `/privacy`, «Публічна оферта» → `/terms`, «Вхід для персоналу» (`staff-access.md`).
 - «Хіти» (`src/components/BestSellers.tsx`, клієнтський): сітка як у каталозі — `grid-cols-2` →
   `md:grid-cols-3` → `xl:grid-cols-4`, тож картка однакової ширини скрізь. Вкладки тварин
   фільтрують на клієнті, потім `trimToFullRows(…, HITS_PER_ROW)` — лише повні ряди по 4 (менше
@@ -101,7 +109,7 @@ paths:
   посилання «Перейти в кошик»). Кошик і обране — `product-and-cart.md`.
 - Увесь вміст `body` обгорнутий у `StaffProvider`; над `Header` — `StaffBar` (клієнтська смужка
   персоналу). Сервер сесію не читає — layout і сторінки однакові для всіх. Сторінки (головна,
-  товар, категорія, тварина) рендерять маркер `StaffEditTarget` — `staff-access.md`.
+  товар, категорія, тварина, текстові сторінки) рендерять маркер `StaffEditTarget` — `staff-access.md`.
 
 ## Картка товару ← `src/components/ProductCard.tsx`
 
@@ -158,14 +166,14 @@ paths:
   Поза запитом Next (`payload run`, скрипти) `revalidateTag` кидає помилку — `invalidate`
   лише пише `console.warn`.
 - `TAGS` — один тег на колекцію/global: `products`, `categories`, `animals`, `brands`,
-  `stores`, `site-settings`; плюс `nova-poshta` (`TAGS.novaPoshta`) — довідники НП, не з Payload,
+  `stores`, `site-settings`, `pages`; плюс `nova-poshta` (`TAGS.novaPoshta`) — довідники НП, не з Payload,
   живуть за власними строками (`nova-poshta.md`).
 - Страхувальний строк `SAFETY_REVALIDATE_SECONDS` = 3600: хук Payload спрацьовує ще всередині
   транзакції, тож запит між скиданням і комітом може покласти в кеш старі дані — вони
   проживуть не довше години.
 - **Новий getter тегувати всіма колекціями, які він читає, включно з `populate`**
   (напр. `getHits` — `products`, `brands`, `animals`). Ключі: `home:*`, `site:*`
-  (`site.ts`), `catalog:*` (`catalog-pages.md`), `product:*` (`product-and-cart.md`), `np:*` (`nova-poshta.md`).
+  (`site.ts`), `catalog:*` (`catalog-pages.md`), `pages:*` (`text-pages.md`), `product:*` (`product-and-cart.md`), `np:*` (`nova-poshta.md`).
 - **Технічний борг:** перехід на "use cache" + cacheTag, коли Payload офіційно підтримає
   cacheComponents, змінюється лише `src/lib/cache.ts`.
 
@@ -173,7 +181,7 @@ paths:
 
 - `revalidateCollection(tags)` — `afterChange` + `afterDelete`; `revalidateGlobal(tags)` —
   `afterChange`. Обидва викликають `invalidate`.
-- Підключено: `products`, `categories`, `animals`, `brands`, `stores` — свій тег;
+- Підключено: `products`, `categories`, `animals`, `brands`, `stores`, `pages` — свій тег;
   `media` → `products` + `brands` (фото карток і логотипи); global `siteSettings` → `site-settings`.
   У `products` хук іде після `logStockMovements`.
 - `context: DISABLE_REVALIDATE` (`{ disableRevalidate: true }`) в операції вимикає скидання —

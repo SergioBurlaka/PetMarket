@@ -29,6 +29,7 @@ describe("adminEditUrl", () => {
     expect(adminEditUrl("product", 12)).toBe("/admin/collections/products/12");
     expect(adminEditUrl("category", 3)).toBe("/admin/collections/categories/3");
     expect(adminEditUrl("animal", 1)).toBe("/admin/collections/animals/1");
+    expect(adminEditUrl("page", 5)).toBe("/admin/collections/pages/5");
     expect(adminEditUrl("home")).toBe("/admin/globals/siteSettings");
   });
 });

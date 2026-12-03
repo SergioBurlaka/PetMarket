@@ -15,6 +15,8 @@ export const RESERVED_TOP_LEVEL_SLUGS = [
   "about",
   "favorites",
   "returns",
+  "privacy",
+  "terms",
   "sitemap",
   "robots",
   "favicon",

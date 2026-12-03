@@ -7,11 +7,11 @@ describe("isReservedSlug", () => {
     for (const slug of ["catalog", "product", "cart", "checkout", "admin", "api", "favicon", "icon", "manifest", "robots", "sitemap"]) {
       expect(isReservedSlug(slug)).toBe(true);
     }
-    expect(RESERVED_TOP_LEVEL_SLUGS).toHaveLength(19);
+    expect(RESERVED_TOP_LEVEL_SLUGS).toHaveLength(21);
   });
 
   it("містить сторінки, на які вже ведуть посилання з шапки й підвалу", () => {
-    for (const slug of ["favorites", "returns", "delivery", "about", "cart", "search"]) {
+    for (const slug of ["favorites", "returns", "delivery", "about", "privacy", "terms", "cart", "search"]) {
       expect(isReservedSlug(slug)).toBe(true);
     }
   });

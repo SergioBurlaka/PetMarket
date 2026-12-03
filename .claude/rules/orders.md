@@ -177,6 +177,8 @@ paths:
   (також основа `telHref`, `home-and-cache.md`).
 - `formatPhoneInput` — маска поля `+380 XX XXX XX XX` (`PHONE_PREFIX`), приймає вставлене «0671234567».
 - `maskPhone` — `+380 67 *** ** 45` для сторінки подяки.
+- `formatPhone` — номер для показу `+380 96 179 33 26` з будь-якого запису (не номер — `null`);
+  ним `getSite` будує `site.phone.label` (шапка, підвал, плашки, блок «Продавець»), `href` — `telHref` без пробілів.
 
 ## Сторінка `/checkout` ← `src/app/(frontend)/checkout/page.tsx`, `src/components/checkout/`
 
@@ -197,6 +199,10 @@ paths:
   `cart_changed` → `applyChanges` оновлює кошик, плашка «Кошик змінився» з переліком, покупець
   підтверджує ще раз. Успіх → контакти й вибір НП у `mps-checkout-v1`, підсумок у `mps-last-order`,
   `clearCart()`, `router.replace("/checkout/thanks")`.
+- Під кнопкою й `confirmNote` — рядок згоди: «Підтверджуючи замовлення, ви погоджуєтеся з умовами
+  публічної оферти (`/terms`) і політикою конфіденційності (`/privacy`)». Без чекбокса — оформлення
+  означає прийняття оферти. Посилання — `target="_blank"` (щоб не загубити заповнену форму) зі
+  `sr-only`-підказкою «(відкриється в новій вкладці)». Тексти — `consent*`, `newTabHint`.
 - Тексти — `checkoutTexts`, `deliveryOptions` у `src/config/checkout.ts`.
 
 ## Сторінка подяки `/checkout/thanks` ← `src/components/checkout/ThanksView.tsx`

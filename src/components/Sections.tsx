@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { benefits, footerColumns } from "@/config/home";
 import type { BrandView } from "@/lib/queries/home";
+import { sellerLine } from "@/lib/pages";
 import type { SiteView, StoreView } from "@/lib/queries/site";
 
 import { Icon } from "./Icon";
@@ -25,12 +26,13 @@ export function Benefits() {
   );
 }
 
-export function Stores({ stores }: { stores: StoreView[] }) {
+/** Картки магазинів; title — заголовок блоку (на головній — за замовчуванням, на /delivery і /about — свій) */
+export function Stores({ stores, title = "Наші магазини в Запоріжжі" }: { stores: StoreView[]; title?: string }) {
   if (stores.length === 0) return null;
   return (
     <section id="stores" aria-labelledby="stores-title" className="scroll-mt-6 pb-10 pt-6">
       <h2 id="stores-title" className="mb-5 text-[32px] font-bold">
-        Наші магазини в Запоріжжі
+        {title}
       </h2>
       <ul className="grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] gap-5">
         {stores.map((s) => (
@@ -108,9 +110,11 @@ export function Instagram({ instagram }: { instagram: SiteView["instagram"] }) {
   );
 }
 
-type FooterProps = { phone: SiteView["phone"]; stores: StoreView[]; storesHours: string | null };
+type FooterProps = { phone: SiteView["phone"]; seller: SiteView["seller"]; stores: StoreView[]; storesHours: string | null };
 
-export function Footer({ phone, stores, storesHours }: FooterProps) {
+export function Footer({ phone, seller, stores, storesHours }: FooterProps) {
+  // «ФОП …, РНОКПП …» — лише коли найменування заповнене в налаштуваннях сайту
+  const sellerText = sellerLine(seller);
   return (
     <footer className="bg-navy text-navy-text">
       <div className="mx-auto flex max-w-[1360px] flex-col gap-10 px-4 pb-8 pt-14 sm:px-6">
@@ -145,9 +149,16 @@ export function Footer({ phone, stores, storesHours }: FooterProps) {
           )}
         </div>
         <div className="flex flex-wrap justify-between gap-3 border-t border-navy-line pt-6 text-sm text-navy-faint">
-          <span>© {new Date().getFullYear()} My Pets Shop</span>
+          <span>
+            © {new Date().getFullYear()} My Pets Shop{sellerText && ` · ${sellerText}`}
+          </span>
           <span className="flex flex-wrap gap-x-3 gap-y-1">
-            <span>Політика конфіденційності · Умови використання</span>
+            <Link href="/privacy" className="hover:text-white">
+              Політика конфіденційності
+            </Link>
+            <Link href="/terms" className="hover:text-white">
+              Публічна оферта
+            </Link>
             {/* Адмінка — окремий root layout Payload (Next відкриє її повним переходом); префетч зайвий */}
             <Link href="/admin" prefetch={false} rel="nofollow" className="hover:text-white">
               Вхід для персоналу

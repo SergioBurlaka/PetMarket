@@ -8,6 +8,17 @@ export function normalizePhone(input: string | null | undefined): string | null 
   return null;
 }
 
+/**
+ * Номер для показу на сайті: будь-який запис («0961793326», «+38 (096) 179-33-26») → «+380 96 179 33 26».
+ * У tel: — нормалізований без пробілів (normalizePhone). Не номер — null.
+ */
+export function formatPhone(input: string | null | undefined): string | null {
+  const normalized = normalizePhone(input);
+  if (!normalized) return null;
+  const d = normalized.slice(4);
+  return `+380 ${d.slice(0, 2)} ${d.slice(2, 5)} ${d.slice(5, 7)} ${d.slice(7, 9)}`;
+}
+
 export const PHONE_PREFIX = "+380 ";
 
 /**

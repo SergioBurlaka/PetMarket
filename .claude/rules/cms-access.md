@@ -37,6 +37,7 @@ paths:
 | :-- | :-- | :-- | :-- | :-- |
 | `products` | анонім — лише `status: published`; персонал — усі | staff | staff | staff |
 | `categories`, `animals`, `brands`, `media`, `stores` | anyone | staff | staff | staff |
+| `pages` | anyone | admin | staff | admin |
 | `siteSettings` (global) | anyone | — | staff | — |
 | `orders` | staff | staff | staff | admin |
 | `stockMovements` | staff | ніхто | ніхто | ніхто |

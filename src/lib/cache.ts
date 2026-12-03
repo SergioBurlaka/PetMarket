@@ -14,6 +14,7 @@ export const TAGS = {
   brands: "brands",
   stores: "stores",
   siteSettings: "site-settings",
+  pages: "pages",
   /** Довідники Нової Пошти (міста, відділення) — не з Payload, живуть за власними строками */
   novaPoshta: "nova-poshta",
 } as const;

@@ -46,7 +46,7 @@ export default async function RootLayout({
           <StaffBar />
           <Header topBarText={site.topBarText} phone={site.phone} />
           {children}
-          <Footer phone={site.phone} stores={stores} storesHours={storesHours} />
+          <Footer phone={site.phone} seller={site.seller} stores={stores} storesHours={storesHours} />
           <CartToast />
         </StaffProvider>
       </body>

@@ -7,13 +7,26 @@ import { TAGS } from "@/lib/cache";
 export const SiteSettings: GlobalConfig = {
   slug: "siteSettings",
   label: "Налаштування сайту",
-  admin: { group: "Налаштування" },
+  admin: { group: "Сайт" },
   access: { read: anyone, update: isStaff },
   hooks: { afterChange: revalidateGlobal([TAGS.siteSettings]) },
   fields: [
     { name: "phone", type: "text", label: "Телефон" },
     { name: "topBarText", type: "text", label: "Текст верхньої смуги" },
     { name: "instagramUrl", type: "text", label: "Instagram" },
+    {
+      // Реквізити для публічної оферти, політики конфіденційності й підвалу (src/lib/pages.ts).
+      // Порожнє поле — рядок на сайті не показується; заглушок не підставляємо
+      type: "collapsible",
+      label: "Продавець",
+      admin: { description: "Обов'язково перед запуском: показується в публічній оферті, політиці конфіденційності й підвалі. Телефон — поле «Телефон» вище." },
+      fields: [
+        { name: "sellerName", type: "text", label: "Найменування", admin: { description: "Напр. «ФОП Іваненко Іван Іванович»." } },
+        { name: "sellerTaxId", type: "text", label: "РНОКПП / код ЄДРПОУ" },
+        { name: "sellerAddress", type: "text", label: "Адреса" },
+        { name: "sellerEmail", type: "email", label: "Email" },
+      ],
+    },
     {
       name: "weeklyPromos",
       type: "array",

@@ -56,6 +56,7 @@
 | Склад: залишки, журнал `stockMovements` | `.claude/rules/inventory.md` |
 | Замовлення, нумерація; оформлення з сайту (`/checkout`, подяка), ціни лише з сервера, захист від спаму (пастка, токен форми, ліміт за IP, `TRUSTED_PROXY_HOPS`); сповіщення в Telegram-групу (`src/lib/notify/`, `TELEGRAM_*`), логи без персональних даних (`logSafe`) | `.claude/rules/orders.md` |
 | Нова Пошта: клієнт API (`NP_API_KEY`), підказки міст і пунктів, кеш `np:*`, проксі `/np/*`, combobox, ручні поля при збої | `.claude/rules/nova-poshta.md` |
+| Текстові сторінки (`/delivery`, `/about`, `/returns`, `/privacy`, `/terms`): колекція `pages`, дані продавця, `TextPage`, чернетки текстів для seed | `.claude/rules/text-pages.md` |
 | Головна, шапка й підвал, картка товару: дані з Payload, view-моделі, кеш і ревалідація | `.claude/rules/home-and-cache.md` |
 | Конфіг Payload, БД, міграції, seed, згенеровані файли | `.claude/rules/db-and-seed.md` |
 | Специфікації завдань | `docs/tasks/` (виконані — `docs/tasks/done/`) |

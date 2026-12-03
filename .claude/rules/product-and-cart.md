@@ -32,7 +32,8 @@ paths:
   `categoryHref`) + назва товару; той самий список дає JSON-LD `BreadcrumbList` (спільний
   `Breadcrumbs` з `src/components/catalog/`).
 - Вкладки «Опис» (`RichText` з `@payloadcms/richtext-lexical/react`), «Склад», «Доставка і
-  оплата» (`deliveryTab`): порожні опис/склад — без вкладки.
+  оплата» (`deliveryTab`): порожні опис/склад — без вкладки. Внизу вкладки доставки — посилання
+  «Детальніше про доставку й оплату» → `/delivery`.
 - Бічна плашка `helpAside` — лише якщо в `siteSettings` є телефон.
 - «Схожі товари» — спільний `ProductCard`; порожньо — секції нема. Сітка як у каталозі:
   `grid-cols-2` → `md:grid-cols-3` → `xl:grid-cols-4` (картка однакової ширини скрізь); до

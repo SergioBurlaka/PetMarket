@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { animalPreviewUrl, categoryPreviewUrl, productPreviewUrl } from "./sitePreview";
+import { animalPreviewUrl, categoryPreviewUrl, pagePreviewUrl, productPreviewUrl } from "./sitePreview";
 
 describe("адреси «Переглянути» в адмінці", () => {
   it("товар — лише опублікований", () => {
@@ -25,5 +25,11 @@ describe("адреси «Переглянути» в адмінці", () => {
     expect(categoryPreviewUrl(all[0], all)).toBe("/catalog/litter");
     expect(categoryPreviewUrl({ id: 9, name: "Нова", slug: "new", parent: 1 }, all)).toBe("/catalog/litter/new");
     expect(categoryPreviewUrl({ name: "Без id" }, all)).toBeNull();
+  });
+
+  it("текстова сторінка — /{slug}, невідомий slug — null", () => {
+    expect(pagePreviewUrl({ slug: "terms" })).toBe("/terms");
+    expect(pagePreviewUrl({ slug: "faq" })).toBeNull();
+    expect(pagePreviewUrl({})).toBeNull();
   });
 });
