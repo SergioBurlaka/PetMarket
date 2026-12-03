@@ -20,6 +20,7 @@ import { productJsonLd, type ProductPageView, productSeo, selectPack } from "@/l
 import { getCategoryTree } from "@/lib/queries/catalog";
 import { getProductBySlug, getSimilarProducts } from "@/lib/queries/product";
 import { getSite } from "@/lib/queries/site";
+import { pageOpenGraph } from "@/lib/seo/metadata";
 import { absoluteUrl } from "@/lib/siteUrl";
 import { adminEditUrl } from "@/lib/staff";
 
@@ -38,13 +39,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description: seo.description,
     // canonical без ?pack: усі фасування — одна сторінка
     alternates: { canonical: product.href },
-    openGraph: {
-      type: "website",
+    // Є фото — картка з фото товару; нема — загальна картинка сайту
+    openGraph: pageOpenGraph({
       title: seo.title,
       description: seo.description,
       url: product.href,
-      ...(image ? { images: [{ url: image.url, width: image.width, height: image.height }] } : {}),
-    },
+      image: image ? { url: image.url, width: image.width, height: image.height, alt: product.title } : null,
+    }),
   };
 }
 

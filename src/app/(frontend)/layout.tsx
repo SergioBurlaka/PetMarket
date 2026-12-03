@@ -9,6 +9,7 @@ import { StaffBar } from "@/components/staff/StaffBar";
 import { StaffProvider } from "@/components/staff/StaffContext";
 import { getSiteChrome } from "@/lib/queries/site";
 import { CLOSED_ROBOTS, siteIndexing } from "@/lib/seo/indexing";
+import { pageOpenGraph, SITE_DESCRIPTION, SITE_TITLE, SITE_TWITTER } from "@/lib/seo/metadata";
 import { SITE_URL } from "@/lib/siteUrl";
 
 import "./globals.css";
@@ -25,9 +26,11 @@ export function generateMetadata(): Metadata {
   return {
     // Відносні canonical і посилання в метаданих стають абсолютними від адреси сайту
     metadataBase: new URL(SITE_URL),
-    title: "My Pets Shop — зоомагазин у Запоріжжі",
-    description:
-      "Корми, смаколики, одяг і аксесуари для собак, котів, папуг, гризунів і рибок. Самовивіз з 3 магазинів у Запоріжжі та доставка Новою Поштою.",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    // Сторінки без свого openGraph (кошик, пошук) — картка сайту із загальною картинкою
+    openGraph: pageOpenGraph({ title: SITE_TITLE, description: SITE_DESCRIPTION }),
+    twitter: SITE_TWITTER,
     // Індексація вимкнена — усі сторінки закриті; сторінки зі своїм robots закриваються через pageRobots
     ...(siteIndexing() ? {} : { robots: CLOSED_ROBOTS }),
     ...(googleVerification ? { verification: { google: googleVerification } } : {}),

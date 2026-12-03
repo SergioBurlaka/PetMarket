@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { connection } from "next/server";
 
 import { BestSellers } from "@/components/BestSellers";
@@ -7,9 +8,15 @@ import { JsonLd } from "@/components/JsonLd";
 import { Benefits, Brands, Instagram, Stores } from "@/components/Sections";
 import { StaffEditTarget } from "@/components/staff/StaffContext";
 import { getHomeData } from "@/lib/queries/home";
+import { pageOpenGraph, SITE_DESCRIPTION, SITE_TITLE } from "@/lib/seo/metadata";
 import { organizationJsonLd, petStoreJsonLd } from "@/lib/seo/structuredData";
 import { absoluteUrl } from "@/lib/siteUrl";
 import { adminEditUrl } from "@/lib/staff";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+  openGraph: pageOpenGraph({ title: SITE_TITLE, description: SITE_DESCRIPTION, url: "/" }),
+};
 
 export default async function Home() {
   // Динамічний рендер: сторінка не пре-рендериться на build (тож build не ходить у БД),

@@ -13,6 +13,7 @@ import { StaffEditTarget } from "@/components/staff/StaffContext";
 import { formatUpdatedAt, LEGAL_PAGES, type PageSlug, sellerRows } from "@/lib/pages";
 import { getPage } from "@/lib/queries/pages";
 import { getSite, getStores, type SiteView } from "@/lib/queries/site";
+import { pageOpenGraph } from "@/lib/seo/metadata";
 import { petStoreJsonLd } from "@/lib/seo/structuredData";
 import { absoluteUrl } from "@/lib/siteUrl";
 import { adminEditUrl } from "@/lib/staff";
@@ -37,7 +38,7 @@ export async function textPageMetadata(slug: PageSlug): Promise<Metadata> {
     title,
     description,
     alternates: { canonical: `/${slug}` },
-    openGraph: { type: "website", title, description, url: `/${slug}` },
+    openGraph: pageOpenGraph({ title, description, url: `/${slug}` }),
   };
 }
 

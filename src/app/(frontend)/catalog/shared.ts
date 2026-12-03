@@ -7,6 +7,7 @@ import { type CatalogFilters, parseCatalogParams, type RawSearchParams } from "@
 import { catalogSeo } from "@/lib/catalog/seo";
 import { type CatalogData, getAnimalOptions, getBrandOptions } from "@/lib/queries/catalog";
 import { pageRobots } from "@/lib/seo/indexing";
+import { pageOpenGraph } from "@/lib/seo/metadata";
 
 export type SearchParamsProp = { searchParams: Promise<RawSearchParams> };
 
@@ -41,6 +42,7 @@ export function catalogMetadata(input: { name: string; basePath: string; filters
     title: seo.title,
     description: seo.description,
     alternates: { canonical: seo.canonical },
+    openGraph: pageOpenGraph({ title: seo.title, description: seo.description, url: seo.canonical }),
     ...(seo.index ? {} : { robots: pageRobots({ index: false, follow: true }) }),
   };
 }
