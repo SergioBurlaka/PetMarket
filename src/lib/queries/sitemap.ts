@@ -50,13 +50,16 @@ export const getSitemapData = cached(
         status: p.status ?? "published",
         updatedAt: p.updatedAt,
         categoryId: relationId(p.category),
-        animalIds: (p.animals ?? []).map((a) => String(relationId(a))),
+        animalIds: (p.animals ?? [])
+          .map(relationId)
+          .filter((id) => id !== null)
+          .map(String),
         image: firstImage(p.images),
       })),
       pages: pages.docs.map((page) => ({ slug: page.slug, updatedAt: page.updatedAt })),
     };
   },
-  // media скидає тег products (src/hooks/revalidate.ts) — фото в sitemap теж оновляться
-  [TAGS.products, TAGS.pages],
+  // Усі колекції з populate; media скидає тег products (src/hooks/revalidate.ts) — фото в sitemap теж оновляться
+  [TAGS.products, TAGS.categories, TAGS.animals, TAGS.pages],
   "sitemap:data",
 );
