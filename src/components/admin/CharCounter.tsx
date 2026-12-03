@@ -18,7 +18,7 @@ export default function CharCounter({ path, max }: Props) {
       style={{
         marginTop: "calc(var(--base) / 4)",
         fontSize: "13px",
-        color: over ? "var(--theme-error-500)" : "var(--theme-elevation-500)",
+        color: over ? "var(--theme-error-650)" : "var(--theme-elevation-700)",
       }}
     >
       {length} / {max}
