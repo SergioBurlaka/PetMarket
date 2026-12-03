@@ -26,7 +26,8 @@ paths:
   `category` (required, одна), `animals` (hasMany), `images` (upload → `media`, hasMany),
   `description` (richText), `composition`, `unit`, ціни, `minGrams`/`stepGrams`,
   `stockQuantity`, `variants`, `badges` (`hit` | `new` | `promo`), `promoLabel`, `seo.title`/`seo.description`.
-  Адмін-пошук — за `title`, `sku`, `barcode`.
+  Адмін-пошук — за `title`, `sku`, `barcode`. Підказка в `badges`: «На головній хіти показуються
+  рядами по 4 — відмічайте 4 або 8 товарів» (головна показує лише повні ряди, `home-and-cache.md`).
   Похідні поля для каталогу — див. «Похідні поля» нижче.
 - `categories` — дерево через `parent` (не може бути батьком сама собі — `filterOptions`);
   плагін `nestedDocsPlugin` додає `breadcrumbs` з повним шляхом («Наповнювачі › Силікагелеві»),

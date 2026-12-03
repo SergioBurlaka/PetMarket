@@ -9,6 +9,7 @@ paths:
   - "src/lib/format.ts"
   - "src/config/**"
   - "src/components/ProductCard.tsx"
+  - "src/components/BestSellers.tsx"
   - "src/components/ProductImage.tsx"
   - "src/components/badges.ts"
   - "src/components/Header.tsx"
@@ -38,7 +39,7 @@ paths:
   `PUBLISHED`; `HOME_HITS_WHERE` — опубліковані з бейджем `hit` (сортування `-updatedAt`);
   `HOME_CATEGORIES_WHERE` — `showOnHome: true` (сортування `order`); там же
   `similarProductsWhere` для «Схожих товарів» (`product-and-cart.md`).
-- Ліміти — `HOME_LIMITS` у `src/config/home.ts`: категорії 8, хіти 12, бренди 12.
+- Ліміти — `HOME_LIMITS` у `src/config/home.ts`: категорії 8, хіти 8, бренди 12.
 - Запити беруть лише потрібні поля (`select` / `populate`); для фото в `populate` потрібен
   `filename` — без нього Payload не збирає `url` розміру. Поля картки товару — спільні
   `PRODUCT_CARD_SELECT` / `PRODUCT_CARD_POPULATE` (`src/lib/queries/productCard.ts`) для
@@ -60,7 +61,8 @@ paths:
   `normalizePhone` з `src/lib/phone.ts`, нерозпізнаний — `null`), `instagramHandle` (лише `https:` і `instagram.com` чи його піддомен, інакше `null`),
   `storeRouteUrl` (Google Maps за `lat`/`lng`, інакше за адресою), `hitFilters` («Усі» +
   тварини, для яких є хіти; підписи — `hitFilterLabels`), `commonHours` (спільний графік
-  магазинів для підвалу або `null`), `toneAt` (ротація фонів pink → lavender → powder).
+  магазинів для підвалу або `null`), `toneAt` (ротація фонів pink → lavender → powder),
+  `trimToFullRows(items, perRow)` (лише повні ряди: 7 при 4 в ряду → 4; менше одного ряду — усе).
 - Іконки з CMS — рядки; `iconOr(name, fallback)` (`src/components/Icon.tsx`, через `isIconName`):
   невідома → запасна (`box` для категорій, `star` для тварин).
 - `formatPrice` (`src/lib/format.ts`) приймає лише копійки (`number`), конвертує через `kopiykyToUah`;
@@ -73,7 +75,7 @@ paths:
 
 ## Статичні тексти ← `src/config/home.ts`
 
-Те, що не редагується в адмінці: `HOME_LIMITS`, `sidebarExtras` (Акції, Новинки),
+Те, що не редагується в адмінці: `HOME_LIMITS`, `HITS_PER_ROW` (4), `sidebarExtras` (Акції, Новинки),
 `hitFilterLabels`, `benefits`, `footerColumns`.
 
 ## Layout і сторінка ← `src/app/(frontend)/layout.tsx`, `src/app/(frontend)/page.tsx`
@@ -84,6 +86,12 @@ paths:
 - Layout задає `metadataBase` з `SITE_URL` (`catalog-pages.md`) і метадані за замовчуванням.
 - Блоки з порожніми даними ховаються: хіти (`page.tsx`), промо й плитки категорій (`Hero`),
   магазини, бренди, Instagram (`Sections.tsx`), верхня смуга й телефон (`Header`).
+- «Хіти» (`src/components/BestSellers.tsx`, клієнтський): сітка як у каталозі — `grid-cols-2` →
+  `md:grid-cols-3` → `xl:grid-cols-4`, тож картка однакової ширини скрізь. Вкладки тварин
+  фільтрують на клієнті, потім `trimToFullRows(…, HITS_PER_ROW)` — лише повні ряди по 4 (менше
+  4 — усе). Обрізка після фільтра, тож при кількості хітів, не кратній 4, вкладка тварини може
+  показати хіт, якого не видно в «Усі». Підказка менеджеру — в `admin.description` поля
+  `badges` (`catalog.md`). Фон картки (`toneAt`) — за позицією в повному списку.
 - У шапці — `CartButton` (клієнтський): лічильник позицій і сума кошика з localStorage, посилання
   на `/cart`; до гідратації — порожній стан «Кошик». Серце веде на `/favorites`.
 - Layout містить `CartToast` — один тост «Додано в кошик» на сайт (`aria-live="polite"`, 4 с,
@@ -126,8 +134,14 @@ paths:
 - Відоме обмеження (рішення користувача): текст картки не виділяється звичайним перетягуванням
   мишею (накладка починає drag посилання) — Alt+перетягування в Chromium/Firefox або Ctrl+A;
   повний текст є на сторінці товару.
-- `h-full` на картці, `mt-auto` і `items-end` у рядку ціни — кнопки в ряду сітки на одному рівні,
-  навіть коли в сусідньої картки є стара ціна (вищий блок ціни).
+- Блок ціни залежить від ширини **картки**, а не екрана: `@container` на `article`. Вужча за
+  `16rem` — ціна зверху, кнопка під нею (`w-full justify-center`); від `@min-[16rem]:` — ціна
+  ліворуч, кнопка праворуч (`w-auto`, `items-end`). Схема однакова для всього ряду, бо не залежить
+  від довжини ціни. Поріг 16rem — рішення користувача, не знижувати: у ~230 px «від 329 ₴» і
+  «У кошик» в один рядок не вміщаються; у каталозі на 1366 px ціна над кнопкою — навмисно.
+- Не давати картці `contain: paint` чи `overflow-hidden` — обріжуть рамку фокусу (`outline-offset-4`).
+- `h-full` на картці й `mt-auto` у блоці ціни — кнопки в ряду сітки на одному рівні; рядок старої
+  ціни є завжди (`min-h-5`, без знижки — порожній), тож ціни в ряду теж на одній лінії.
 
 ## Кешування ← `src/lib/cache.ts`
 

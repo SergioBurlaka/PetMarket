@@ -80,6 +80,8 @@ paths:
 - Товари на вагу — `stepGrams: 10`; усі фасування мають `packAmount`/`packUnit` (наповнювачі — `ml`).
   Опис у `data.ts` — простий текст (абзаци через порожній рядок), `lexicalFromText` перетворює
   його на документ Lexical; є лише в частини товарів (PM-0001, PM-0004, PM-0005).
+- Хітів (`badges: ["hit"]`) — рівно 8 (`HOME_LIMITS.hits`, два повні ряди). `badges` товару пишеться
+  явно (`?? []`): повторний seed повертає бейджі до `data.ts`, і «hit», відмічений в адмінці, знімається.
 - Категорії: `shortName` і `showOnHome` пишуться явно (`?? null` / `?? false`, дочірні —
   завжди `false`), щоб повторний seed повертав плитки головної до стану з `data.ts`.
 - `siteSettings` — з `siteSettings` у `src/seed/data.ts`.

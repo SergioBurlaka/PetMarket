@@ -34,9 +34,9 @@ paths:
 - Вкладки «Опис» (`RichText` з `@payloadcms/richtext-lexical/react`), «Склад», «Доставка і
   оплата» (`deliveryTab`): порожні опис/склад — без вкладки.
 - Бічна плашка `helpAside` — лише якщо в `siteSettings` є телефон.
-- «Схожі товари» — спільний `ProductCard`; порожньо — секції нема. Сітка `grid-cols-2` →
-  `sm:grid-cols-3` → `lg:grid-cols-4` → `xl:grid-cols-5` (на 5 колонках у `lg` ціна й кнопка
-  картки не вміщаються); між `lg` і `xl` 5-та картка схована, щоб не висіла сама в другому ряду.
+- «Схожі товари» — спільний `ProductCard`; порожньо — секції нема. Сітка як у каталозі:
+  `grid-cols-2` → `md:grid-cols-3` → `xl:grid-cols-4` (картка однакової ширини скрізь); до
+  `SIMILAR_LIMIT` = 4 товарів — один ряд на десктопі.
 - `<main>` має `pb-16` — відступ перед підвалом, як у каталозі.
 - Назва (H1) і підписи фасувань (`PackPicker`) показуються через `bindUnits` (`home-and-cache.md`,
   «View-моделі»); SEO, JSON-LD і дані кошика — без змін.
@@ -47,7 +47,7 @@ paths:
   категорія й тварини — лише id. Ключ `product:bySlug`, теги `products`, `brands`, `categories`,
   `animals` — усі колекції з `populate` (`media` скидає `products`). Окремого тегу на товар
   модуль кешу не має: будь-яка зміна товарів скидає всі записи.
-- `getSimilarProducts(productId, categoryId, animalIds)` — до `SIMILAR_LIMIT` = 5 опублікованих
+- `getSimilarProducts(productId, categoryId, animalIds)` — до `SIMILAR_LIMIT` = 4 опублікованих
   з тієї ж категорії, крім поточного, **для тих самих тварин** (хоча б однієї з
   `ProductPageView.animalIds`): котячий корм не радить корм для папуг. Сортування як «популярні»
   (`-sortWeight`, `-updatedAt`, `id`); менше `SIMILAR_MIN` = 3 — доповнення з батьківської
