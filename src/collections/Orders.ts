@@ -201,6 +201,24 @@ export const Orders: CollectionConfig = {
       },
     },
     { name: "store", type: "relationship", label: "Магазин самовивозу", relationTo: "stores", admin: { condition: isPickup } },
+    {
+      // Результат сповіщення в Telegram-групу магазину (src/lib/notify). Пише лише сервер після оформлення;
+      // обидва порожні — сповіщення вимкнені (не задано TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID) або замовлення з адмінки
+      name: "notification",
+      type: "group",
+      label: "Сповіщення",
+      admin: { position: "sidebar" },
+      access: { create: () => false, update: () => false },
+      fields: [
+        {
+          name: "telegramSentAt",
+          type: "date",
+          label: "Надіслано в Telegram",
+          admin: { readOnly: true, date: { pickerAppearance: "dayAndTime", displayFormat: "dd.MM.yyyy HH:mm" } },
+        },
+        { name: "telegramError", type: "text", label: "Помилка Telegram", admin: { readOnly: true } },
+      ],
+    },
     { name: "comment", type: "textarea", label: "Коментар покупця" },
     { name: "managerNote", type: "textarea", label: "Нотатка менеджера" },
   ],

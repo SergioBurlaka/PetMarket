@@ -10,6 +10,9 @@ paths:
   - "src/lib/phone*.ts"
   - "src/lib/rateLimit*.ts"
   - "src/lib/clientIp*.ts"
+  - "src/lib/notify/**"
+  - "src/lib/logSafe*.ts"
+  - "scripts/telegram-chat-id.mjs"
 ---
 
 # Замовлення й оформлення
@@ -34,8 +37,13 @@ paths:
   `npVerified` — readOnly. `pickup` → `store` (relationship на `stores`). Поля показуються за умовою.
 - `npVerified`: відмічено — пункт з підказок звірено з API НП; ні — НП не відповіла при
   оформленні (менеджер перевіряє перед відправкою); не задано — ручне введення.
+- `notification` (група «Сповіщення» в sidebar): `telegramSentAt` (date), `telegramError` (text);
+  обидва readOnly, field access `create`/`update` → `false` — пише лише сервер
+  (`saveOrderNotification`, `overrideAccess: true`). Обидва порожні — сповіщення вимкнені або
+  замовлення з адмінки. Див. «Сповіщення в Telegram».
 - Міграції: `source`, `checkoutKey`, `packLabel`, `preorder` — `20261202_152641_orders_checkout_fields`;
-  `npWarehouseKind`, `npVerified` — `20261202_171442_orders_nova_poshta_fields` (`db-and-seed.md`).
+  `npWarehouseKind`, `npVerified` — `20261202_171442_orders_nova_poshta_fields`; `notification` —
+  `20261203_105213_orders_telegram_notification` (`db-and-seed.md`).
 
 ## Номер замовлення
 
@@ -71,17 +79,51 @@ paths:
      зберігаються, `npVerified: false`. Без Ref-ів (ручні поля) — лише назви, без `npVerified`;
   6. ціни з бази (`findOffers` → `priceOrder`): будь-яка зміна (`changes`) або сума ≠
      `seenTotalKopiyky` → `cart_changed` з переліком змін, **замовлення не створюється**;
-  7. `insertOrder` (`overrideAccess: true`) з `status: "new"`, `source: "site"`. Помилка вставки:
-     є замовлення з цим ключем (паралельний запит) → `ok` з ним; інакше (зайнятий номер) — повтор,
-     до `INSERT_ATTEMPTS` = 3 спроб.
+  7. `insertOrder` (`overrideAccess: true`) з `status: "new"`, `source: "site"`, повертає
+     `{ id, orderNumber }`. Помилка вставки: є замовлення з цим ключем (паралельний запит) → `ok` з
+     ним; інакше (зайнятий номер) — повтор, до `INSERT_ATTEMPTS` = 3 спроб;
+  8. одразу після успішної вставки — `deps.onCreated(CreatedOrder)` (чернетка + `id`, `orderNumber`,
+     `storeAddress`): рівно раз, лише для нового замовлення — не для повтору з тим самим ключем,
+     гонки (`raced`), `cart_changed` чи помилок. Виняток з `onCreated` → `logError`, результат
+     лишається `ok`.
 - Будь-який виняток → `error` / `server`. Результат `PlaceOrderResult`: `ok` (з `OrderSummary`:
   номер, `phoneMasked`, доставка, `npPoint` — «відділення №12» з `warehouseLabelFrom(npWarehouseKind,
   npWarehouse)`, адреса магазину — без складу й повного телефону) | `invalid` |
   `cart_changed` | `error` (`rejected` | `rate_limited` | `expired` | `server`).
 - Логи: `logRejected` пише лише причину (`SpamReason`), без IP, імені й телефону; `logError` —
-  лише `message`.
+  `logSafeMessage(error)` (`src/lib/logSafe.ts`): `message` до `params:` (у параметрах помилки
+  drizzle — ім'я й телефон), до 500 символів; не `Error` — «невідома помилка».
 - **Залишок при оформленні не списується** (це робить менеджер); `preorder` позиції =
   `stockQuantity < amount`, вирішує сервер.
+
+## Сповіщення в Telegram ← `src/lib/notify/`
+
+- `placeOrder` передає `onCreated: (order) => after(() => notifyNewOrder(order))` (`after` з
+  `next/server`): відповідь покупцю не чекає Telegram, надсилання не губиться після відповіді.
+  `notifyNewOrder` — `createOrderNotifier` (один на процес) з `TELEGRAM_BOT_TOKEN`,
+  `TELEGRAM_CHAT_ID`, `SITE_URL`, `saveResult: saveOrderNotification`. Лише замовлення з сайту.
+- `createOrderNotifier` (`notifyNewOrder.ts`) нічого не кидає. Нема токена чи chat id (після
+  `trim`) → нічого не шле, `warn` один раз на процес. Інакше `formatOrderMessage` →
+  `sendTelegramMessage` → `saveResult(id, NotificationResult)`: `{ telegramSentAt: ISO }` або
+  `{ telegramError }` (текст `TelegramError`; інша помилка — «невідома помилка», бо могла містити URL
+  з токеном). Збій `saveResult` лише логується. Логи — лише номер замовлення й текст помилки.
+- `sendTelegramMessage` (`telegram.ts`): Bot API `sendMessage`, `parse_mode: "HTML"`, без
+  прев'ю посилань. Тайм-аут `TELEGRAM_TIMEOUT_MS` = 10 с — **без повтору** (запит міг дійти, повтор
+  дав би дубль). Мережева помилка чи 5xx — один повтор через `TELEGRAM_RETRY_DELAY_MS` = 2 с;
+  429 — через `retry_after`, у межах 2…10 с (`TELEGRAM_MAX_RETRY_AFTER_MS`); інші 4xx — без повтору.
+  `TelegramError` містить лише код і `description` (до 200 символів), без токена й URL.
+- `formatOrderMessage(order, siteUrl)` (`formatOrderMessage.ts`, чиста функція): номер, ім'я й
+  телефон (`formatPhoneInput`), доставка (самовивіз — адреса магазину; НП — місто й пункт через
+  `warehouseLabelFrom`, ручне введення як є; `npVerified === false` → «Пункт не перевірено»),
+  позиції, «Разом», коментар, посилання `<siteUrl>/admin/collections/orders/<id>`. Суми —
+  `formatUah` + «₴», вага — `formatWeight`, передзамовлення позначене. Дані покупця —
+  `escapeHtml` (`&`, `<`, `>`).
+- `lineTitle`: фасування (`packLabel`) дописується до назви через кому, лише якщо назва його ще не
+  містить (порівняння без регістру й пробілів: «2 кг» = «2кг»).
+- Ліміт `TELEGRAM_TEXT_LIMIT` = 4096: позиції ховаються з кінця з рядком «…і ще N позицій»
+  (`pluralUk`), «Разом» — завжди повна сума. Коментар обрізається до `COMMENT_PREVIEW_MAX` = 500.
+- ID групи — `npm run telegram:chat-id` (`scripts/telegram-chat-id.mjs`, `node --env-file=.env`):
+  `getUpdates`, друкує id і назви чатів, токен не друкує. Запускає людина.
 
 ## Ціни лише з сервера ← `src/lib/orders/offers.ts`, `src/lib/orders/pricing.ts`
 

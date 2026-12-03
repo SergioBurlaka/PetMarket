@@ -192,6 +192,10 @@ export interface Order {
    */
   npVerified?: boolean | null;
   store?: (number | null) | Store;
+  notification?: {
+    telegramSentAt?: string | null;
+    telegramError?: string | null;
+  };
   comment?: string | null;
   managerNote?: string | null;
   updatedAt: string;
@@ -606,6 +610,12 @@ export interface OrdersSelect<T extends boolean = true> {
   npWarehouseKind?: T;
   npVerified?: T;
   store?: T;
+  notification?:
+    | T
+    | {
+        telegramSentAt?: T;
+        telegramError?: T;
+      };
   comment?: T;
   managerNote?: T;
   updatedAt?: T;

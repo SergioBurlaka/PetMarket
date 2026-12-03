@@ -5,6 +5,7 @@ import config from "@payload-config";
 import { getPayload } from "payload";
 
 import type { OrderDraft, StoredOrder } from "@/lib/orders/createOrder";
+import type { NotificationResult } from "@/lib/notify/notifyNewOrder";
 import { offersFromProducts, type SkuOffer } from "@/lib/orders/offers";
 
 import { PUBLISHED } from "./filters";
@@ -88,8 +89,18 @@ export async function findOrderByKey(key: string): Promise<StoredOrder | null> {
   };
 }
 
-export async function insertOrder(draft: OrderDraft): Promise<{ orderNumber: string }> {
+export async function insertOrder(draft: OrderDraft): Promise<{ id: number; orderNumber: string }> {
   const payload = await getPayload({ config });
   const order = await payload.create({ collection: "orders", data: draft, depth: 0, overrideAccess: true });
-  return { orderNumber: order.orderNumber ?? "" };
+  return { id: order.id, orderNumber: order.orderNumber ?? "" };
+}
+
+/**
+ * Результат сповіщення в Telegram — у групу «Сповіщення». Payload перезаписує документ цілком
+ * (прочитати → злити → записати), але значення інших полів ті самі: хук orders при оновленні лише
+ * зберігає номер, склад від замовлень не залежить.
+ */
+export async function saveOrderNotification(id: number, result: NotificationResult): Promise<void> {
+  const payload = await getPayload({ config });
+  await payload.update({ collection: "orders", id, data: { notification: result }, depth: 0, overrideAccess: true });
 }
