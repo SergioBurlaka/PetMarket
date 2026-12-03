@@ -40,13 +40,15 @@ $paw-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vie
 /* ── Сторінки входу: /admin/login, /admin/forgot, /admin/reset/<токен> ──
    Payload кладе їх у шаблон .template-minimal; у login і forgot є клас сторінки, а в reset
    його нема (клас береться з токена в URL), тому reset — через :has(.reset-password__wrap).
-   Кольори тут явні (не змінні теми Payload) — вхід однаковий у світлій і темній темі. */
-$auth: ".template-minimal:is(.login, .forgot-password, :has(.reset-password__wrap))";
-/* Те саме для body: :has() не можна вкладати в :has(), тому reset — за самою обгорткою */
-$auth-body: "body:has(.template-minimal.login, .template-minimal.forgot-password, .reset-password__wrap)";
+   Кольори тут явні (не змінні теми Payload) — вхід однаковий у світлій і темній темі.
+   Forgot — лише з формою: уже залогіненому Payload показує там інший вміст (кнопку secondary
+   в кольорах теми), який лишаємо стандартним, щоб у темній темі не вийшов світле-на-світлому. */
+$auth: ".template-minimal:is(.login, :has(.forgot-password__form), :has(.reset-password__wrap))";
+/* Те саме для html/body: :has() не можна вкладати в :has(), тому forgot і reset — за обгортками */
+$auth-page: ":is(html, body):has(.template-minimal.login, .forgot-password__form, .reset-password__wrap)";
 
-/* Фон за межами секції (коротка сторінка) і тости — поза .template-minimal */
-#{$auth-body} {
+/* Фон за межами секції (коротка сторінка, overscroll) і тости — поза .template-minimal */
+#{$auth-page} {
   background: var(--mps-mist-strong);
 }
 
@@ -381,7 +383,7 @@ $auth-body: "body:has(.template-minimal.login, .template-minimal.forgot-password
 
 /* Помилка входу — тост Payload (inline-блоку в формі нема). Лише на сторінках входу:
    тости живуть поза .template-minimal, тому через body:has. Позиція — як у всій адмінці */
-#{$auth-body} .payload-toast-container .payload-toast-item.toast-error {
+#{$auth-page} .payload-toast-container .payload-toast-item.toast-error {
   border: 1px solid var(--mps-error-line);
   border-radius: 14px;
   background: var(--mps-error-soft);
