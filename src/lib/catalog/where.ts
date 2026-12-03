@@ -5,6 +5,7 @@ import type { Where } from "payload";
 import { PUBLISHED } from "@/lib/queries/filters";
 
 import type { CatalogFilters, CatalogSort } from "./params";
+import { buildSearchWhere, normalizeQuery, queryTerms } from "./search";
 
 /** Яку групу фільтра не застосовувати — для лічильників у самій цій групі (фасети) */
 export type FacetGroup = "animal" | "brand";
@@ -20,6 +21,10 @@ export function buildProductsWhere(filters: CatalogFilters, { categoryIds, omit 
   const and: Where[] = [PUBLISHED];
 
   if (categoryIds) and.push({ category: { in: categoryIds } });
+  // Пошук — не фасет: лічильники брендів і тварин рахуються лише серед знайденого
+  const q = normalizeQuery(filters.q);
+  const search = q ? buildSearchWhere(queryTerms(q)) : null;
+  if (search) and.push(search);
   if (omit !== "animal" && filters.animals.length > 0) and.push({ "animals.slug": { in: filters.animals } });
   if (omit !== "brand" && filters.brands.length > 0) and.push({ "brand.slug": { in: filters.brands } });
   if (filters.unit) and.push({ unit: { equals: filters.unit } });

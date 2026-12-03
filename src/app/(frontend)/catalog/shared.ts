@@ -12,13 +12,17 @@ export type SearchParamsProp = { searchParams: Promise<RawSearchParams> };
 /**
  * Фільтри з URL; невідомі тварини й бренди ігноруються.
  * lockAnimal — сторінка тварини: тварину задає шлях, параметр animal не читається.
+ * withQuery — сторінка пошуку: читається ще й ?q.
  */
-export async function readFilters(searchParams: Promise<RawSearchParams>, { lockAnimal = false } = {}): Promise<CatalogFilters> {
+export async function readFilters(
+  searchParams: Promise<RawSearchParams>,
+  { lockAnimal = false, withQuery = false } = {},
+): Promise<CatalogFilters> {
   const [params, animals, brands] = await Promise.all([searchParams, getAnimalOptions(), getBrandOptions()]);
   return parseCatalogParams(params, {
     animals: lockAnimal ? [] : animals.map((a) => a.slug),
     brands: brands.map((b) => b.slug),
-  });
+  }, { withQuery });
 }
 
 /**
