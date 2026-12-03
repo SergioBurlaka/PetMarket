@@ -48,7 +48,8 @@ paths:
   `20261202_152641_orders_checkout_fields` (`orders.source` enum `site`/`admin` з default `admin`,
   `orders.checkout_key` з unique-індексом, `orders_items.pack_label`, `orders_items.preorder`),
   `20261202_171442_orders_nova_poshta_fields` (`orders.np_warehouse_kind` enum `branch`/`postomat`,
-  `orders.np_verified` boolean).
+  `orders.np_verified` boolean), `20261203_105213_orders_telegram_notification`
+  (`orders.notification_telegram_sent_at` timestamptz, `orders.notification_telegram_error` varchar).
 - Бекфіл даних у міграції — чистим SQL, а не `payload.update`: міграція не залежить від
   майбутньої схеми й валідації і не чіпає `updated_at` (від нього залежить сортування
   «популярні»). Бекфіл похідних полів повторює правила `src/lib/productDerived.ts`.
