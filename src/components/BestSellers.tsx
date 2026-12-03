@@ -5,7 +5,7 @@
 import { useState } from "react";
 
 import { HITS_PER_ROW } from "@/config/home";
-import { type HitFilter, toneAt, trimToFullRows } from "@/lib/homeView";
+import { type HitFilter, hideOnThreeCols, toneAt, trimToFullRows } from "@/lib/homeView";
 import type { ProductCardView } from "@/lib/productView";
 
 import { ProductCard } from "./ProductCard";
@@ -49,10 +49,10 @@ export function BestSellers({ products, filters }: BestSellersProps) {
         )}
       </div>
 
-      {/* Колонки як у каталозі — картка однакової ширини скрізь */}
+      {/* Колонки як у каталозі — картка однакової ширини скрізь; на 3 колонках неповний ряд ховаємо */}
       <ul className="grid grid-cols-2 gap-5 md:grid-cols-3 xl:grid-cols-4">
-        {visible.map(({ product, tone }) => (
-          <li key={product.id}>
+        {visible.map(({ product, tone }, index) => (
+          <li key={product.id} className={hideOnThreeCols(index, visible.length) ? "md:max-xl:hidden" : undefined}>
             <ProductCard product={product} tone={tone} imageSizes="(min-width: 1280px) 300px, (min-width: 768px) 33vw, 50vw" />
           </li>
         ))}

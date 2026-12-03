@@ -13,7 +13,7 @@ import { StaffEditTarget } from "@/components/staff/StaffContext";
 import { deliveryTab, helpAside } from "@/config/product";
 import { ancestry, categoryHref } from "@/lib/catalog/categoryTree";
 import type { RawSearchParams } from "@/lib/catalog/params";
-import { toneAt } from "@/lib/homeView";
+import { hideOnThreeCols, toneAt } from "@/lib/homeView";
 import { productJsonLd, type ProductPageView, productSeo, selectPack } from "@/lib/productPage";
 import { getCategoryTree } from "@/lib/queries/catalog";
 import { getProductBySlug, getSimilarProducts } from "@/lib/queries/product";
@@ -142,15 +142,13 @@ export default async function ProductPage({ params, searchParams }: Props) {
           <h2 id="similar-title" className="mb-6 text-[28px] font-bold sm:text-[30px]">
             Схожі товари
           </h2>
-          {/* Сітка як у каталозі (картка однакової ширини скрізь); до 4 товарів — один ряд на десктопі */}
+          {/* Сітка як у каталозі (картка однакової ширини скрізь); до 4 товарів — один ряд на десктопі,
+              на 3 колонках (md…xl) неповний другий ряд ховаємо */}
           <div className="grid grid-cols-2 gap-x-4 gap-y-7 sm:gap-x-5 md:grid-cols-3 xl:grid-cols-4">
             {similar.map((p, i) => (
-              <ProductCard
-                key={p.id}
-                product={p}
-                tone={toneAt(i)}
-                imageSizes="(min-width: 1280px) 300px, (min-width: 768px) 33vw, 50vw"
-              />
+              <div key={p.id} className={hideOnThreeCols(i, similar.length) ? "md:max-xl:hidden" : undefined}>
+                <ProductCard product={p} tone={toneAt(i)} imageSizes="(min-width: 1280px) 300px, (min-width: 768px) 33vw, 50vw" />
+              </div>
             ))}
           </div>
         </section>

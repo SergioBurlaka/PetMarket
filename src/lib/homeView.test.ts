@@ -1,6 +1,36 @@
 import { describe, expect, it } from "vitest";
 
-import { commonHours, hitFilters, instagramHandle, storeRouteUrl, telHref, toneAt, trimToFullRows } from "./homeView";
+import {
+  commonHours,
+  hideOnThreeCols,
+  hitFilters,
+  instagramHandle,
+  storeRouteUrl,
+  telHref,
+  toneAt,
+  trimToFullRows,
+} from "./homeView";
+
+describe("hideOnThreeCols", () => {
+  const hidden = (n: number) => Array.from({ length: n }, (_, i) => i).filter((i) => hideOnThreeCols(i, n));
+
+  it("ховає неповний останній ряд на 3 колонках", () => {
+    expect(hidden(4)).toEqual([3]); // 4 → 3
+    expect(hidden(8)).toEqual([6, 7]); // 8 → 6
+    expect(hidden(5)).toEqual([3, 4]);
+  });
+
+  it("кратну 3 кількість не чіпає", () => {
+    expect(hidden(3)).toEqual([]);
+    expect(hidden(6)).toEqual([]);
+  });
+
+  it("менше 3 — не ховає нічого", () => {
+    expect(hidden(2)).toEqual([]);
+    expect(hidden(1)).toEqual([]);
+    expect(hidden(0)).toEqual([]);
+  });
+});
 
 describe("trimToFullRows", () => {
   const list = (n: number) => Array.from({ length: n }, (_, i) => i);
