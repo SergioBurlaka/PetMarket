@@ -212,6 +212,11 @@ export function productSeo(view: ProductPageView): { title: string; description:
   };
 }
 
+/**
+ * Наявність для schema.org — лише два стани, як на сторінці: «В наявності» → InStock,
+ * «Під замовлення» → PreOrder. OutOfStock навмисно немає: товар без залишку магазин не знімає
+ * з продажу, а привозить під замовлення (рішення власника). Не «виправляти» на OutOfStock.
+ */
 const AVAILABILITY = { in: "https://schema.org/InStock", out: "https://schema.org/PreOrder" } as const;
 
 /** Ціна для schema.org — гривні з двома знаками через крапку: 12950 → "129.50" */
