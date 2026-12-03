@@ -52,9 +52,13 @@
 | Персонал на сайті: «Вхід для персоналу», смужка персоналу, «Редагувати цю сторінку», «Переглянути» і «На сайт» в адмінці; брендовані сторінки входу в адмінку (логотип, `custom.scss`, дзеркало `--mps-*`) | `.claude/rules/staff-access.md` |
 | Каталог: товари, категорії, slug, SKU, ціни, фасування | `.claude/rules/catalog.md` |
 | Сторінки каталогу: маршрути, фільтри в URL, фасети, SEO, `SITE_URL`, зарезервовані slug | `.claude/rules/catalog-pages.md` |
-| Сторінка товару, вага й ціна за кг/л, кошик і обране в браузері (`localStorage`), сторінка `/cart`, оновлення цін кошика з сервера | `.claude/rules/product-and-cart.md` |
+| Сторінка товару: маршрут, дані, view-модель, SEO, компоненти (`BuyBox`, `PackPicker`, `WeightInput`, вкладки, галерея), вага й ціна за кг/л | `.claude/rules/product-page.md` |
+| Кошик і обране в браузері (`localStorage`, `createLocalStore`), сторінка `/cart`, оновлення цін кошика з сервера | `.claude/rules/cart.md` |
 | Склад: залишки, журнал `stockMovements` | `.claude/rules/inventory.md` |
-| Замовлення, нумерація; оформлення з сайту (`/checkout`, подяка), ціни лише з сервера, захист від спаму (пастка, токен форми, ліміт за IP, `TRUSTED_PROXY_HOPS`); сповіщення в Telegram-групу (`src/lib/notify/`, `TELEGRAM_*`), логи без персональних даних (`logSafe`) | `.claude/rules/orders.md` |
+| Замовлення, нумерація; створення замовлення з сайту (`placeOrder`, `createOrder`), ціни лише з сервера, схема запиту, захист від спаму (пастка, токен форми) | `.claude/rules/orders.md` |
+| Оформлення на сайті: сторінка `/checkout`, подяка `/checkout/thanks`, сховище браузера (`mps-checkout-v1`, `mps-last-order`) | `.claude/rules/checkout.md` |
+| Сповіщення про замовлення в Telegram-групу (`src/lib/notify/`, `TELEGRAM_*`), логи без персональних даних (`logSafe`) | `.claude/rules/orders-notify.md` |
+| Спільні утиліти: телефон (`phone.ts`), ліміт запитів (`rateLimit`), IP клієнта (`clientIpFrom`, `TRUSTED_PROXY_HOPS`) | `.claude/rules/shared-lib.md` |
 | Нова Пошта: клієнт API (`NP_API_KEY`), підказки міст і пунктів, кеш `np:*`, проксі `/np/*`, combobox, ручні поля при збої | `.claude/rules/nova-poshta.md` |
 | Текстові сторінки (`/delivery`, `/about`, `/returns`, `/privacy`, `/terms`): колекція `pages`, дані продавця, `TextPage`, чернетки текстів для seed | `.claude/rules/text-pages.md` |
 | Головна, шапка й підвал, картка товару: дані з Payload, view-моделі, кеш і ревалідація | `.claude/rules/home-and-cache.md` |

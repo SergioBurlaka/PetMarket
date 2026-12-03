@@ -12,6 +12,7 @@ paths:
 
 Підказки міста й відділення/поштомату на `/checkout`. Збереження в замовленні й перевірка пункту
 при оформленні — `orders.md`. UI — `docs/design-system.md`.
+Сторінка `/checkout` і сховище `mps-checkout-v1` — `checkout.md`; ліміт запитів і IP клієнта — `shared-lib.md`.
 
 ## Клієнт API ← `src/lib/novaPoshta/client.ts`
 
@@ -82,7 +83,7 @@ paths:
 - Параметри ← `params.ts`: `q` — після `npQuery` не коротший за мінімум (місто — 2), сирий до 50
   символів після `trim`; `cityRef` — `NP_REF_PATTERN`, у нижній регістр. Інакше 400 `bad_request`.
 - Ліміт — `createMemoryRateLimiter` 60 запитів / хв з IP на обидва ендпоінти разом (IP —
-  `clientIpFrom` + `TRUSTED_PROXY_HOPS`, `orders.md`) → 429 `rate_limited` з `Retry-After`.
+  `clientIpFrom` + `TRUSTED_PROXY_HOPS`, `shared-lib.md`) → 429 `rate_limited` з `Retry-After`.
 - Помилка НП → 503 `np_unavailable`; у лог — лише `reason` і повідомлення `NovaPoshtaError`.
 - 400/429/503 — `Cache-Control: no-store`; 200 — `public, max-age=300`.
 - `np` — у `RESERVED_TOP_LEVEL_SLUGS` (`catalog-pages.md`).
@@ -111,7 +112,7 @@ paths:
 - Текст введено, але не вибрано зі списку — помилка «Оберіть … зі списку».
 - **Фолбек:** будь-який запит `unavailable` (після повтору) → повідомлення й ручні `TextField`
   `npCity`/`npWarehouse` з уже вибраним чи введеним; Ref-и й вид очищаються. Оформлення працює й так.
-- Початковий стан — `initial` з `mps-checkout-v1` (`orders.md`); `onSelectionChange` віддає
+- Початковий стан — `initial` з `mps-checkout-v1` (`checkout.md`); `onSelectionChange` віддає
   `{ city, kind, warehouse }` для збереження після оформлення (ручні поля — `null`).
 
 ## Combobox ← `src/components/checkout/Combobox.tsx`, `src/lib/combobox.ts`

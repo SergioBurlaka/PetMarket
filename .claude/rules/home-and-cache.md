@@ -28,6 +28,7 @@ paths:
 - `getSiteChrome()` — `site`, `stores`, `storesHours` (`commonHours`) для шапки й підвалу.
 - `site.phone` — `{ label, href }`: `label` — `formatPhone` («+380 96 179 33 26», `src/lib/phone.ts`),
   `href` — `telHref` (`tel:+380961793326`); номер не розпізнано — `phone: null`.
+  Функції телефону (`formatPhone`, `normalizePhone`) — `shared-lib.md`.
 - Сайт читає дані як відвідувач: `overrideAccess: false` (константа `AS_VISITOR` тут же) —
   застосовуються доступи колекцій. Статус товару все одно фільтрується явно в `where`.
 
@@ -41,7 +42,7 @@ paths:
 - Умови відбору — `src/lib/queries/filters.ts` (окремо, щоб тестувати без БД):
   `PUBLISHED`; `HOME_HITS_WHERE` — опубліковані з бейджем `hit` (сортування `-updatedAt`);
   `HOME_CATEGORIES_WHERE` — `showOnHome: true` (сортування `order`); там же
-  `similarProductsWhere` для «Схожих товарів» (`product-and-cart.md`).
+  `similarProductsWhere` для «Схожих товарів» (`product-page.md`).
 - Ліміти — `HOME_LIMITS` у `src/config/home.ts`: категорії 8, хіти 8, бренди 12.
 - Запити беруть лише потрібні поля (`select` / `populate`); для фото в `populate` потрібен
   `filename` — без нього Payload не збирає `url` розміру. Поля картки товару — спільні
@@ -106,7 +107,7 @@ paths:
 - У шапці — `CartButton` (клієнтський): лічильник позицій і сума кошика з localStorage, посилання
   на `/cart`; до гідратації — порожній стан «Кошик». Серце веде на `/favorites`.
 - Layout містить `CartToast` — один тост «Додано в кошик» на сайт (`aria-live="polite"`, 4 с,
-  посилання «Перейти в кошик»). Кошик і обране — `product-and-cart.md`.
+  посилання «Перейти в кошик»). Кошик і обране — `cart.md`.
 - Увесь вміст `body` обгорнутий у `StaffProvider`; над `Header` — `StaffBar` (клієнтська смужка
   персоналу). Сервер сесію не читає — layout і сторінки однакові для всіх. Сторінки (головна,
   товар, категорія, тварина, текстові сторінки) рендерять маркер `StaffEditTarget` — `staff-access.md`.
@@ -173,7 +174,7 @@ paths:
   проживуть не довше години.
 - **Новий getter тегувати всіма колекціями, які він читає, включно з `populate`**
   (напр. `getHits` — `products`, `brands`, `animals`). Ключі: `home:*`, `site:*`
-  (`site.ts`), `catalog:*` (`catalog-pages.md`), `pages:*` (`text-pages.md`), `product:*` (`product-and-cart.md`), `np:*` (`nova-poshta.md`).
+  (`site.ts`), `catalog:*` (`catalog-pages.md`), `pages:*` (`text-pages.md`), `product:*` (`product-page.md`), `np:*` (`nova-poshta.md`).
 - **Технічний борг:** перехід на "use cache" + cacheTag, коли Payload офіційно підтримає
   cacheComponents, змінюється лише `src/lib/cache.ts`.
 
