@@ -31,9 +31,9 @@ describe("deriveProductFields", () => {
     expect(deriveProductFields(kg).minPriceKopiyky).toBe(18900);
     expect(isInStock(kg)).toBe(false);
     expect(isInStock({ ...kg, stockQuantity: 200 })).toBe(true);
-    // Без minGrams — мінімум за замовчуванням 100 г
-    expect(isInStock({ ...kg, minGrams: null, stockQuantity: 100 })).toBe(true);
-    expect(isInStock({ ...kg, minGrams: null, stockQuantity: 99 })).toBe(false);
+    // Без minGrams — мінімум за замовчуванням 50 г
+    expect(isInStock({ ...kg, minGrams: null, stockQuantity: 50 })).toBe(true);
+    expect(isInStock({ ...kg, minGrams: null, stockQuantity: 49 })).toBe(false);
     // Мінімум менше 50 г у БД (записаний повз валідацію) — однаково 50 г
     expect(isInStock({ ...kg, minGrams: 10, stockQuantity: 49 })).toBe(false);
     expect(isInStock({ ...kg, minGrams: 10, stockQuantity: 50 })).toBe(true);
@@ -57,7 +57,8 @@ describe("deriveProductFields", () => {
 });
 
 describe("effectiveMinGrams", () => {
-  it("значення товару; порожнє чи 0 — 100 г за замовчуванням", () => {
+  it("значення товару; порожнє чи 0 — 50 г за замовчуванням", () => {
+    expect(DEFAULT_MIN_GRAMS).toBe(50);
     expect(effectiveMinGrams(200)).toBe(200);
     expect(effectiveMinGrams(50)).toBe(50);
     expect(effectiveMinGrams(null)).toBe(DEFAULT_MIN_GRAMS);

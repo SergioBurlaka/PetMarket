@@ -54,7 +54,7 @@ describe("offersFromProducts", () => {
   });
 
   it("на вагу: типові мінімум і крок", () => {
-    expect(offersFromProducts([weight]).get("PM-0005")).toMatchObject({ unit: "kg", minGrams: 100, stepGrams: 10 });
+    expect(offersFromProducts([weight]).get("PM-0005")).toMatchObject({ unit: "kg", minGrams: 50, stepGrams: 10 });
   });
 });
 
@@ -69,8 +69,11 @@ describe("quoteLines", () => {
   });
 
   it("на вагу в наявності, якщо вистачає на мінімум", () => {
-    const low = offersFromProducts([{ ...weight, stockQuantity: 90 }]);
+    // Мінімум за замовчуванням — 50 г
+    const low = offersFromProducts([{ ...weight, stockQuantity: 49 }]);
     expect(quoteLines(["PM-0005"], low)[0]).toMatchObject({ inStock: false });
+    const enough = offersFromProducts([{ ...weight, stockQuantity: 50 }]);
+    expect(quoteLines(["PM-0005"], enough)[0]).toMatchObject({ inStock: true });
   });
 
   it("невідомий артикул — unavailable", () => {

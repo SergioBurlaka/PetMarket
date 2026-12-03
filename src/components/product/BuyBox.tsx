@@ -12,8 +12,8 @@ import type { CartItem } from "@/lib/cart/cart";
 import { MAX_QUANTITY } from "@/lib/cart/cart";
 import { addToCart } from "@/lib/cart/store";
 import { bindUnits, formatPrice } from "@/lib/format";
-import type { Pack, ProductPageView, Sale } from "@/lib/productPage";
-import { formatUnitPrice, formatWeight, normalizeGrams, weightTotalKopiyky } from "@/lib/weight";
+import type { Pack, ProductPageView } from "@/lib/productPage";
+import { formatUnitPrice, formatWeight, startWeight, weightTotalKopiyky } from "@/lib/weight";
 
 import { FavoriteButton } from "../FavoriteButton";
 import { Icon } from "../Icon";
@@ -29,9 +29,6 @@ type BuyBoxProps = {
   initialPackSku: string | null;
 };
 
-/** Типова вага для старту: 500 г, якщо це дозволено правилами товару, інакше мінімум */
-const startGrams = (sale: Extract<Sale, { kind: "weight" }>) => normalizeGrams(Math.max(500, sale.minGrams), sale);
-
 export function BuyBox({ product, image, initialPackSku }: BuyBoxProps) {
   const { sale } = product;
 
@@ -40,7 +37,7 @@ export function BuyBox({ product, image, initialPackSku }: BuyBoxProps) {
   const pack: Pack | null = packs.find((p) => p.sku === packSku) ?? packs[0] ?? null;
 
   const [quantity, setQuantity] = useState(1);
-  const [grams, setGrams] = useState(sale.kind === "weight" ? startGrams(sale) : 0);
+  const [grams, setGrams] = useState(sale.kind === "weight" ? startWeight(sale) : 0);
 
   // Те, що показується зараз: обране фасування або сам товар
   const current =

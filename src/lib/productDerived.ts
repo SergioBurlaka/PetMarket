@@ -2,7 +2,7 @@
 // щоб каталог міг фільтрувати й сортувати за ними прямо в SQL (див. хук products beforeChange).
 
 /** Мінімум для товару на вагу, якщо в товарі не задано (як defaultValue поля minGrams) */
-export const DEFAULT_MIN_GRAMS = 100;
+export const DEFAULT_MIN_GRAMS = 50;
 /** Нижня межа мінімуму: менше 50 г не продаємо, навіть якщо в товарі записано менше (поле має min теж) */
 export const MIN_WEIGHT_GRAMS = 50;
 

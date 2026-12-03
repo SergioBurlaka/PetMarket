@@ -156,7 +156,6 @@ export const products: ProductSeed[] = [
     unit: "kg",
     priceKopiyky: 18900,
     stockQuantity: 25000,
-    minGrams: 200,
     stepGrams: 10,
     badges: ["hit"],
     composition: "Курка, рис, кукурудза, жир птиці, вітаміни та мінерали.",
@@ -277,7 +276,6 @@ export const products: ProductSeed[] = [
     unit: "kg",
     priceKopiyky: 18600,
     stockQuantity: 12000,
-    minGrams: 200,
     stepGrams: 10,
   },
   {
@@ -306,7 +304,6 @@ export const products: ProductSeed[] = [
     unit: "kg",
     priceKopiyky: 9900,
     stockQuantity: 50,
-    minGrams: 500,
     stepGrams: 10,
   },
   { title: "Корм для хвилястих папуг з фруктами, 1 кг", sku: "PM-0034", category: "food", animals: ["parrot"], priceKopiyky: 13900, stockQuantity: 14 },

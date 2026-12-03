@@ -76,7 +76,7 @@ describe("productSale", () => {
 
   it("на вагу: мінімум і крок за замовчуванням — 100 г і 10 г", () => {
     const sale = productSale({ ...base, unit: "kg", priceKopiyky: 21900, stockQuantity: 5000 });
-    expect(sale).toMatchObject({ kind: "weight", priceKopiyky: 21900, minGrams: 100, stepGrams: 10, inStock: true });
+    expect(sale).toMatchObject({ kind: "weight", priceKopiyky: 21900, minGrams: 50, stepGrams: 10, inStock: true });
   });
 
   it("на вагу: залишку менше за мінімум — під замовлення", () => {
