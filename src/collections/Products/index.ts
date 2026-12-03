@@ -177,7 +177,11 @@ export const Products: CollectionConfig = {
         { label: "Новинка", value: "new" },
         { label: "Акція", value: "promo" },
       ],
-      admin: { position: "sidebar" },
+      admin: {
+        position: "sidebar",
+        // Головна показує хіти лише повними рядами (trimToFullRows): 7 хітів → видно 4
+        description: "На головній хіти показуються рядами по 4 — відмічайте 4 або 8 товарів",
+      },
     },
     {
       name: "promoLabel",
