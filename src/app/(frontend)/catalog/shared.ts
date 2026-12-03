@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { type CatalogFilters, parseCatalogParams, type RawSearchParams } from "@/lib/catalog/params";
 import { catalogSeo } from "@/lib/catalog/seo";
 import { type CatalogData, getAnimalOptions, getBrandOptions } from "@/lib/queries/catalog";
+import { pageRobots } from "@/lib/seo/indexing";
 
 export type SearchParamsProp = { searchParams: Promise<RawSearchParams> };
 
@@ -40,6 +41,6 @@ export function catalogMetadata(input: { name: string; basePath: string; filters
     title: seo.title,
     description: seo.description,
     alternates: { canonical: seo.canonical },
-    ...(seo.index ? {} : { robots: { index: false, follow: true } }),
+    ...(seo.index ? {} : { robots: pageRobots({ index: false, follow: true }) }),
   };
 }

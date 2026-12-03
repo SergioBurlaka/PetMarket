@@ -8,6 +8,7 @@ import { Footer } from "@/components/Sections";
 import { StaffBar } from "@/components/staff/StaffBar";
 import { StaffProvider } from "@/components/staff/StaffContext";
 import { getSiteChrome } from "@/lib/queries/site";
+import { CLOSED_ROBOTS, siteIndexing } from "@/lib/seo/indexing";
 import { SITE_URL } from "@/lib/siteUrl";
 
 import "./globals.css";
@@ -18,13 +19,20 @@ const onest = Onest({
   weight: ["400", "500", "600", "700", "800"],
 });
 
-export const metadata: Metadata = {
-  // Відносні canonical і посилання в метаданих стають абсолютними від адреси сайту
-  metadataBase: new URL(SITE_URL),
-  title: "My Pets Shop — зоомагазин у Запоріжжі",
-  description:
-    "Корми, смаколики, одяг і аксесуари для собак, котів, папуг, гризунів і рибок. Самовивіз з 3 магазинів у Запоріжжі та доставка Новою Поштою.",
-};
+// Функція, а не об'єкт: SITE_INDEXING і GOOGLE_SITE_VERIFICATION читаються на запиті, а не під час build
+export function generateMetadata(): Metadata {
+  const googleVerification = process.env.GOOGLE_SITE_VERIFICATION?.trim();
+  return {
+    // Відносні canonical і посилання в метаданих стають абсолютними від адреси сайту
+    metadataBase: new URL(SITE_URL),
+    title: "My Pets Shop — зоомагазин у Запоріжжі",
+    description:
+      "Корми, смаколики, одяг і аксесуари для собак, котів, папуг, гризунів і рибок. Самовивіз з 3 магазинів у Запоріжжі та доставка Новою Поштою.",
+    // Індексація вимкнена — усі сторінки закриті; сторінки зі своїм robots закриваються через pageRobots
+    ...(siteIndexing() ? {} : { robots: CLOSED_ROBOTS }),
+    ...(googleVerification ? { verification: { google: googleVerification } } : {}),
+  };
+}
 
 export default async function RootLayout({
   children,

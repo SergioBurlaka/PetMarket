@@ -9,6 +9,7 @@ import { queryTitle, skuRedirect } from "@/lib/catalog/search";
 import { getCatalogData, getSkuIndex } from "@/lib/queries/catalog";
 import { getQuickCategories } from "@/lib/queries/home";
 import { getSite } from "@/lib/queries/site";
+import { pageRobots } from "@/lib/seo/indexing";
 
 import { assertPageExists, readFilters, type SearchParamsProp } from "../catalog/shared";
 
@@ -17,7 +18,7 @@ export async function generateMetadata({ searchParams }: SearchParamsProp): Prom
   await connection();
   const { q } = await readFilters(searchParams, { withQuery: true });
   // Результати пошуку не індексуються (нескінченно багато адрес), посилання з них — так; без canonical
-  return { title: `Пошук: ${queryTitle(q ?? "")} | My Pets Shop`, robots: { index: false, follow: true } };
+  return { title: `Пошук: ${queryTitle(q ?? "")} | My Pets Shop`, robots: pageRobots({ index: false, follow: true }) };
 }
 
 /**
