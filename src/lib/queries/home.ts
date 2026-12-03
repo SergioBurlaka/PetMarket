@@ -30,6 +30,8 @@ export type BrandView = {
 export type HomeData = {
   promos: SiteView["promos"];
   instagram: SiteView["instagram"];
+  /** Загальний телефон — для JSON-LD організації й магазинів */
+  phone: SiteView["phone"];
   animals: NavTile[];
   categories: NavTile[];
   hits: { products: ProductCardView[]; filters: HitFilter[] };
@@ -132,6 +134,7 @@ export async function getHomeData(): Promise<HomeData> {
   return {
     promos: site.promos,
     instagram: site.instagram,
+    phone: site.phone,
     animals: animals.map((a, i) => ({
       id: a.id,
       label: a.name,

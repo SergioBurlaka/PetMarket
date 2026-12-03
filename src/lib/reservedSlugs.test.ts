@@ -4,10 +4,10 @@ import { isReservedSlug, RESERVED_TOP_LEVEL_SLUGS } from "./reservedSlugs";
 
 describe("isReservedSlug", () => {
   it("містить сторінки сайту й службові файли", () => {
-    for (const slug of ["catalog", "product", "cart", "checkout", "admin", "api", "favicon", "icon", "manifest", "robots", "sitemap"]) {
+    for (const slug of ["catalog", "product", "cart", "checkout", "admin", "api", "favicon", "icon", "manifest", "robots", "sitemap", "opengraph-image"]) {
       expect(isReservedSlug(slug)).toBe(true);
     }
-    expect(RESERVED_TOP_LEVEL_SLUGS).toHaveLength(21);
+    expect(RESERVED_TOP_LEVEL_SLUGS).toHaveLength(22);
   });
 
   it("містить сторінки, на які вже ведуть посилання з шапки й підвалу", () => {

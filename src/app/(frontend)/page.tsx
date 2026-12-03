@@ -1,21 +1,39 @@
+import type { Metadata } from "next";
 import { connection } from "next/server";
 
 import { BestSellers } from "@/components/BestSellers";
 import { CategorySidebar } from "@/components/CategorySidebar";
 import { Hero } from "@/components/Hero";
+import { JsonLd } from "@/components/JsonLd";
 import { Benefits, Brands, Instagram, Stores } from "@/components/Sections";
 import { StaffEditTarget } from "@/components/staff/StaffContext";
 import { getHomeData } from "@/lib/queries/home";
+import { pageOpenGraph, SITE_DESCRIPTION, SITE_TITLE } from "@/lib/seo/metadata";
+import { organizationJsonLd, petStoreJsonLd } from "@/lib/seo/structuredData";
+import { absoluteUrl } from "@/lib/siteUrl";
 import { adminEditUrl } from "@/lib/staff";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+  openGraph: pageOpenGraph({ title: SITE_TITLE, description: SITE_DESCRIPTION, url: "/" }),
+};
 
 export default async function Home() {
   // Динамічний рендер: сторінка не пре-рендериться на build (тож build не ходить у БД),
   // а дані на запиті беруться з кешу (src/lib/cache.ts), який скидають хуки Payload
   await connection();
-  const { promos, instagram, animals, categories, hits, stores, brands } = await getHomeData();
+  const { promos, instagram, phone, animals, categories, hits, stores, brands } = await getHomeData();
+  const sitePhone = phone?.e164 ?? null;
 
   return (
     <main className="mx-auto max-w-[1360px] px-4 sm:px-6">
+      {/* Пошуковикам: магазин як організація і його точки в Запоріжжі */}
+      <JsonLd
+        data={[
+          organizationJsonLd({ phone: sitePhone, instagramUrl: instagram?.url ?? null }, absoluteUrl),
+          ...stores.map((s) => petStoreJsonLd(s, sitePhone, absoluteUrl)),
+        ]}
+      />
       <StaffEditTarget href={adminEditUrl("home")} label="налаштування головної" />
       <div className="flex flex-col gap-6 lg:flex-row lg:items-stretch">
         <CategorySidebar animals={animals} />

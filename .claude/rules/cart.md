@@ -61,7 +61,8 @@ UI — `docs/design-system.md`.
 
 ## Сторінка `/cart` ← `src/app/(frontend)/cart/page.tsx`, `src/components/cart/`
 
-- Сервер не читає Payload; `noindex, follow`. Крихти «Головна → Кошик».
+- Сервер не читає Payload; `robots` — `pageRobots({ index: false, follow: true })`, свій `openGraph`
+  (`seo.md`). Крихти «Головна → Кошик».
 - `CartView`: до гідратації — «Завантажуємо кошик…»; порожній — `EmptyCart` (кнопка «До каталогу»).
   Рядки — `CartLine`: фото, бренд (з `useCartQuote`), назва-посилання (`/product/{slug}`, для
   фасування — `?pack={sku}`), ціна за одиницю, бейджі «Немає в продажу» / «Ціну оновлено: було …» /

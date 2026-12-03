@@ -7,18 +7,29 @@ import { getPayload } from "payload";
 import { cached, TAGS } from "@/lib/cache";
 import { commonHours, instagramHandle, storeRouteUrl, telHref } from "@/lib/homeView";
 import type { Seller } from "@/lib/pages";
-import { formatPhone } from "@/lib/phone";
+import { formatPhone, normalizePhone } from "@/lib/phone";
 
 export type SiteView = {
   topBarText: string | null;
-  phone: { label: string; href: string } | null;
+  /** label — «+380 96 179 33 26», href — tel:, e164 — «+380961793326» (JSON-LD) */
+  phone: { label: string; href: string; e164: string } | null;
   instagram: { url: string; handle: string } | null;
   promos: { label: string; badge: string | null; accent: "navy" | "coral" }[];
   /** Реквізити продавця: оферта, політика конфіденційності, підвал */
   seller: Seller;
 };
 
-export type StoreView = { id: string; address: string; note: string | null; hours: string | null; routeUrl: string };
+export type StoreView = {
+  id: string;
+  address: string;
+  note: string | null;
+  hours: string | null;
+  routeUrl: string;
+  /** Телефон магазину «+380…»; не задано чи не розпізнано — null (JSON-LD бере загальний) */
+  phone: string | null;
+  /** Координати для JSON-LD; задано не обидві — null */
+  geo: { lat: number; lng: number } | null;
+};
 
 export type AnimalView = { id: string; slug: string; name: string; icon: string | null | undefined };
 
@@ -41,10 +52,11 @@ export const getSite = cached(
     // Показуємо «+380 96 179 33 26» незалежно від того, як номер записали в адмінці; tel: — без пробілів
     const phoneHref = telHref(settings.phone);
     const phoneLabel = formatPhone(settings.phone);
+    const phoneE164 = normalizePhone(settings.phone);
     const handle = instagramHandle(settings.instagramUrl);
     return {
       topBarText: settings.topBarText?.trim() || null,
-      phone: phoneHref && phoneLabel ? { label: phoneLabel, href: phoneHref } : null,
+      phone: phoneHref && phoneLabel && phoneE164 ? { label: phoneLabel, href: phoneHref, e164: phoneE164 } : null,
       instagram: handle && settings.instagramUrl ? { url: settings.instagramUrl, handle } : null,
       promos: (settings.weeklyPromos ?? []).map((p) => ({
         label: p.label,
@@ -71,7 +83,7 @@ export const getStores = cached(
       sort: "order",
       pagination: false,
       depth: 0,
-      select: { address: true, note: true, hours: true, lat: true, lng: true },
+      select: { address: true, note: true, hours: true, phone: true, lat: true, lng: true },
       ...AS_VISITOR,
     });
     return docs.map((s) => ({
@@ -80,6 +92,8 @@ export const getStores = cached(
       note: s.note?.trim() || null,
       hours: s.hours?.trim() || null,
       routeUrl: storeRouteUrl(s),
+      phone: normalizePhone(s.phone),
+      geo: typeof s.lat === "number" && typeof s.lng === "number" ? { lat: s.lat, lng: s.lng } : null,
     }));
   },
   [TAGS.stores],

@@ -7,11 +7,15 @@ import { connection } from "next/server";
 
 import { Breadcrumbs } from "@/components/catalog/Breadcrumbs";
 import { Icon } from "@/components/Icon";
+import { JsonLd } from "@/components/JsonLd";
 import { Stores } from "@/components/Sections";
 import { StaffEditTarget } from "@/components/staff/StaffContext";
 import { formatUpdatedAt, LEGAL_PAGES, type PageSlug, sellerRows } from "@/lib/pages";
 import { getPage } from "@/lib/queries/pages";
 import { getSite, getStores, type SiteView } from "@/lib/queries/site";
+import { pageOpenGraph } from "@/lib/seo/metadata";
+import { petStoreJsonLd } from "@/lib/seo/structuredData";
+import { absoluteUrl } from "@/lib/siteUrl";
 import { adminEditUrl } from "@/lib/staff";
 
 import { RichTextContent } from "./RichTextContent";
@@ -34,7 +38,7 @@ export async function textPageMetadata(slug: PageSlug): Promise<Metadata> {
     title,
     description,
     alternates: { canonical: `/${slug}` },
-    openGraph: { type: "website", title, description, url: `/${slug}` },
+    openGraph: pageOpenGraph({ title, description, url: `/${slug}` }),
   };
 }
 
@@ -111,6 +115,10 @@ export async function TextPage({ slug }: { slug: PageSlug }) {
 
   return (
     <main className="mx-auto max-w-[1360px] px-4 pb-16 sm:px-6">
+      {/* «Про нас» — пошуковикам точки магазину (організація — на головній) */}
+      {slug === "about" && stores.length > 0 && (
+        <JsonLd data={stores.map((s) => petStoreJsonLd(s, site.phone?.e164 ?? null, absoluteUrl))} />
+      )}
       <StaffEditTarget href={adminEditUrl("page", page.id)} label="сторінку" />
       <Breadcrumbs
         items={[

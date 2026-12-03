@@ -22,6 +22,7 @@ export const RESERVED_TOP_LEVEL_SLUGS = [
   "favicon",
   "icon",
   "manifest",
+  "opengraph-image",
   "np",
 ] as const;
 

@@ -188,6 +188,44 @@ describe("productJsonLd", () => {
     // Без фото поля image немає зовсім (порожній масив — помилка для Rich Results)
     expect(ld).not.toHaveProperty("image");
   });
+
+  it("поштучно із залишком — Offer, InStock, ціна в гривнях, url — canonical без ?pack", () => {
+    const ld = productJsonLd(toProductPage(base), abs);
+    expect(ld.offers).toEqual({
+      "@type": "Offer",
+      priceCurrency: "UAH",
+      price: "129.50",
+      availability: "https://schema.org/InStock",
+      url: "https://shop.test/product/sukhyi-korm",
+    });
+  });
+
+  it("фасування без залишку в жодному — PreOrder (OutOfStock не буває: замовити можна будь-що)", () => {
+    const outOfStock = packs!.map((p) => ({ ...p, stockQuantity: 0 }));
+    const ld = productJsonLd(toProductPage({ ...base, variants: outOfStock }), abs);
+    expect(ld.offers).toMatchObject({ "@type": "AggregateOffer", availability: "https://schema.org/PreOrder" });
+  });
+
+  it("на вагу — Offer з ціною за 1 кг (UnitPriceSpecification, KGM); наявність — від мінімальної ваги", () => {
+    const weight = { ...base, unit: "kg" as const, priceKopiyky: 9900, stockQuantity: 50, minGrams: null, stepGrams: 10 };
+    expect(productJsonLd(toProductPage(weight), abs).offers).toEqual({
+      "@type": "Offer",
+      priceCurrency: "UAH",
+      price: "99.00",
+      availability: "https://schema.org/InStock",
+      url: "https://shop.test/product/sukhyi-korm",
+      priceSpecification: {
+        "@type": "UnitPriceSpecification",
+        price: "99.00",
+        priceCurrency: "UAH",
+        referenceQuantity: { "@type": "QuantitativeValue", value: 1, unitCode: "KGM" },
+      },
+    });
+    // Менше за мінімум (50 г) — під замовлення
+    expect(productJsonLd(toProductPage({ ...weight, stockQuantity: 40 }), abs).offers).toMatchObject({
+      availability: "https://schema.org/PreOrder",
+    });
+  });
 });
 
 describe("pickSimilar", () => {

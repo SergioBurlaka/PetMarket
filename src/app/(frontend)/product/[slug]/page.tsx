@@ -6,6 +6,7 @@ import { connection } from "next/server";
 
 import { Breadcrumbs, type Crumb } from "@/components/catalog/Breadcrumbs";
 import { Icon } from "@/components/Icon";
+import { JsonLd } from "@/components/JsonLd";
 import { ProductCard } from "@/components/ProductCard";
 import { BuyBox } from "@/components/product/BuyBox";
 import { ProductGallery } from "@/components/product/ProductGallery";
@@ -19,6 +20,7 @@ import { productJsonLd, type ProductPageView, productSeo, selectPack } from "@/l
 import { getCategoryTree } from "@/lib/queries/catalog";
 import { getProductBySlug, getSimilarProducts } from "@/lib/queries/product";
 import { getSite } from "@/lib/queries/site";
+import { pageOpenGraph } from "@/lib/seo/metadata";
 import { absoluteUrl } from "@/lib/siteUrl";
 import { adminEditUrl } from "@/lib/staff";
 
@@ -37,13 +39,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description: seo.description,
     // canonical без ?pack: усі фасування — одна сторінка
     alternates: { canonical: product.href },
-    openGraph: {
-      type: "website",
+    // Є фото — картка з фото товару; нема — загальна картинка сайту
+    openGraph: pageOpenGraph({
       title: seo.title,
       description: seo.description,
       url: product.href,
-      ...(image ? { images: [{ url: image.url, width: image.width, height: image.height }] } : {}),
-    },
+      image: image ? { url: image.url, width: image.width, height: image.height, alt: product.title } : null,
+    }),
   };
 }
 
@@ -110,11 +112,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
   return (
     // pb-16 — відступ перед підвалом, як у каталозі
     <main className="mx-auto max-w-[1360px] px-4 pb-16 sm:px-6">
-      <script
-        type="application/ld+json"
-        // «<» екрануємо, щоб назва товару не могла закрити тег script
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
-      />
+      <JsonLd data={jsonLd} />
       <StaffEditTarget href={adminEditUrl("product", product.id)} label="товар" />
       <Breadcrumbs items={crumbs} />
 

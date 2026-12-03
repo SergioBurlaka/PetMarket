@@ -71,6 +71,8 @@ _Оновлено: 2026-12-01. Джерело: чат claude.ai (проєкт «
 
 **Адмінка Payload** (сторінки входу, логотип, `BackToSite`) Tailwind не підключає: у ній — дзеркало токенів `--mps-<токен>` на початку `src/app/(payload)/custom.scss` (hex лише там, далі `var(--mps-…)`), плюс `--mps-white` і тіні `--mps-shadow-card` (картка, `0 12px 40px` navy 10%) / `--mps-shadow-pill` (пігулка, `0 2px 10px` navy 6%). **Змінюєш токен у `globals.css` — зміни й `--mps-*` у `custom.scss`.**
 
+**Картинка для соцмереж** (`src/app/opengraph-image.tsx`, 1200×630) CSS-змінних не бачить: кольори — дзеркало токенів у `COLORS` (pink, pink-soft, navy, coral, ink, white), шрифт — статичні TTF Onest 500/700/800 з `src/assets/fonts/`. **Змінюєш ці токени — зміни й `COLORS`.**
+
 ## Типографіка
 - Шрифт: **Onest** 400–800 (кирилиця), підключено через `next/font`; в адмінці — `@import` Google Fonts у `custom.scss` (ті самі ваги).
 - Заголовок сторінки (H1): 40px / 700, letter-spacing −0.5px; на банері — 50px.

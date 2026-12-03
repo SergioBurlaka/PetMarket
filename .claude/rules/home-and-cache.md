@@ -26,15 +26,18 @@ paths:
   `getStores` (тег `stores`), `getAnimals` (усі тварини за `order` — меню, `/[animal]`,
   фільтр каталогу; тег `animals`).
 - `getSiteChrome()` — `site`, `stores`, `storesHours` (`commonHours`) для шапки й підвалу.
-- `site.phone` — `{ label, href }`: `label` — `formatPhone` («+380 96 179 33 26», `src/lib/phone.ts`),
-  `href` — `telHref` (`tel:+380961793326`); номер не розпізнано — `phone: null`.
+- `site.phone` — `{ label, href, e164 }`: `label` — `formatPhone` («+380 96 179 33 26», `src/lib/phone.ts`),
+  `href` — `telHref` (`tel:+380…`), `e164` — `normalizePhone` (JSON-LD); не розпізнано — `null`.
+- `StoreView` (`getStores`) має й `phone` (E.164 через `normalizePhone`, інакше `null`) і `geo`
+  (`{ lat, lng }`, лише коли задано обидва) — для JSON-LD `PetStore` (`seo.md`).
   Функції телефону (`formatPhone`, `normalizePhone`) — `shared-lib.md`.
 - Сайт читає дані як відвідувач: `overrideAccess: false` (константа `AS_VISITOR` тут же) —
   застосовуються доступи колекцій. Статус товару все одно фільтрується явно в `where`.
 
 ## Дані головної ← `src/lib/queries/home.ts`
 
-- `getHomeData()` паралельно збирає блоки: `promos` і `instagram` (з `getSite`), `animals`,
+- `getHomeData()` паралельно збирає блоки: `promos`, `instagram` і `phone` (з `getSite`; `phone` — для
+  JSON-LD), `animals`,
   `categories`, `hits`, `stores`, `brands`. Кожен блок — окремий кешований getter через
   Local API Payload.
 - Плитки категорій — `getQuickCategories()` (і в порожньому пошуку, `search.md`): повний шлях
@@ -90,7 +93,8 @@ paths:
 - Шапка (`Header`) і підвал (`Footer` з `Sections.tsx`) — у layout, дані — `getSiteChrome()`.
   Layout і головна викликають `await connection()` — рендер динамічний: не пре-рендериться
   на build (build без БД), дані на запиті беруться з кешу.
-- Layout задає `metadataBase` з `SITE_URL` (`catalog-pages.md`) і метадані за замовчуванням.
+- Layout (`generateMetadata`) задає `metadataBase` з `SITE_URL` (`catalog-pages.md`) і метадані за
+  замовчуванням; індексація, Open Graph, JSON-LD головної — `seo.md`.
 - Блоки з порожніми даними ховаються: хіти (`page.tsx`), промо й плитки категорій (`Hero`),
   магазини, бренди, Instagram (`Sections.tsx`), верхня смуга й телефон (`Header`).
 - `Stores` (`Sections.tsx`) має проп `title`: за замовчуванням «Наші магазини в Запоріжжі» (головна);
@@ -180,7 +184,7 @@ paths:
   проживуть не довше години.
 - **Новий getter тегувати всіма колекціями, які він читає, включно з `populate`**
   (напр. `getHits` — `products`, `brands`, `animals`). Ключі: `home:*`, `site:*`
-  (`site.ts`), `catalog:*` (`catalog-pages.md`), `pages:*` (`text-pages.md`), `product:*` (`product-page.md`), `np:*` (`nova-poshta.md`).
+  (`site.ts`), `catalog:*` (`catalog-pages.md`), `pages:*` (`text-pages.md`), `product:*` (`product-page.md`), `sitemap:*` (`seo.md`), `np:*` (`nova-poshta.md`).
 - **Технічний борг:** перехід на "use cache" + cacheTag, коли Payload офіційно підтримає
   cacheComponents, змінюється лише `src/lib/cache.ts`.
 
