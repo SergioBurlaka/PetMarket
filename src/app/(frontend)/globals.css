@@ -80,6 +80,8 @@ body {
   font-size: 16px;
   line-height: 1.65;
   color: var(--color-ink-soft);
+  /* Довгий URL чи email у тексті не має розтягувати колонку на мобільному */
+  overflow-wrap: anywhere;
 }
 .rich-text h2 {
   margin-top: 28px;

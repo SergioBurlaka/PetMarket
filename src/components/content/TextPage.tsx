@@ -76,9 +76,9 @@ function SellerBlock({ site }: { site: SiteView }) {
   if (rows.length === 0) return null;
   return (
     <section aria-labelledby="seller-title" className="mt-8 rounded-[20px] border border-line bg-mist p-6">
-      <h3 id="seller-title" className="mb-3 text-[19px] font-bold text-navy">
+      <h2 id="seller-title" className="mb-3 text-[19px] font-bold text-navy">
         Продавець
-      </h3>
+      </h2>
       <dl className="grid gap-x-6 gap-y-2 text-[15px] sm:grid-cols-[max-content_1fr]">
         {rows.map((row) => (
           <div key={row.label} className="contents">

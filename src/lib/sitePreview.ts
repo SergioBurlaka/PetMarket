@@ -2,6 +2,7 @@
 // Адмінка й сайт на одному домені — тож адреси відносні. null — Payload кнопку не показує.
 
 import { buildCategoryTree, categoryHref, type CategoryNode } from "./catalog/categoryTree";
+import { isPageSlug } from "./pages";
 
 type Doc = Record<string, unknown>;
 
@@ -24,6 +25,11 @@ export function productPreviewUrl(doc: Doc): string | null {
 export function animalPreviewUrl(doc: Doc): string | null {
   const slug = slugOf(doc);
   return slug ? `/${encodeURIComponent(slug)}` : null;
+}
+
+/** Текстова сторінка — /{slug}; лише п'ять відомих адрес, інша — null */
+export function pagePreviewUrl(doc: Doc): string | null {
+  return isPageSlug(doc.slug) ? `/${doc.slug}` : null;
 }
 
 /** Категорія — /catalog/{slug предків}/{slug}; categories — усі категорії (для шляху через батьків) */

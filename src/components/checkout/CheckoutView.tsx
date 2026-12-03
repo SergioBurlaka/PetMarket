@@ -282,13 +282,15 @@ function CheckoutForm({ stores, formToken, items, onPlaced }: CheckoutFormProps)
       <p className="text-[13px] leading-snug text-subtle">{checkoutTexts.confirmNote}</p>
       {/* Згода без галочки: оформлення = прийняття оферти. Нова вкладка — щоб не втратити заповнену форму */}
       <p className="text-center text-[13px] leading-snug text-subtle">
-        Підтверджуючи замовлення, ви погоджуєтеся з умовами{" "}
+        {checkoutTexts.consentBefore}{" "}
         <a href="/terms" target="_blank" rel="noopener" className="text-navy underline underline-offset-2 hover:text-coral-ink">
-          публічної оферти
+          {checkoutTexts.consentTermsLink}
+          <span className="sr-only">{checkoutTexts.newTabHint}</span>
         </a>{" "}
-        і{" "}
+        {checkoutTexts.consentAnd}{" "}
         <a href="/privacy" target="_blank" rel="noopener" className="text-navy underline underline-offset-2 hover:text-coral-ink">
-          політикою конфіденційності
+          {checkoutTexts.consentPrivacyLink}
+          <span className="sr-only">{checkoutTexts.newTabHint}</span>
         </a>
       </p>
     </>

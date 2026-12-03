@@ -15,6 +15,7 @@ import { anyone, isAdmin, isStaff } from "@/access";
 import { revalidateCollection } from "@/hooks/revalidate";
 import { TAGS } from "@/lib/cache";
 import { PAGE_LABELS } from "@/lib/pages";
+import { pagePreviewUrl } from "@/lib/sitePreview";
 
 /** Довжина опису для пошуковиків: довший Google обрізає */
 export const SEO_DESCRIPTION_MAX = 160;
@@ -45,7 +46,7 @@ export const Pages: CollectionConfig = {
     defaultColumns: ["title", "slug", "updatedAt"],
     group: "Сайт",
     // «Переглянути» — сторінка на сайті
-    preview: (doc) => (typeof doc.slug === "string" && doc.slug in PAGE_LABELS ? `/${doc.slug}` : null),
+    preview: (doc) => pagePreviewUrl(doc),
   },
   defaultSort: "slug",
   access: { read: anyone, update: isStaff, create: isAdmin, delete: isAdmin },
