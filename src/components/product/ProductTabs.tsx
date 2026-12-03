@@ -3,7 +3,7 @@
 // Вкладки «Опис / Склад / Доставка і оплата» (шаблон WAI-ARIA Tabs, ←/→, Home/End).
 // Усі панелі є в HTML з сервера (неактивні — hidden), тож опис бачать пошуковики й без JS.
 
-import { type KeyboardEvent, type ReactNode, useId, useRef, useState } from "react";
+import { type KeyboardEvent, type ReactNode, useId, useLayoutEffect, useRef, useState } from "react";
 
 export type ProductTab = { id: string; label: string; content: ReactNode };
 
@@ -11,15 +11,24 @@ export function ProductTabs({ tabs }: { tabs: ProductTab[] }) {
   const baseId = useId();
   const [active, setActive] = useState(0);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
+  // Перемкнули з клавіатури — після рендеру докрутити ряд до активної вкладки
+  const scrollToActive = useRef(false);
+
+  // Після рендеру, а не одразу в focusTab: активна вкладка жирна й ширша на кілька px —
+  // прокрутка до перемальовки не довела б ряд до її правого краю
+  useLayoutEffect(() => {
+    if (!scrollToActive.current) return;
+    scrollToActive.current = false;
+    // На вузькому екрані ряд прокручується: вкладка, обрізана краєм, має з'явитися цілком.
+    // block: "nearest" — сторінка вертикально не стрибає
+    buttons.current[active]?.scrollIntoView({ inline: "nearest", block: "nearest" });
+  }, [active]);
 
   const focusTab = (index: number) => {
     const next = (index + tabs.length) % tabs.length;
+    scrollToActive.current = true;
     setActive(next);
-    const button = buttons.current[next];
-    button?.focus();
-    // На вузькому екрані ряд прокручується: вкладка, обрізана краєм, має з'явитися цілком.
-    // block: "nearest" — сторінка вертикально не стрибає
-    button?.scrollIntoView({ inline: "nearest", block: "nearest" });
+    buttons.current[next]?.focus();
   };
 
   const onKeyDown = (e: KeyboardEvent) => {
