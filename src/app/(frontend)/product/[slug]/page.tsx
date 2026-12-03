@@ -6,6 +6,7 @@ import { connection } from "next/server";
 
 import { Breadcrumbs, type Crumb } from "@/components/catalog/Breadcrumbs";
 import { Icon } from "@/components/Icon";
+import { JsonLd } from "@/components/JsonLd";
 import { ProductCard } from "@/components/ProductCard";
 import { BuyBox } from "@/components/product/BuyBox";
 import { ProductGallery } from "@/components/product/ProductGallery";
@@ -110,11 +111,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
   return (
     // pb-16 — відступ перед підвалом, як у каталозі
     <main className="mx-auto max-w-[1360px] px-4 pb-16 sm:px-6">
-      <script
-        type="application/ld+json"
-        // «<» екрануємо, щоб назва товару не могла закрити тег script
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
-      />
+      <JsonLd data={jsonLd} />
       <StaffEditTarget href={adminEditUrl("product", product.id)} label="товар" />
       <Breadcrumbs items={crumbs} />
 

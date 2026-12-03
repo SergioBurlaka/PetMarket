@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { JsonLd } from "@/components/JsonLd";
 import { absoluteUrl } from "@/lib/siteUrl";
 
 export type Crumb = { name: string; href: string };
@@ -14,11 +15,7 @@ export function Breadcrumbs({ items }: { items: Crumb[] }) {
 
   return (
     <nav aria-label="Хлібні крихти" className="pb-2 pt-5 text-sm">
-      <script
-        type="application/ld+json"
-        // «<» екрануємо, щоб назва категорії не могла закрити тег script
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
-      />
+      <JsonLd data={jsonLd} />
       <ol className="flex flex-wrap items-center gap-2">
         {items.map((item, i) => {
           const isLast = i === items.length - 1;
