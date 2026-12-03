@@ -25,8 +25,16 @@ export default buildConfig({
     user: Users.slug,
     importMap: { baseDir: path.resolve(dirname) },
     components: {
+      // Бренд магазину замість Payload: логотип на сторінці входу, лапка в шапці адмінки
+      graphics: {
+        Logo: "@/components/admin/AdminLogo",
+        Icon: "@/components/admin/AdminIcon",
+      },
+      // Сторінка входу: заголовок над полями; під формою — шлях на сайт і копірайт.
+      // Вигляд сторінок входу — src/app/(payload)/custom.scss
+      beforeLogin: ["@/components/admin/LoginIntro"],
       // Шлях назад на сайт: під формою входу й внизу бічного меню (над кнопкою виходу)
-      afterLogin: ["@/components/admin/BackToSite"],
+      afterLogin: ["@/components/admin/BackToSite", "@/components/admin/LoginFooter"],
       afterNavLinks: [{ path: "@/components/admin/BackToSite", clientProps: { variant: "nav" } }],
     },
     meta: {

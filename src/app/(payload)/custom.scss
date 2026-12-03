@@ -1,1 +1,24 @@
-/* Стилі адмінки Payload. Порожньо: дизайн-токени сайту сюди не тягнемо. */
+/* Стилі адмінки Payload.
+   Tailwind в адмінку не підключаємо: бренд магазину — через змінні --mps-* нижче.
+   CSS Payload лежить у @layer payload-default, а цей файл — поза шарами, тож наші правила
+   перемагають Payload без !important і без підвищення специфічності. */
+
+/* Дзеркало токенів з src/app/(frontend)/globals.css (@theme) — змінювати разом.
+   Hex — лише тут; далі в адмінці тільки var(--mps-…). */
+:root {
+  --mps-ink: #1b1b1f;
+  --mps-muted: #4a4e5e;
+  --mps-navy: #1f3470;
+  --mps-navy-line: #34488a;
+  --mps-pink: #f9d3e3;
+  --mps-lavender: #e4ddf7;
+  --mps-lavender-line: #cfc5ea;
+  --mps-coral: #e8502e;
+  --mps-mist: #faf8fc;
+  --mps-mist-strong: #f4f1f8;
+  --mps-line: #eeeaf2;
+  --mps-error-soft: #fff6f3;
+  --mps-error-line: #f3c2b3;
+  --mps-error-ink: #8a2a12;
+  --mps-white: #fff;
+}
