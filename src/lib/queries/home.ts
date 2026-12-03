@@ -109,13 +109,21 @@ const getBrands = cached(
   "home:brands",
 );
 
+/**
+ * Швидкі категорії (позначені «на головній») з повним шляхом (/catalog/litter/silica) —
+ * плиткою може бути й підкатегорія. Головна й «нічого не знайдено» в пошуку.
+ */
+export async function getQuickCategories(): Promise<NavTile[]> {
+  const [categories, tree] = await Promise.all([getCategories(), getCategoryTree()]);
+  return categories.map((c) => ({ ...c, href: categoryHref(tree, Number(c.id)) }));
+}
+
 /** Усі дані головної паралельними запитами */
 export async function getHomeData(): Promise<HomeData> {
-  const [site, animals, categories, tree, hits, stores, brands] = await Promise.all([
+  const [site, animals, categories, hits, stores, brands] = await Promise.all([
     getSite(),
     getAnimals(),
-    getCategories(),
-    getCategoryTree(),
+    getQuickCategories(),
     getHits(),
     getStores(),
     getBrands(),
@@ -131,8 +139,7 @@ export async function getHomeData(): Promise<HomeData> {
       icon: iconOr(a.icon, "star"),
       tone: toneAt(i),
     })),
-    // Повний шлях категорії (/catalog/litter/silica) — плиткою може бути й підкатегорія
-    categories: categories.map((c) => ({ ...c, href: categoryHref(tree, Number(c.id)) })),
+    categories,
     hits: { products: hits, filters: hitFilters(animals, hits, hitFilterLabels) },
     stores,
     brands,

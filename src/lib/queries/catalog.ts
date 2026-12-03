@@ -8,6 +8,7 @@ import { cached, TAGS } from "@/lib/cache";
 import { buildCategoryTree, type CategoryNode, type CategoryTree } from "@/lib/catalog/categoryTree";
 import { animalFacet, brandFacet, childrenWithProducts, type FacetOption, type FacetRow, type Option } from "@/lib/catalog/facets";
 import type { CatalogFilters } from "@/lib/catalog/params";
+import { buildSkuIndex, type SkuIndex } from "@/lib/catalog/search";
 import { buildProductsWhere, catalogSort } from "@/lib/catalog/where";
 import { type ProductCardView, toProductCard } from "@/lib/productView";
 
@@ -110,12 +111,12 @@ const cachedProductsPage = cached(loadProductsPage, PRODUCT_TAGS, "catalog:produ
 const cachedFacetRows = cached(loadFacetRows, PRODUCT_TAGS, "catalog:facets");
 
 /**
- * Ціна в URL — довільне число: кешувати кожну комбінацію означало б безмежно рости кешу на диску
- * від простого перебору ?price_from=1..N. Тож запити з ціною йдуть у БД напряму, решта — з кешу
- * (набір інших фільтрів скінченний: відомі тварини, бренди, сортування).
+ * Ціна й пошуковий запит в URL — довільні: кешувати кожну комбінацію означало б безмежно рости
+ * кешу на диску від простого перебору ?price_from=1..N чи ?q=…. Тож такі запити йдуть у БД
+ * напряму, решта — з кешу (набір інших фільтрів скінченний: відомі тварини, бренди, сортування).
  */
 const byCacheability = (filters: CatalogFilters) =>
-  filters.priceFrom === null && filters.priceTo === null
+  filters.priceFrom === null && filters.priceTo === null && filters.q === null
     ? { productsPage: cachedProductsPage, facetRows: cachedFacetRows }
     : { productsPage: loadProductsPage, facetRows: loadFacetRows };
 
@@ -169,3 +170,24 @@ export async function getCatalogData(scope: CatalogScope, filters: CatalogFilter
     subcategories: childrenWithProducts(tree, scope.category?.id ?? null, presenceRows),
   };
 }
+
+/**
+ * Артикули опублікованих товарів і фасувань → товар: точний артикул у пошуку відкриває товар.
+ * Товарів сотні — індекс цілком у кеші дешевший за запит з нормалізацією артикула в SQL.
+ */
+export const getSkuIndex = cached(
+  async (): Promise<SkuIndex> => {
+    const payload = await getPayload({ config });
+    const { docs } = await payload.find({
+      collection: "products",
+      where: PUBLISHED,
+      pagination: false,
+      depth: 0,
+      select: { slug: true, sku: true, variants: { sku: true } },
+      ...AS_VISITOR,
+    });
+    return buildSkuIndex(docs);
+  },
+  [TAGS.products],
+  "catalog:sku-index",
+);

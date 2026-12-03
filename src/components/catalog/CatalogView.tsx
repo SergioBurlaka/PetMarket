@@ -1,6 +1,6 @@
 // Сторінка каталогу (макет #artboard-Catalog): хлібні крихти, заголовок з кількістю,
 // навігація підкатегорій, фільтри зліва, активні фільтри + сортування, сітка, пагінація, порожній стан.
-// Спільна для /catalog, /catalog/[...slug] і /[animal].
+// Спільна для /catalog, /catalog/[...slug], /[animal] і пошуку /search.
 
 import Link from "next/link";
 
@@ -20,27 +20,41 @@ import { ActiveFilters, Pagination } from "./ResultsNav";
 import { SortSelect } from "./SortSelect";
 
 type CatalogViewProps = {
-  title: string;
+  title: React.ReactNode;
   breadcrumbs: Crumb[];
   /** Шлях сторінки без query — база для посилань фільтрів і пагінації */
   basePath: string;
+  /** Куди веде «Скинути фільтри»; за замовчуванням basePath (пошук — зі збереженим ?q) */
+  resetHref?: string;
   filters: Filters;
   data: CatalogData;
   phone: SiteView["phone"];
   /** Чипи підкатегорій або плитки категорій тварини */
   subnav?: React.ReactNode;
+  /** Свій порожній стан, коли товарів нема без фільтрів (пошук «нічого не знайшли») */
+  emptyState?: React.ReactNode;
 };
 
-export function CatalogView({ title, breadcrumbs, basePath, filters, data, phone, subnav }: CatalogViewProps) {
-  const filtersPanel = <CatalogFilters brands={data.brands} animals={data.animals} resetHref={basePath} />;
+export function CatalogView({ title, breadcrumbs, basePath, resetHref = basePath, filters, data, phone, subnav, emptyState }: CatalogViewProps) {
+  const filtersPanel = <CatalogFilters brands={data.brands} animals={data.animals} resetHref={resetHref} />;
+  const filtered = hasActiveFilters(filters);
+
+  // Нічого не знайдено без фільтрів — свій порожній стан замість фільтрів і сітки:
+  // звужувати нічого, а панель з нулями лише заважає
+  if (data.total === 0 && !filtered && emptyState) {
+    return (
+      <main className="mx-auto max-w-[1360px] px-4 pb-16 sm:px-6">
+        <Breadcrumbs items={breadcrumbs} />
+        <CatalogHeading title={title} total={data.total} />
+        {emptyState}
+      </main>
+    );
+  }
 
   return (
     <main className="mx-auto max-w-[1360px] px-4 pb-16 sm:px-6">
       <Breadcrumbs items={breadcrumbs} />
-      <div className="flex flex-wrap items-baseline gap-x-3.5 gap-y-1 pb-6 pt-1">
-        <h1 className="text-[32px] font-bold tracking-[-0.5px] sm:text-[40px]">{title}</h1>
-        <span className="text-base text-subtle">{productsCount(data.total)}</span>
-      </div>
+      <CatalogHeading title={title} total={data.total} />
       {subnav}
 
       {/* Панель (і в діалозі), сортування й «Фільтри (N)» ділять один оптимістичний стан */}
@@ -71,12 +85,21 @@ export function CatalogView({ title, breadcrumbs, basePath, filters, data, phone
                 <Pagination basePath={basePath} totalPages={data.totalPages} />
               </>
             ) : (
-              <EmptyState filtered={hasActiveFilters(filters)} resetHref={basePath} phone={phone} />
+              <EmptyState filtered={filtered} resetHref={resetHref} phone={phone} />
             )}
           </section>
         </div>
       </CatalogStateProvider>
     </main>
+  );
+}
+
+function CatalogHeading({ title, total }: { title: React.ReactNode; total: number }) {
+  return (
+    <div className="flex flex-wrap items-baseline gap-x-3.5 gap-y-1 pb-6 pt-1">
+      <h1 className="text-[32px] font-bold tracking-[-0.5px] [overflow-wrap:anywhere] sm:text-[40px]">{title}</h1>
+      <span className="text-base text-subtle">{productsCount(total)}</span>
+    </div>
   );
 }
 
