@@ -45,26 +45,27 @@ export function Header({ topBarText, phone }: HeaderProps) {
           </div>
         </div>
 
-        {/* < 640px — два ряди (сітка на 3 колонки): логотип (2 колонки) і кнопки зверху; знизу «Каталог»-іконка
-            в першій колонці (48px) і пошук на решту ширини. Від sm — один ряд (flex), порядок задають order-* */}
-        <header className="grid grid-cols-[3rem_minmax(0,1fr)_auto] items-center gap-x-2 gap-y-3 py-3 sm:flex sm:flex-wrap sm:gap-5 sm:py-5">
+        {/* < 1024px — два ряди (сітка на 3 колонки): логотип (2 колонки) і кнопки зверху; знизу «Каталог»
+            у першій колонці (< 640px — лише іконка 48px, від sm — з текстом) і пошук на решту ширини.
+            Від lg — один ряд (flex), порядок задають order-* */}
+        <header className="grid grid-cols-[3rem_minmax(0,1fr)_auto] items-center gap-x-2 gap-y-3 py-3 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:gap-x-4 sm:gap-y-4 sm:py-5 lg:flex lg:gap-5">
           <Link href="/" aria-label="My Pets Shop — на головну" className="order-1 col-span-2 justify-self-start">
             <Logo />
           </Link>
 
-          <button
-            type="button"
-            className="order-3 flex size-12 items-center justify-center gap-2.5 rounded-full bg-navy font-semibold text-white transition hover:bg-navy/90 sm:order-2 sm:w-auto sm:px-6"
+          <Link
+            href="/catalog"
+            className="order-3 flex size-12 items-center justify-center gap-2.5 rounded-full bg-navy font-semibold text-white transition hover:bg-navy/90 sm:w-auto sm:px-6 lg:order-2"
           >
             <Icon name="grid" size={18} strokeWidth={2} />
             <span className="sr-only sm:not-sr-only">Каталог</span>
-          </button>
+          </Link>
 
-          <div className="order-4 col-span-2 min-w-0 sm:order-3 sm:flex-[1_1_320px]">
+          <div className="order-4 col-span-2 min-w-0 lg:order-3 lg:flex-1">
             <HeaderSearch />
           </div>
 
-          <div className="order-2 flex items-center gap-1 justify-self-end sm:order-4 sm:gap-1.5">
+          <div className="order-2 flex items-center gap-1 justify-self-end sm:gap-1.5 lg:order-4">
             <Link href="/favorites" aria-label="Обране" className="flex size-11 items-center justify-center rounded-full text-navy hover:bg-mist-strong sm:size-12">
               <Icon name="heart" size={22} />
             </Link>
