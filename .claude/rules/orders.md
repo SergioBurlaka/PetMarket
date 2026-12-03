@@ -97,7 +97,7 @@ paths:
   `variants.sku`, без кешу → `offersFromProducts` → `Map<sku, SkuOffer>`.
 - `offersFromProducts`: товар з `variants` продає **лише артикули фасувань** (з фасуваннями —
   завжди `piece`); без фасувань — сам товар (`piece` чи `kg`). Мінімум ваги — `effectiveMinGrams`
-  (порожньо — 100, не менше 50; `catalog.md`), порожній `stepGrams` → `DEFAULT_STEP_GRAMS`. Фото — перше з `thumbnail` (запасне `card`).
+  (порожньо — 50, не менше 50; `catalog.md`), порожній `stepGrams` → `DEFAULT_STEP_GRAMS`. Фото — перше з `thumbnail` (запасне `card`).
 - `priceOrder(lines, offers)`: нема артикула → зміна `unavailable`; ціна ≠ побаченої → `price`;
   кількість поза правилами (`allowedAmount`: 1…`MAX_QUANTITY` шт; вага — `normalizeGrams`) →
   `amount` з виправленим значенням і чинними `minGrams`/`stepGrams`. Сума позиції (`lineTotal`):

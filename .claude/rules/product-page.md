@@ -62,7 +62,7 @@ paths:
 - `productSale` → `Sale` трьох видів:
   - `packs` — є `variants`: кожне фасування з `sku`, ціною, старою ціною (лише якщо більша),
     `inStock` (залишок > 0) і `unitPrice` (`unitPriceKopiyky`, нема `packAmount` — `null`);
-  - `weight` — `unit = kg`: ціна за 1 кг, `minGrams` — `effectiveMinGrams` (порожньо — 100, не менше 50; `catalog.md`),
+  - `weight` — `unit = kg`: ціна за 1 кг, `minGrams` — `effectiveMinGrams` (порожньо — 50, не менше 50; `catalog.md`),
     `stepGrams` (порожньо — `DEFAULT_STEP_GRAMS` = 10), `inStock` — `isInStock`;
   - `piece` — решта.
 - `selectPack(packs, ?pack)` — фасування з `?pack`, інакше перше із залишком, інакше перше.
@@ -94,8 +94,9 @@ paths:
   (залишком не обмежується: наявність підтверджує менеджер).
 - Мобільна липка панель (ціна + кнопка) з атрибутом `data-sticky-buy`; layout додає `body`
   нижній відступ, коли такий елемент є (`has-[[data-sticky-buy]]`).
-- `WeightPicker`: швидкі кнопки + спільний `WeightInput`. Стартова вага — 500 г, якщо дозволено,
-  інакше мінімум. Під сумою — `weightNote`.
+- `WeightPicker`: швидкі кнопки + спільний `WeightInput`. Стартова вага — мінімум товару
+  (`startWeight` = `minWeight`), тож на старті жодна швидка кнопка не виділена, якщо мінімум
+  не збігається з нею. Під сумою — `weightNote`.
 - `WeightInput` (сторінка товару й рядок кошика): поле грамів (застосовується на blur/Enter через
   `normalizeGrams`, підказка «Округлили до …» в `aria-live`), −/+ на `stepGrams`; `variant`
   `page` — «мін. … · крок … г» праворуч, `compact` (кошик) — «крок … г» під полем.

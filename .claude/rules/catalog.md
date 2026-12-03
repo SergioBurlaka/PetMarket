@@ -55,10 +55,11 @@ paths:
   `min: 0`, валідація `Number.isInteger`. Конвертація — `uahToKopiyky` / `kopiykyToUah`
   (`src/lib/money.ts`, кидають `RangeError` на нецілі/нескінченні).
 - `unit`: `piece` (поштучно) | `kg` (на вагу). Для `kg` `priceKopiyky` — ціна за 1 кг,
-  `minGrams` (за замовчуванням `DEFAULT_MIN_GRAMS` = 100, не менше `MIN_WEIGHT_GRAMS` = 50 —
+  `minGrams` (за замовчуванням `DEFAULT_MIN_GRAMS` = 50, не менше `MIN_WEIGHT_GRAMS` = 50 —
   `min` поля, підказка «Не менше 50 г.») і `stepGrams` (за замовчуванням 10, підказка «зазвичай 10» —
   рішення власників) показуються лише для `kg`. Сервер скрізь бере `effectiveMinGrams(minGrams)`
-  (`src/lib/productDerived.ts`): порожнє — 100, менше 50 (записане повз валідацію) — 50.
+  (`src/lib/productDerived.ts`): порожнє — 50, менше 50 (записане повз валідацію) — 50.
+  Більший мінімум (напр. 200 г) менеджер задає в товарі сам; seed явних `minGrams` не пише.
   Правила ваги на сайті — `product-page.md`.
 - `oldPriceKopiyky` — закреслена ціна під час акції.
 
