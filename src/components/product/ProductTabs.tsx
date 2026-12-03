@@ -27,7 +27,15 @@ export function ProductTabs({ tabs }: { tabs: ProductTab[] }) {
 
   return (
     <div className="flex min-w-0 flex-col gap-5">
-      <div role="tablist" aria-label="Про товар" onKeyDown={onKeyDown} className="flex gap-2 overflow-x-auto border-b border-line">
+      {/* Сіра лінія — внутрішня тінь, а не border + -mb-px у вкладок: з overflow-x-auto (він робить і overflow-y: auto)
+          вкладка, що заходить на рамку, давала 1 px вертикального переповнення й скролбар під Windows.
+          Тінь малюється під вкладками — 3 px підкреслення активної перекривають її, як і раніше */}
+      <div
+        role="tablist"
+        aria-label="Про товар"
+        onKeyDown={onKeyDown}
+        className="flex gap-2 overflow-x-auto shadow-[inset_0_-1px_0_var(--color-line)]"
+      >
         {tabs.map((tab, i) => (
           <button
             key={tab.id}
@@ -42,7 +50,7 @@ export function ProductTabs({ tabs }: { tabs: ProductTab[] }) {
             // Фокус у списку вкладок — лише на активній; між ними — стрілками
             tabIndex={i === active ? 0 : -1}
             onClick={() => setActive(i)}
-            className={`-mb-px h-12 shrink-0 whitespace-nowrap border-b-[3px] px-4.5 text-base transition ${
+            className={`h-12 shrink-0 whitespace-nowrap border-b-[3px] px-4.5 text-base transition ${
               i === active ? "border-navy font-bold text-navy" : "border-transparent font-medium text-muted hover:text-navy"
             }`}
           >
