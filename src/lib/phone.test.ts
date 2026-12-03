@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { formatPhoneInput, maskPhone, normalizePhone } from "./phone";
+import { formatPhone, formatPhoneInput, maskPhone, normalizePhone } from "./phone";
 
 describe("normalizePhone", () => {
   it("різні записи — до +380XXXXXXXXX", () => {
@@ -38,5 +38,19 @@ describe("formatPhoneInput", () => {
 describe("maskPhone", () => {
   it("ховає середину номера", () => {
     expect(maskPhone("+380671234545")).toBe("+380 67 *** ** 45");
+  });
+});
+
+describe("formatPhone", () => {
+  it("будь-який запис українського номера → «+380 96 179 33 26»", () => {
+    for (const input of ["+380961793326", "0961793326", "+38 (096) 179-33-26", " 380 96 179 33 26 "]) {
+      expect(formatPhone(input)).toBe("+380 96 179 33 26");
+    }
+  });
+
+  it("не номер чи порожньо — null", () => {
+    expect(formatPhone("12345")).toBeNull();
+    expect(formatPhone("")).toBeNull();
+    expect(formatPhone(null)).toBeNull();
   });
 });

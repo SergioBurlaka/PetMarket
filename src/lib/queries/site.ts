@@ -7,6 +7,7 @@ import { getPayload } from "payload";
 import { cached, TAGS } from "@/lib/cache";
 import { commonHours, instagramHandle, storeRouteUrl, telHref } from "@/lib/homeView";
 import type { Seller } from "@/lib/pages";
+import { formatPhone } from "@/lib/phone";
 
 export type SiteView = {
   topBarText: string | null;
@@ -37,11 +38,13 @@ export const getSite = cached(
   async (): Promise<SiteView> => {
     const payload = await getPayload({ config });
     const settings = await payload.findGlobal({ slug: "siteSettings", depth: 0, ...AS_VISITOR });
+    // Показуємо «+380 96 179 33 26» незалежно від того, як номер записали в адмінці; tel: — без пробілів
     const phoneHref = telHref(settings.phone);
+    const phoneLabel = formatPhone(settings.phone);
     const handle = instagramHandle(settings.instagramUrl);
     return {
       topBarText: settings.topBarText?.trim() || null,
-      phone: phoneHref && settings.phone ? { label: settings.phone.trim(), href: phoneHref } : null,
+      phone: phoneHref && phoneLabel ? { label: phoneLabel, href: phoneHref } : null,
       instagram: handle && settings.instagramUrl ? { url: settings.instagramUrl, handle } : null,
       promos: (settings.weeklyPromos ?? []).map((p) => ({
         label: p.label,
