@@ -7,6 +7,7 @@ import { headers } from "next/headers";
 import { after } from "next/server";
 
 import { clientIpFrom, trustedProxyHops } from "@/lib/clientIp";
+import { logSafeMessage } from "@/lib/logSafe";
 import { createOrderNotifier } from "@/lib/notify/notifyNewOrder";
 import { findWarehouse } from "@/lib/novaPoshta/service";
 import { createOrder, type PlaceOrderResult } from "@/lib/orders/createOrder";
@@ -46,7 +47,8 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
       onCreated: (order) => after(() => notifyNewOrder(order)),
       // Без IP, імені й телефону — лише причина, щоб бачити, чи не ріже фільтр живих покупців
       logRejected: (reason) => console.warn("[checkout] rejected", { reason }),
-      logError: (error) => console.error("[checkout] failed", error instanceof Error ? error.message : error),
+      // Без параметрів запиту до БД: у них ім'я й телефон покупця
+      logError: (error) => console.error("[checkout] failed", logSafeMessage(error)),
     },
   );
 }

@@ -74,10 +74,11 @@ describe("notifyNewOrder", () => {
   it("збій запису статусу — не кидає, пише в лог", async () => {
     const env = setup({
       saveResult: async () => {
-        throw new Error("db down");
+        throw new Error('Failed query: update "orders" set "customer_name" = $1\nparams: Олена Коваль,+380671234567');
       },
     });
     await expect(env.notify(ORDER)).resolves.toBeUndefined();
     expect(env.errors).toHaveLength(1);
+    expect(JSON.stringify(env.errors)).not.toMatch(/Олена|380671234567/);
   });
 });

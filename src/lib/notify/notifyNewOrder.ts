@@ -1,6 +1,7 @@
 // Сповіщення менеджера про нове замовлення з сайту: текст → Telegram → результат у замовленні.
 // Нічого не кидає: замовлення вже створене, збій сповіщення видно в адмінці (telegramError) і в лозі.
 
+import { logSafeMessage } from "../logSafe";
 import type { CreatedOrder } from "../orders/createOrder";
 import { formatOrderMessage } from "./formatOrderMessage";
 import { sendTelegramMessage } from "./telegram";
@@ -52,10 +53,7 @@ export function createOrderNotifier(deps: OrderNotifierDeps) {
     try {
       await deps.saveResult(order.id, result);
     } catch (error) {
-      deps.logError("не вдалося записати статус сповіщення", {
-        orderNumber: order.orderNumber,
-        error: error instanceof Error ? error.message : "невідома помилка",
-      });
+      deps.logError("не вдалося записати статус сповіщення", { orderNumber: order.orderNumber, error: logSafeMessage(error) });
     }
   };
 }

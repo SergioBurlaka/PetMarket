@@ -79,6 +79,15 @@ describe("sendTelegramMessage", () => {
     expect(long.waits).toEqual([TELEGRAM_MAX_RETRY_AFTER_MS]);
   });
 
+  it("429 без retry_after — звичайна пауза 2 с; 200 з ok: false — помилка", async () => {
+    const env = setup(json(429, { ok: false, description: "Too Many Requests" }), json(200, { ok: true }));
+    await sendTelegramMessage("x", env.options);
+    expect(env.waits).toEqual([TELEGRAM_RETRY_DELAY_MS]);
+
+    const notOk = setup(json(200, { ok: false, description: "Bad Request: message is too long" }));
+    expect((await errorOf(sendTelegramMessage("x", notOk.options))).message).toBe("Telegram 200: Bad Request: message is too long");
+  });
+
   it("400 — без повтору, помилка з кодом і description", async () => {
     const env = setup(json(400, { ok: false, description: "Bad Request: chat not found" }));
     const error = await errorOf(sendTelegramMessage("x", env.options));

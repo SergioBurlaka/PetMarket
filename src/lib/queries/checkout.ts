@@ -96,8 +96,9 @@ export async function insertOrder(draft: OrderDraft): Promise<{ id: number; orde
 }
 
 /**
- * Результат сповіщення в Telegram — лише група «Сповіщення». Хук orders при оновленні тільки
- * зберігає номер, склад від замовлень не залежить: інші поля й залишки не змінюються.
+ * Результат сповіщення в Telegram — у групу «Сповіщення». Payload перезаписує документ цілком
+ * (прочитати → злити → записати), але значення інших полів ті самі: хук orders при оновленні лише
+ * зберігає номер, склад від замовлень не залежить.
  */
 export async function saveOrderNotification(id: number, result: NotificationResult): Promise<void> {
   const payload = await getPayload({ config });
