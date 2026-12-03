@@ -55,8 +55,12 @@ paths:
   `min: 0`, валідація `Number.isInteger`. Конвертація — `uahToKopiyky` / `kopiykyToUah`
   (`src/lib/money.ts`, кидають `RangeError` на нецілі/нескінченні).
 - `unit`: `piece` (поштучно) | `kg` (на вагу). Для `kg` `priceKopiyky` — ціна за 1 кг,
-  `minGrams` (за замовчуванням 100) і `stepGrams` (за замовчуванням 10, підказка «зазвичай 10» —
-  рішення власників) показуються лише для `kg`. Правила ваги на сайті — `product-page.md`.
+  `minGrams` (за замовчуванням `DEFAULT_MIN_GRAMS` = 50, не менше `MIN_WEIGHT_GRAMS` = 50 —
+  `min` поля, підказка «Не менше 50 г.») і `stepGrams` (за замовчуванням 10, підказка «зазвичай 10» —
+  рішення власників) показуються лише для `kg`. Сервер скрізь бере `effectiveMinGrams(minGrams)`
+  (`src/lib/productDerived.ts`): порожнє — 50, менше 50 (записане повз валідацію) — 50.
+  Більший мінімум (напр. 200 г) менеджер задає в товарі сам; seed явних `minGrams` не пише.
+  Правила ваги на сайті — `product-page.md`.
 - `oldPriceKopiyky` — закреслена ціна під час акції.
 
 ## Похідні поля товару ← `src/lib/productDerived.ts`
@@ -68,7 +72,7 @@ paths:
   через `deriveProductFields`; при частковому оновленні відсутні поля бере з `originalDoc`.
   - `minPriceKopiyky` — найменша ціна фасувань, якщо вони є, інакше `priceKopiyky` (на вагу — за 1 кг);
   - `inStock` — `isInStock`: є фасування із залишком; на вагу — залишку (г) вистачає на
-    `minGrams` (за замовчуванням `DEFAULT_MIN_GRAMS` = 100); поштучно — > 0. Ту саму функцію
+    `effectiveMinGrams(minGrams)`; поштучно — > 0. Ту саму функцію
     бере картка товару (`toProductCard`) і сторінка товару (`productSale`);
   - `hasDiscount` — стара ціна більша за поточну (товару або хоч одного фасування);
   - `sortWeight` — 1 для бейджа `hit`, інакше 0 (сортування «Спочатку популярні»).

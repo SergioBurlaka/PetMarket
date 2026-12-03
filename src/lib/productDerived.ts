@@ -2,7 +2,13 @@
 // щоб каталог міг фільтрувати й сортувати за ними прямо в SQL (див. хук products beforeChange).
 
 /** Мінімум для товару на вагу, якщо в товарі не задано (як defaultValue поля minGrams) */
-export const DEFAULT_MIN_GRAMS = 100;
+export const DEFAULT_MIN_GRAMS = 50;
+/** Нижня межа мінімуму: менше 50 г не продаємо, навіть якщо в товарі записано менше (поле має min теж) */
+export const MIN_WEIGHT_GRAMS = 50;
+
+/** Чинний мінімум покупки на вагу, г: значення товару (порожнє — DEFAULT_MIN_GRAMS), але не менше MIN_WEIGHT_GRAMS */
+export const effectiveMinGrams = (minGrams: number | null | undefined): number =>
+  Math.max(MIN_WEIGHT_GRAMS, minGrams || DEFAULT_MIN_GRAMS);
 
 export type DerivedSource = {
   unit?: "piece" | "kg" | null;
@@ -35,7 +41,7 @@ const isDiscounted = (price: number, old: number | null | undefined) => typeof o
 export function isInStock(product: DerivedSource): boolean {
   const variants = variantsOf(product);
   if (variants.length > 0) return variants.some((v) => v.stockQuantity > 0);
-  if (product.unit === "kg") return product.stockQuantity >= (product.minGrams ?? DEFAULT_MIN_GRAMS);
+  if (product.unit === "kg") return product.stockQuantity >= effectiveMinGrams(product.minGrams);
   return product.stockQuantity > 0;
 }
 

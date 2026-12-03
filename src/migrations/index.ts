@@ -6,6 +6,7 @@ import * as migration_20261202_152641_orders_checkout_fields from './20261202_15
 import * as migration_20261202_171442_orders_nova_poshta_fields from './20261202_171442_orders_nova_poshta_fields';
 import * as migration_20261203_105213_orders_telegram_notification from './20261203_105213_orders_telegram_notification';
 import * as migration_20261203_120349_pages_and_seller from './20261203_120349_pages_and_seller';
+import * as migration_20261203_184249_min_grams_default_50 from './20261203_184249_min_grams_default_50';
 
 export const migrations = [
   {
@@ -46,6 +47,11 @@ export const migrations = [
   {
     up: migration_20261203_120349_pages_and_seller.up,
     down: migration_20261203_120349_pages_and_seller.down,
-    name: '20261203_120349_pages_and_seller'
+    name: '20261203_120349_pages_and_seller',
+  },
+  {
+    up: migration_20261203_184249_min_grams_default_50.up,
+    down: migration_20261203_184249_min_grams_default_50.down,
+    name: '20261203_184249_min_grams_default_50'
   },
 ];

@@ -65,8 +65,9 @@ describe("isInStock", () => {
   it("на вагу: залишку вистачає на мінімальну покупку", () => {
     expect(isInStock({ ...base, unit: "kg", stockQuantity: 200, minGrams: 200 })).toBe(true);
     expect(isInStock({ ...base, unit: "kg", stockQuantity: 150, minGrams: 200 })).toBe(false);
-    // без minGrams — мінімум за замовчуванням 100 г
-    expect(isInStock({ ...base, unit: "kg", stockQuantity: 99 })).toBe(false);
+    // без minGrams — мінімум за замовчуванням 50 г
+    expect(isInStock({ ...base, unit: "kg", stockQuantity: 49 })).toBe(false);
+    expect(isInStock({ ...base, unit: "kg", stockQuantity: 50 })).toBe(true);
   });
 
   it("з фасуваннями: хоч одне має залишок; власний залишок товару не враховується", () => {

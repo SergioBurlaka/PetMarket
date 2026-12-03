@@ -4,7 +4,7 @@
 import type { Product } from "@/payload-types";
 
 import { formatPrice } from "./format";
-import { DEFAULT_MIN_GRAMS, isInStock } from "./productDerived";
+import { effectiveMinGrams, isInStock } from "./productDerived";
 import { type ProductCardView, productBadge } from "./productView";
 import { type PackUnit, unitPriceKopiyky } from "./weight";
 
@@ -158,7 +158,7 @@ export function productSale(product: ProductPageSource): Sale {
     return {
       kind: "weight",
       ...common,
-      minGrams: product.minGrams || DEFAULT_MIN_GRAMS,
+      minGrams: effectiveMinGrams(product.minGrams),
       stepGrams: product.stepGrams || DEFAULT_STEP_GRAMS,
     };
   }

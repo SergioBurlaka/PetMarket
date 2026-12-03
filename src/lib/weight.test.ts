@@ -9,6 +9,7 @@ import {
   normalizeGrams,
   parseGrams,
   quickWeights,
+  startWeight,
   unitPriceKopiyky,
   weightTotalKopiyky,
 } from "./weight";
@@ -41,6 +42,21 @@ describe("normalizeGrams", () => {
 
   it("не число — мінімум", () => {
     expect(normalizeGrams(Number.NaN, rules)).toBe(100);
+  });
+});
+
+describe("startWeight", () => {
+  it("стартова вага — мінімум товару: 50 г за замовчуванням", () => {
+    expect(startWeight({ minGrams: 50, stepGrams: 10 })).toBe(50);
+  });
+
+  it("мінімум товару більший за 50 — старт дорівнює йому, а не 500 г", () => {
+    expect(startWeight({ minGrams: 200, stepGrams: 10 })).toBe(200);
+    expect(startWeight({ minGrams: 1000, stepGrams: 10 })).toBe(1000);
+  });
+
+  it("мінімум, не кратний кроку, — вирівняний вгору, як і в полі", () => {
+    expect(startWeight({ minGrams: 55, stepGrams: 10 })).toBe(60);
   });
 });
 

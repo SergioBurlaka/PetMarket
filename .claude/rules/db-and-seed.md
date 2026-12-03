@@ -51,7 +51,9 @@ paths:
   `orders.np_verified` boolean), `20261203_105213_orders_telegram_notification`
   (`orders.notification_telegram_sent_at` timestamptz, `orders.notification_telegram_error` varchar),
   `20261203_120349_pages_and_seller` (таблиця `pages` з enum `enum_pages_slug` і unique-індексом
-  `pages_slug_idx`; `site_settings.seller_name`/`seller_tax_id`/`seller_address`/`seller_email`).
+  `pages_slug_idx`; `site_settings.seller_name`/`seller_tax_id`/`seller_address`/`seller_email`),
+  `20261203_184249_min_grams_default_50` (default `products.min_grams` 100 → 50; наявні значення
+  не змінює — їх оновлено одноразовим скриптом через Local API).
 - Бекфіл даних у міграції — чистим SQL, а не `payload.update`: міграція не залежить від
   майбутньої схеми й валідації і не чіпає `updated_at` (від нього залежить сортування
   «популярні»). Бекфіл похідних полів повторює правила `src/lib/productDerived.ts`.
@@ -82,7 +84,7 @@ paths:
 - Товари: `status` за замовчуванням `published`, `unit` — `piece`; фасування зберігають
   наявні `id` (`keepVariantIds`, зіставлення за `sku`) — інакше журнал складу отримав би
   «списання + надходження» на кожен повторний seed.
-- Товари на вагу — `stepGrams: 10`; усі фасування мають `packAmount`/`packUnit` (наповнювачі — `ml`).
+- Товари на вагу — `stepGrams: 10`, без `minGrams` (типовий мінімум 50 г); усі фасування мають `packAmount`/`packUnit` (наповнювачі — `ml`).
   Опис у `data.ts` — простий текст (абзаци через порожній рядок), `lexicalFromText` перетворює
   його на документ Lexical; є лише в частини товарів (PM-0001, PM-0004, PM-0005).
 - Хітів (`badges: ["hit"]`) — рівно 8 (`HOME_LIMITS.hits`, два повні ряди). `badges` товару пишеться
