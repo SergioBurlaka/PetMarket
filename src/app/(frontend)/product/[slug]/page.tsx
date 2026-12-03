@@ -1,5 +1,6 @@
 import { RichText } from "@payloadcms/richtext-lexical/react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 
@@ -69,6 +70,13 @@ function productTabs(product: ProductPageView): ProductTab[] {
             <strong className="text-ink">{d.title}.</strong> {d.text}
           </p>
         ))}
+        <Link
+          href="/delivery"
+          className="mt-1 inline-flex items-center gap-1.5 self-start text-[15px] font-semibold text-navy underline underline-offset-3 hover:text-coral-ink"
+        >
+          Детальніше про доставку й оплату
+          <Icon name="arrow" size={16} />
+        </Link>
       </div>
     ),
   });

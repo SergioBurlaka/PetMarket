@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { benefits, footerColumns } from "@/config/home";
 import type { BrandView } from "@/lib/queries/home";
+import { sellerLine } from "@/lib/pages";
 import type { SiteView, StoreView } from "@/lib/queries/site";
 
 import { Icon } from "./Icon";
@@ -109,9 +110,11 @@ export function Instagram({ instagram }: { instagram: SiteView["instagram"] }) {
   );
 }
 
-type FooterProps = { phone: SiteView["phone"]; stores: StoreView[]; storesHours: string | null };
+type FooterProps = { phone: SiteView["phone"]; seller: SiteView["seller"]; stores: StoreView[]; storesHours: string | null };
 
-export function Footer({ phone, stores, storesHours }: FooterProps) {
+export function Footer({ phone, seller, stores, storesHours }: FooterProps) {
+  // «ФОП …, РНОКПП …» — лише коли найменування заповнене в налаштуваннях сайту
+  const sellerText = sellerLine(seller);
   return (
     <footer className="bg-navy text-navy-text">
       <div className="mx-auto flex max-w-[1360px] flex-col gap-10 px-4 pb-8 pt-14 sm:px-6">
@@ -146,9 +149,16 @@ export function Footer({ phone, stores, storesHours }: FooterProps) {
           )}
         </div>
         <div className="flex flex-wrap justify-between gap-3 border-t border-navy-line pt-6 text-sm text-navy-faint">
-          <span>© {new Date().getFullYear()} My Pets Shop</span>
+          <span>
+            © {new Date().getFullYear()} My Pets Shop{sellerText && ` · ${sellerText}`}
+          </span>
           <span className="flex flex-wrap gap-x-3 gap-y-1">
-            <span>Політика конфіденційності · Умови використання</span>
+            <Link href="/privacy" className="hover:text-white">
+              Політика конфіденційності
+            </Link>
+            <Link href="/terms" className="hover:text-white">
+              Публічна оферта
+            </Link>
             {/* Адмінка — окремий root layout Payload (Next відкриє її повним переходом); префетч зайвий */}
             <Link href="/admin" prefetch={false} rel="nofollow" className="hover:text-white">
               Вхід для персоналу
