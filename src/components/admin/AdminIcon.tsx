@@ -8,7 +8,7 @@ import "./AdminBrand.css";
 export default function AdminIcon() {
   return (
     <span className="mps-admin-icon">
-      <PawLogo size={18} />
+      <PawLogo size={13} />
     </span>
   );
 }

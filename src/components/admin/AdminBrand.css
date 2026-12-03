@@ -48,13 +48,14 @@
   color: var(--mps-coral);
 }
 
+/* У шапці Payload відводить під іконку 18×18 з overflow: hidden — більше обріжеться */
 .mps-admin-icon {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 8px;
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
   background: var(--mps-pink);
   color: var(--mps-navy);
 }
