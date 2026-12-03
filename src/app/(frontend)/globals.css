@@ -70,3 +70,72 @@ body {
     var(--color-powder-strong) 22px 44px
   );
 }
+
+/* Текст сторінок з адмінки (RichTextContent: /delivery, /about, /returns, /privacy, /terms).
+   Розміри — за макетом TextPage, кольори — лише токени. Мобільний — до 640px (sm). */
+.rich-text {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--color-ink-soft);
+}
+.rich-text h2 {
+  margin-top: 28px;
+  font-size: 22px;
+  line-height: 1.25;
+  font-weight: 700;
+  color: var(--color-ink);
+}
+.rich-text h3 {
+  margin-top: 12px;
+  font-size: 20px;
+  line-height: 1.3;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+.rich-text > :first-child {
+  margin-top: 0;
+}
+.rich-text ul,
+.rich-text ol {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-left: 24px;
+}
+.rich-text ul {
+  list-style: disc;
+}
+.rich-text ol {
+  list-style: decimal;
+}
+.rich-text li::marker {
+  color: var(--color-navy);
+}
+.rich-text strong {
+  font-weight: 600;
+  color: var(--color-ink);
+}
+.rich-text a {
+  color: var(--color-navy);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.rich-text a:hover {
+  color: var(--color-coral-ink);
+}
+.rich-text a:focus-visible {
+  outline: 2px solid var(--color-navy);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+@media (min-width: 640px) {
+  .rich-text {
+    font-size: 17px;
+  }
+  .rich-text h2 {
+    font-size: 26px;
+  }
+}

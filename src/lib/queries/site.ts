@@ -6,12 +6,15 @@ import { getPayload } from "payload";
 
 import { cached, TAGS } from "@/lib/cache";
 import { commonHours, instagramHandle, storeRouteUrl, telHref } from "@/lib/homeView";
+import type { Seller } from "@/lib/pages";
 
 export type SiteView = {
   topBarText: string | null;
   phone: { label: string; href: string } | null;
   instagram: { url: string; handle: string } | null;
   promos: { label: string; badge: string | null; accent: "navy" | "coral" }[];
+  /** Реквізити продавця: оферта, політика конфіденційності, підвал */
+  seller: Seller;
 };
 
 export type StoreView = { id: string; address: string; note: string | null; hours: string | null; routeUrl: string };
@@ -45,6 +48,12 @@ export const getSite = cached(
         badge: p.badge?.trim() || null,
         accent: p.accent === "coral" ? "coral" : "navy",
       })),
+      seller: {
+        name: settings.sellerName,
+        taxId: settings.sellerTaxId,
+        address: settings.sellerAddress,
+        email: settings.sellerEmail,
+      },
     };
   },
   [TAGS.siteSettings],

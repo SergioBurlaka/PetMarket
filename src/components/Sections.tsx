@@ -25,12 +25,13 @@ export function Benefits() {
   );
 }
 
-export function Stores({ stores }: { stores: StoreView[] }) {
+/** Картки магазинів; title — заголовок блоку (на головній — за замовчуванням, на /delivery і /about — свій) */
+export function Stores({ stores, title = "Наші магазини в Запоріжжі" }: { stores: StoreView[]; title?: string }) {
   if (stores.length === 0) return null;
   return (
     <section id="stores" aria-labelledby="stores-title" className="scroll-mt-6 pb-10 pt-6">
       <h2 id="stores-title" className="mb-5 text-[32px] font-bold">
-        Наші магазини в Запоріжжі
+        {title}
       </h2>
       <ul className="grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] gap-5">
         {stores.map((s) => (
