@@ -1,9 +1,15 @@
 // Тестові дані магазину. Запуск: npm run seed
 // Ідемпотентний: повторний запуск оновлює наявні записи (за slug / sku / email), а не дублює їх.
+import { readFileSync } from "node:fs";
+import path from "node:path";
+
 import config from "@payload-config";
+import { convertMarkdownToLexical, editorConfigFactory } from "@payloadcms/richtext-lexical";
 import { type CollectionSlug, getPayload, type Payload, type Where } from "payload";
 
+import { pageContentFeatures } from "@/collections/Pages";
 import { DISABLE_REVALIDATE } from "@/hooks/revalidate";
+import { parsePagesDraft } from "@/lib/pagesDraft";
 
 import * as data from "./data";
 
@@ -148,6 +154,27 @@ function idOf(ids: Map<string, number>, slug: string, kind: string): number {
   return id;
 }
 
+/**
+ * Текстові сторінки з docs/content/pages-draft.md. Створюються лише відсутні: наявні не чіпаємо —
+ * їх уже могли відредагувати в адмінці (замінити [ЗАПОВНИТИ]/[УТОЧНИТИ]).
+ */
+async function seedPages(payload: Payload) {
+  stats.pages ??= { created: 0, updated: 0 };
+  const source = readFileSync(path.resolve(process.cwd(), "docs/content/pages-draft.md"), "utf8");
+  const editorConfig = await editorConfigFactory.fromFeatures({ config: payload.config, features: pageContentFeatures });
+  for (const page of parsePagesDraft(source)) {
+    const { totalDocs } = await payload.count({ collection: "pages", where: { slug: { equals: page.slug } } });
+    if (totalDocs > 0) continue;
+    const content = convertMarkdownToLexical({ editorConfig, markdown: page.markdown });
+    await payload.create({
+      collection: "pages",
+      data: { slug: page.slug, title: page.title, intro: page.intro, seoDescription: page.seoDescription, content },
+      context,
+    });
+    stats.pages.created++;
+  }
+}
+
 const payload = await getPayload({ config });
 
 await seedStaff(payload);
@@ -176,6 +203,7 @@ for (const product of data.products) {
 }
 
 await payload.updateGlobal({ slug: "siteSettings", data: data.siteSettings, context });
+await seedPages(payload);
 
 for (const [collection, { created, updated }] of Object.entries(stats)) {
   payload.logger.info(`${collection}: створено ${created}, оновлено ${updated}`);
