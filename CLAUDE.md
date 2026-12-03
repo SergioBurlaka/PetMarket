@@ -82,3 +82,8 @@
 - PowerShell — так само прості cmdlet-и: без script block `{...}`, `@{...}`, `$_`, `ForEach-Object`/`Where-Object`
   з блоками і без `|` між кількома cmdlet-ами. Напр. порт 3000 — окремо `Get-NetTCPConnection -LocalPort 3000 -State Listen`,
   потім окремо `Get-Process -Id <PID>`.
+
+## Редагування файлів
+- Змінюй файли тільки інструментами Edit / MultiEdit / Write.
+- Не редагуй файли через Bash: ніяких `python - <<EOF`, `sed -i`, `cat > file`, `perl -pi`.
+- Bash — лише для запуску команд (npm, git, tsc, тести), не для зміни коду.
