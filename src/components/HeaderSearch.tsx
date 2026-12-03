@@ -75,7 +75,7 @@ function SearchForm({ initialQuery }: { initialQuery: string }) {
           // Ціль дотику 44px на всіх ширинах; від sm видно кружок 32px, як на макеті
           className="group flex size-11 shrink-0 items-center justify-center rounded-full text-muted sm:-mx-1.5"
         >
-          <span className="flex size-8 items-center justify-center rounded-full sm:bg-mist sm:group-hover:bg-lavender">
+          <span className="flex size-8 items-center justify-center rounded-full sm:bg-lavender sm:group-hover:bg-lavender-line">
             <Icon name="close" size={14} strokeWidth={2.4} />
           </span>
         </button>
