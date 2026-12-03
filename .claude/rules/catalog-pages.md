@@ -18,7 +18,7 @@ paths:
 
 ## Маршрути
 
-Усі три рендерить спільний `CatalogView` (`src/components/catalog/CatalogView.tsx`); спільне
+Усі рендерить спільний `CatalogView` (`src/components/catalog/CatalogView.tsx`); спільне
 для сторінок — `src/app/(frontend)/catalog/shared.ts` (`readFilters`, `assertPageExists`,
 `catalogMetadata`). Сторінки й `generateMetadata` викликають `await connection()` — рендер
 динамічний, build не ходить у БД.
@@ -34,6 +34,7 @@ paths:
   Плитки — кореневі категорії з товарами для цієї тварини, ведуть на
   `/catalog/<slug>?animal=<тварина>`. H1 — `animalPageTitles` (`src/config/catalog.ts`),
   невідома в ньому тварина — «Товари: <назва>».
+- `/search?q=…` — той самий `CatalogView` з умовою запиту — `search.md`.
 - Статичні маршрути (`/catalog`, `/admin`, `/api`) і службові файли (`icon`, `manifest`,
   `favicon`…) мають пріоритет над `/[animal]`.
 - 404 — `src/app/(frontend)/not-found.tsx` (посилання «До каталогу», «На головну»).
@@ -48,10 +49,11 @@ paths:
 
 ## Параметри URL ← `src/lib/catalog/params.ts`
 
-Стан фільтрів живе лише в URL. `parseCatalogParams(params, known)` → `CatalogFilters`:
+Стан фільтрів живе лише в URL. `parseCatalogParams(params, known, { withQuery })` → `CatalogFilters`:
 
 | Параметр | Значення |
 | :-- | :-- |
+| `q` | пошуковий запит (`cleanQuery`, `search.md`); читається лише з `withQuery` (сторінка `/search`), інакше `null` |
 | `animal`, `brand` | slug; повторювані (`?brand=a&brand=b`) або через кому; лише відомі (з CMS), дублікати прибираються |
 | `unit` | `piece` \| `kg` |
 | `price_from`, `price_to` | гривні (кома як десятковий роздільник) → копійки (`uahToKopiyky`); від'ємне/не число — без межі; від > до — міняються місцями |
@@ -64,13 +66,14 @@ paths:
 - `?page` більше за кількість сторінок → 404 (`assertPageExists`); але `page=1` з нулем
   товарів — порожній стан, а не 404.
 - `toSearchParams` — зворотно: значення за замовчуванням не пишуться, порядок сталий
-  (однакові фільтри → однаковий URL). `hasActiveFilters` — сортування й сторінка фільтрами
-  не вважаються; `activeFilterCount` — для кнопки «Фільтри (N)».
+  (однакові фільтри → однаковий URL), `q` — першим. `hasActiveFilters` — запит, сортування й
+  сторінка фільтрами не вважаються; `activeFilterCount` — для кнопки «Фільтри (N)».
 
 ## Відбір і сортування ← `src/lib/catalog/where.ts`
 
 - `buildProductsWhere` — завжди `PUBLISHED` + категорія з нащадками + фільтри: тварина/бренд
-  за `animals.slug`/`brand.slug`, ціна — за `minPriceKopiyky`, наявність — `inStock`.
+  за `animals.slug`/`brand.slug`, ціна — за `minPriceKopiyky`, наявність — `inStock`; є `q` —
+  умова пошуку `buildSearchWhere` (не фасет: лічильники рахуються серед знайденого, `search.md`).
 - `badge=promo` — бейдж `promo` **або** `hasDiscount`: закреслена ціна на картці завжди
   означає, що товар є в «Акціях». Інші бейджі — лише `badges contains`.
 - `catalogSort`: `popular` → `-sortWeight`, `-updatedAt`; `price_asc`/`price_desc` →
@@ -98,9 +101,9 @@ paths:
 - Кеш: ключі `catalog:categories` (тег `categories`), `catalog:brands` (`brands`),
   `catalog:products` і `catalog:facets` (`products`, `brands`, `animals` — картка показує
   бренд, `where` фільтрує за slug бренду й тварини).
-- **Запити з ціною (`price_from`/`price_to`) не кешуються** — йдуть у БД напряму
-  (`byCacheability`): довільне число в URL інакше роздувало б кеш без меж. Рядки присутності
-  кешуються завжди.
+- **Запити з ціною (`price_from`/`price_to`) чи пошуковим `q` не кешуються** — йдуть у БД напряму
+  (`byCacheability`): довільне значення в URL інакше роздувало б кеш без меж. Рядки присутності
+  кешуються завжди. Індекс артикулів для пошуку — `getSkuIndex` (`catalog:sku-index`, `search.md`).
 
 ## Клієнтський стан ← `src/components/catalog/CatalogState.tsx`
 
@@ -113,11 +116,17 @@ paths:
 - Ціна (`PriceRange` у `CatalogFilters.tsx`) застосовується через 500 мс після введення
   (`PRICE_DEBOUNCE_MS`), по Enter або при виході з поля; зміна URL ззовні (чип, «Скинути»,
   «назад») оновлює поля без перемонтування.
-- «Скинути» і «Скинути фільтри» в порожньому стані — посилання на `basePath` без query.
+- «Скинути» і «Скинути фільтри» в порожньому стані — посилання на `resetHref` `CatalogView`
+  (за замовчуванням `basePath` без query; у пошуку — зі збереженим `?q`).
 - Мобільна панель (< 1024px) — нативний `<dialog>` з `showModal()` (`FiltersDialog.tsx`):
   фокус усередині, Esc і клік по затемненню закривають.
 - Порожній стан: з фільтрами — «За цими фільтрами товарів немає» + «Скинути фільтри»;
-  без — «Тут поки немає товарів»; кнопка дзвінка — якщо в налаштуваннях є телефон.
+  без — «Тут поки немає товарів»; кнопка дзвінка — якщо в налаштуваннях є телефон. Проп
+  `emptyState` (пошук) — свій стан при нулі **без** фільтрів: лише крихти, заголовок і він, без
+  панелі фільтрів. `title` — `ReactNode`.
+- `CategoryTiles` (`Subnav.tsx`; сторінка тварини, порожній пошук): `compact` — дрібніші плитки,
+  на мобільному 3 в ряд і лише перші 6 (`COMPACT_MOBILE_LIMIT`); `labelledBy` — id заголовка
+  для `aria-labelledby` (без нього `aria-label="Категорії"`).
 
 ## SEO ← `src/lib/catalog/seo.ts`, `catalogMetadata` у `shared.ts`
 

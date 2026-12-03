@@ -20,7 +20,8 @@ export function CartButton() {
     <Link
       href="/cart"
       aria-label={count > 0 ? `Кошик: позицій — ${count}, сума ${total}` : "Кошик порожній"}
-      className="flex h-12 items-center gap-2.5 rounded-full bg-lavender pl-3.5 pr-5 font-semibold text-navy hover:bg-lavender-line"
+      // < 640px — кругла кнопка-іконка з лічильником (шапка в два ряди), від sm — із сумою
+      className="flex size-11 items-center justify-center gap-2.5 rounded-full bg-lavender font-semibold text-navy hover:bg-lavender-line sm:h-12 sm:w-auto sm:pl-3.5 sm:pr-5"
     >
       <span className="relative flex">
         <Icon name="bag" size={22} />
@@ -30,7 +31,7 @@ export function CartButton() {
           </span>
         )}
       </span>
-      <span className="whitespace-nowrap">{count > 0 ? total : "Кошик"}</span>
+      <span className="hidden whitespace-nowrap sm:inline">{count > 0 ? total : "Кошик"}</span>
     </Link>
   );
 }

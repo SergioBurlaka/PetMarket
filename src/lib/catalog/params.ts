@@ -3,8 +3,11 @@
 //
 // URL: ?animal=cat&brand=optimeal&brand=miau&unit=kg&price_from=100&price_to=500
 //      &in_stock=1&badge=promo&sort=price_asc&page=2   (ціна — у гривнях, як в UI)
+// Пошук /search — ті самі параметри плюс ?q=<запит> (першим).
 
 import { uahToKopiyky } from "@/lib/money";
+
+import { cleanQuery } from "./search";
 
 export const SORTS = ["popular", "price_asc", "price_desc", "new"] as const;
 export type CatalogSort = (typeof SORTS)[number];
@@ -14,6 +17,8 @@ export const BADGES = ["promo", "new", "hit"] as const;
 export type CatalogBadge = (typeof BADGES)[number];
 
 export type CatalogFilters = {
+  /** Пошуковий запит (як для показу, без зайвих пробілів); лише на /search, інакше null */
+  q: string | null;
   animals: string[];
   brands: string[];
   unit: "piece" | "kg" | null;
@@ -54,13 +59,15 @@ function parsePage(value: string | undefined): number {
 
 const unique = (values: string[]) => [...new Set(values)];
 
-export function parseCatalogParams(params: RawSearchParams, known: KnownSlugs): CatalogFilters {
+/** withQuery — сторінка пошуку; на каталозі, категоріях і тваринах ?q ігнорується */
+export function parseCatalogParams(params: RawSearchParams, known: KnownSlugs, { withQuery = false } = {}): CatalogFilters {
   let priceFrom = parsePrice(first(params.price_from));
   let priceTo = parsePrice(first(params.price_to));
   // «від 500 до 100» — найімовірніше переплутані поля, а не порожній результат
   if (priceFrom !== null && priceTo !== null && priceFrom > priceTo) [priceFrom, priceTo] = [priceTo, priceFrom];
 
   return {
+    q: withQuery ? cleanQuery(first(params.q)) : null,
     animals: unique(list(params.animal).filter((s) => known.animals.includes(s))),
     brands: unique(list(params.brand).filter((s) => known.brands.includes(s))),
     unit: oneOf(first(params.unit), ["piece", "kg"] as const),
@@ -82,6 +89,8 @@ export const kopiykyToUahParam = (kopiyky: number): string => String(kopiyky / 1
  */
 export function toSearchParams(filters: CatalogFilters): string {
   const sp = new URLSearchParams();
+  // Запит — першим: його видно на початку адреси, і кожне посилання фільтрів його зберігає
+  if (filters.q) sp.set("q", filters.q);
   for (const animal of filters.animals) sp.append("animal", animal);
   for (const brand of filters.brands) sp.append("brand", brand);
   if (filters.unit) sp.set("unit", filters.unit);
@@ -95,6 +104,7 @@ export function toSearchParams(filters: CatalogFilters): string {
 }
 
 export const EMPTY_FILTERS: CatalogFilters = {
+  q: null,
   animals: [],
   brands: [],
   unit: null,
@@ -106,7 +116,7 @@ export const EMPTY_FILTERS: CatalogFilters = {
   page: 1,
 };
 
-/** Чи звужено вибір (сортування й сторінка — не фільтри) */
+/** Чи звужено вибір (запит, сортування й сторінка — не фільтри) */
 export const hasActiveFilters = (f: CatalogFilters): boolean =>
   f.animals.length > 0 || f.brands.length > 0 || f.unit !== null || f.priceFrom !== null || f.priceTo !== null || f.inStock || f.badge !== null;
 

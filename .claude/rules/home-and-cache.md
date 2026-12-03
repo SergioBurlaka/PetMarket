@@ -37,8 +37,9 @@ paths:
 - `getHomeData()` паралельно збирає блоки: `promos` і `instagram` (з `getSite`), `animals`,
   `categories`, `hits`, `stores`, `brands`. Кожен блок — окремий кешований getter через
   Local API Payload.
-- Плитки категорій ведуть на повний шлях (`categoryHref` з дерева `getCategoryTree`,
-  `src/lib/catalog/categoryTree.ts`) — плиткою може бути й підкатегорія; тварини — на `/<slug>`.
+- Плитки категорій — `getQuickCategories()` (і в порожньому пошуку, `search.md`): повний шлях
+  (`categoryHref` з дерева `getCategoryTree`, `src/lib/catalog/categoryTree.ts`) — плиткою може
+  бути й підкатегорія; тварини — на `/<slug>`.
 - Умови відбору — `src/lib/queries/filters.ts` (окремо, щоб тестувати без БД):
   `PUBLISHED`; `HOME_HITS_WHERE` — опубліковані з бейджем `hit` (сортування `-updatedAt`);
   `HOME_CATEGORIES_WHERE` — `showOnHome: true` (сортування `order`); там же
@@ -105,7 +106,12 @@ paths:
   не видно в «Усі» — рішення користувача: вкладка — фільтр по всіх хітах, це не баг. Підказка менеджеру — в `admin.description` поля
   `badges` (`catalog.md`). Фон картки (`toneAt`) — за позицією в повному списку.
 - У шапці — `CartButton` (клієнтський): лічильник позицій і сума кошика з localStorage, посилання
-  на `/cart`; до гідратації — порожній стан «Кошик». Серце веде на `/favorites`.
+  на `/cart`; до гідратації — порожній стан «Кошик». Серце веде на `/favorites`. Пошук — `HeaderSearch` (`search.md`).
+- Шапка < 1024px — сітка на 3 колонки, два ряди: логотип (2 колонки) + «Обране»/«Кошик» праворуч;
+  «Каталог» + пошук на решту ширини. < 640px «Каталог» — лише іконка 48px (перша колонка `3rem`),
+  `Logo` і `CartButton` (лише іконка з лічильником, без суми) менші; від `sm` — «Каталог» з текстом
+  (колонка `auto`), логотип 52px, кошик із сумою. Від `lg` — один ряд (flex, порядок — `order-*`).
+  «Каталог» — посилання на `/catalog`.
 - Layout містить `CartToast` — один тост «Додано в кошик» на сайт (`aria-live="polite"`, 4 с,
   посилання «Перейти в кошик»). Кошик і обране — `cart.md`.
 - Увесь вміст `body` обгорнутий у `StaffProvider`; над `Header` — `StaffBar` (клієнтська смужка

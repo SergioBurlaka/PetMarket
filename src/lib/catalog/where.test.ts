@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { PUBLISHED } from "@/lib/queries/filters";
 
 import { EMPTY_FILTERS } from "./params";
+import { buildSearchWhere } from "./search";
 import { buildProductsWhere, catalogSort } from "./where";
 
 describe("buildProductsWhere", () => {
@@ -44,9 +45,22 @@ describe("buildProductsWhere", () => {
     });
   });
 
+  it("пошук: умова слів після категорії, лічильники груп теж лише серед знайденого", () => {
+    const filters = { ...EMPTY_FILTERS, q: "Корм  котів", brands: ["miau"] };
+    const search = buildSearchWhere(["корм", "котів"]);
+    expect(buildProductsWhere(filters, { categoryIds: [3] })).toEqual({
+      and: [PUBLISHED, { category: { in: [3] } }, search, { "brand.slug": { in: ["miau"] } }],
+    });
+    expect(buildProductsWhere(filters, { categoryIds: null, omit: "brand" })).toEqual({ and: [PUBLISHED, search] });
+  });
+
+  it("запит без змісту для пошуку («%») — без умови пошуку", () => {
+    expect(buildProductsWhere({ ...EMPTY_FILTERS, q: "%" }, { categoryIds: null })).toEqual({ and: [PUBLISHED] });
+  });
+
   it("опублікованість не можна прибрати жодною комбінацією", () => {
     for (const omit of [undefined, "animal", "brand"] as const) {
-      expect(buildProductsWhere({ ...EMPTY_FILTERS, inStock: true }, { categoryIds: [2], omit }).and?.[0]).toEqual(PUBLISHED);
+      expect(buildProductsWhere({ ...EMPTY_FILTERS, q: "корм", inStock: true }, { categoryIds: [2], omit }).and?.[0]).toEqual(PUBLISHED);
     }
   });
 });

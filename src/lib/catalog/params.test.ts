@@ -16,6 +16,7 @@ describe("parseCatalogParams", () => {
         known,
       ),
     ).toEqual({
+      q: null,
       animals: ["cat"],
       brands: ["optimeal", "miau"],
       unit: "kg",
@@ -54,6 +55,13 @@ describe("parseCatalogParams", () => {
       expect(parseCatalogParams({ page }, known).page).toBe(1);
     }
   });
+
+  it("?q читається лише на пошуку (withQuery), без зайвих пробілів", () => {
+    expect(parseCatalogParams({ q: "корм" }, known).q).toBeNull();
+    expect(parseCatalogParams({ q: "  Корм   для котів " }, known, { withQuery: true }).q).toBe("Корм для котів");
+    expect(parseCatalogParams({ q: "   " }, known, { withQuery: true }).q).toBeNull();
+    expect(parseCatalogParams({ q: ["перший", "другий"] }, known, { withQuery: true }).q).toBe("перший");
+  });
 });
 
 describe("toSearchParams", () => {
@@ -72,9 +80,23 @@ describe("toSearchParams", () => {
   });
 });
 
+describe("toSearchParams з пошуком", () => {
+  it("запит — першим і зберігається разом із фільтрами, сортуванням і сторінкою", () => {
+    const filters = parseCatalogParams({ q: "корм котів", brand: "miau", sort: "price_asc", page: "3" }, known, { withQuery: true });
+    const qs = toSearchParams(filters);
+    expect(qs).toBe("q=%D0%BA%D0%BE%D1%80%D0%BC+%D0%BA%D0%BE%D1%82%D1%96%D0%B2&brand=miau&sort=price_asc&page=3");
+    expect(parseCatalogParams(Object.fromEntries(groupParams(qs)), known, { withQuery: true })).toEqual(filters);
+  });
+
+  it("запит лишається, коли фільтри скинуто чи змінено сторінку", () => {
+    expect(toSearchParams({ ...EMPTY_FILTERS, q: "корм" })).toBe("q=%D0%BA%D0%BE%D1%80%D0%BC");
+    expect(toSearchParams({ ...EMPTY_FILTERS, q: "pm", page: 2 })).toBe("q=pm&page=2");
+  });
+});
+
 describe("activeFilterCount / hasActiveFilters", () => {
-  it("сортування й сторінка — не фільтри; ціна від–до — один фільтр", () => {
-    expect(hasActiveFilters({ ...EMPTY_FILTERS, sort: "new", page: 4 })).toBe(false);
+  it("запит, сортування й сторінка — не фільтри; ціна від–до — один фільтр", () => {
+    expect(hasActiveFilters({ ...EMPTY_FILTERS, q: "корм", sort: "new", page: 4 })).toBe(false);
     const f = { ...EMPTY_FILTERS, brands: ["miau", "optimeal"], priceFrom: 100, priceTo: 200, inStock: true };
     expect(hasActiveFilters(f)).toBe(true);
     expect(activeFilterCount(f)).toBe(4);
