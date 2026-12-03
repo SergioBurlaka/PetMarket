@@ -110,6 +110,11 @@ paths:
 - `ProductGallery`: до 6 фото, тон фону — за id товару; ←/→ на головному фото гортають;
   мініатюри — кнопки з `aria-current`. Фото — спільний `ProductImage` (`inset="page"`).
 - `ProductTabs` — WAI-ARIA Tabs (←/→, Home/End); усі панелі в HTML з сервера, неактивні `hidden`.
+  Ряд вкладок — `overflow-x-auto` (на вузькому екрані прокручується); сіра лінія під ним — внутрішня
+  тінь `inset 0 -1px 0 var(--color-line)`, не `border-b` + `-mb-px` у вкладок: від'ємний відступ давав
+  1 px вертикального переповнення й скролбар під Windows. Перемикання з клавіатури докручує ряд до
+  активної вкладки (`scrollIntoView` з `inline/block: "nearest"`) у `useLayoutEffect` — після рендеру,
+  бо активна жирна й ширша.
 
 ## Вага й ціна за одиницю ← `src/lib/weight.ts`
 
