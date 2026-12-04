@@ -131,7 +131,10 @@ echo "alias dc='docker compose -f docker-compose.prod.yml --env-file .env.produc
 Увесь `.env.production` потрапляє в контейнер застосунку, разом із ключами сховища бекапів
 (`OFFSITE_S3_*`). Тож давайте цим ключам лише права на свій бакет, а не на весь акаунт сховища.
 
-Доступ до приватного образу: на GitHub → Settings → Developer settings → Personal access tokens (classic) →
+Вхід у GHCR **потрібен, лише якщо пакет образу приватний.** Зараз репозиторій і пакет публічні,
+тож `docker compose pull` працює без входу, і цей крок можна пропустити.
+
+Якщо пакет приватний: на GitHub → Settings → Developer settings → Personal access tokens (classic) →
 токен **лише з правом `read:packages`**. На сервері:
 
 ```bash

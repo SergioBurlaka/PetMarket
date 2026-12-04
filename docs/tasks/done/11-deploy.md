@@ -13,7 +13,7 @@
 ## Що підготувати людині ДО запуску
 - Купити VPS (Ubuntu 24.04), отримати IP і root-доступ; SSH-ключ на своєму комп'ютері.
 - Домен (власники) і доступ до DNS; на першому етапі можна піддомен, напр. `staging.<домен>`.
-- GitHub: увімкнений GitHub Container Registry для репо (пакет образу — приватний).
+- GitHub: увімкнений GitHub Container Registry для репо (пакет образу — публічний, бо репозиторій публічний).
 - Значення для `.env.production` на сервері: новий `PAYLOAD_SECRET`, пароль БД, ключі НП і Telegram (власників), `SITE_URL`.
 - Для бекапів поза сервером (рекомендовано): бакет S3-сумісного сховища (OVH Object Storage / Backblaze B2) і ключі доступу.
 
@@ -77,7 +77,7 @@
    `unattended-upgrades`, `fail2ban`, swap 2 ГБ, Docker Engine + Compose plugin.
 2. DNS: запис `A` на IP сервера (і `www`).
 3. На сервері: клонувати лише `deploy/`, `docker-compose.prod.yml`, `Caddyfile` (або весь репо), створити `.env.production` з прикладу,
-   `docker login ghcr.io` (токен з правом `read:packages`).
+   `docker login ghcr.io` (токен з правом `read:packages`) — лише якщо пакет приватний.
 4. Перший запуск: `deploy.sh` → `https://<домен>/admin` → створити адміна → менеджера → заповнити «Налаштування сайту», магазини, тексти сторінок.
 5. Оновлення: мерж у `main` → дочекатися зеленого `docker.yml` → `deploy.sh`.
 6. Відкат, відновлення з бекапу, де дивитися логи (`docker compose logs -f app`).
