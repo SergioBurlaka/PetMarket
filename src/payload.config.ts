@@ -18,6 +18,7 @@ import { StockMovements } from "./collections/StockMovements";
 import { Stores } from "./collections/Stores";
 import { Users } from "./collections/Users";
 import { SiteSettings } from "./globals/SiteSettings";
+import { migrations } from "./migrations";
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -68,9 +69,13 @@ export default buildConfig({
   },
   db: postgresAdapter({
     pool: { connectionString: process.env.DATABASE_URI || "" },
-    // Міграції продакшену лежать у src/migrations (payload migrate:create / migrate);
-    // у dev схема синхронізується автоматично (push)
+    // Міграції лежать у src/migrations (npm run migrate:create). У dev схема синхронізується
+    // автоматично (push); у продакшені push вимкнено явно, а невиконані міграції Payload
+    // застосовує сам при ініціалізації (prodMigrations) — старт сервера, src/instrumentation.ts.
+    // Тож бойову БД ніколи не запускати в dev: push позначає її і міграції почнуть питати підтвердження.
     migrationDir: path.resolve(dirname, "migrations"),
+    push: process.env.NODE_ENV !== "production",
+    prodMigrations: migrations,
   }),
   sharp,
   plugins: [
