@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { SiteView } from "@/lib/queries/site";
 
 import { CartButton } from "./CartButton";
+import { FavoritesButton } from "./FavoritesButton";
 import { HeaderSearch } from "./HeaderSearch";
 import { Icon } from "./Icon";
 import { Logo } from "./Logo";
@@ -66,9 +67,7 @@ export function Header({ topBarText, phone }: HeaderProps) {
           </div>
 
           <div className="order-2 flex items-center gap-1 justify-self-end sm:gap-1.5 lg:order-4">
-            <Link href="/favorites" aria-label="Обране" className="flex size-11 items-center justify-center rounded-full text-navy hover:bg-mist-strong sm:size-12">
-              <Icon name="heart" size={22} />
-            </Link>
+            <FavoritesButton />
             <CartButton />
           </div>
         </header>
