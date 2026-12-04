@@ -1,0 +1,39 @@
+# Перевірки на кожен PR і push у main: типи, лінт, тести, збірка.
+# Build у БД не ходить (сторінки, що читають Payload, динамічні) — Postgres тут не потрібен.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      # Заглушки: конфіг Payload читає їх під час збірки, але з'єднання з БД не відкривається
+      PAYLOAD_SECRET: ci-only
+      DATABASE_URI: postgres://ci:ci@localhost:5432/ci
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          # Та сама мажорна версія, що в Dockerfile (engines у package.json)
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
