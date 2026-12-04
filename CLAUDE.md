@@ -82,6 +82,10 @@
   (напр. `AppData/Local/Temp`): на Windows Claude Code такі команди не може перевірити й завжди питає.
   Чекати dev-сервер — один виклик `curl -s http://localhost:3000/` (за потреби повтори його окремо);
   лог dev-сервера читай інструментом Read, а не `cat`/`grep`.
+- Без префіксів змінних середовища перед командою (`MSYS_NO_PATHCONV=1 …`, `FOO=bar cmd`): Claude Code
+  не може їх перевірити й питає дозволу. Потрібна змінна чи складний запуск — npm-скрипт.
+- Лінтери в Docker — лише через npm-скрипти, не `docker run` напряму: shell-скрипти `deploy/**/*.sh` —
+  `npm run lint:sh` (shellcheck), GitHub Actions `.github/workflows/*` — `npm run lint:gha` (actionlint).
 - PowerShell — так само прості cmdlet-и: без script block `{...}`, `@{...}`, `$_`, `ForEach-Object`/`Where-Object`
   з блоками і без `|` між кількома cmdlet-ами. Напр. порт 3000 — окремо `Get-NetTCPConnection -LocalPort 3000 -State Listen`,
   потім окремо `Get-Process -Id <PID>`.
