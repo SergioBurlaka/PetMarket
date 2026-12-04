@@ -22,12 +22,14 @@ type ProductCardProps = {
   tone: Tone;
   /** sizes для next/image — залежить від сітки, у якій стоїть картка */
   imageSizes: string;
+  /** Сторінка «Обране»: товар прибрали серцем — показати «Повернути» (див. FavoriteButton) */
+  onFavoriteRemoved?: (productId: string, index: number) => void;
 };
 
 const CARD_FOCUS =
   "has-[a[data-card-link]:focus-visible]:outline-2 has-[a[data-card-link]:focus-visible]:outline-offset-4 has-[a[data-card-link]:focus-visible]:outline-navy";
 
-export function ProductCard({ product: p, tone, imageSizes }: ProductCardProps) {
+export function ProductCard({ product: p, tone, imageSizes, onFavoriteRemoved }: ProductCardProps) {
   const quick = p.quickAdd;
   const label = p.inStock ? "У кошик" : "Замовити";
   // relative z-10 — кнопка над розтягнутим посиланням картки
@@ -76,7 +78,7 @@ export function ProductCard({ product: p, tone, imageSizes }: ProductCardProps) 
         </span>
       </div>
       {/* «Обране» — після назви в DOM, щоб Tab ішов назва → обране → кошик; на екрані — у куті фото */}
-      <FavoriteButton productId={p.id} variant="card" />
+      <FavoriteButton productId={p.id} variant="card" onRemoved={onFavoriteRemoved} />
       {/* Схема залежить лише від ширини картки, не від довжини ціни — тож однакова в усьому ряду:
           вузька (< 16rem) — ціна зверху, кнопка під нею на всю ширину; ширша — ціна ліворуч, кнопка праворуч */}
       <div className="mt-auto flex flex-col gap-2 @min-[16rem]:flex-row @min-[16rem]:items-end @min-[16rem]:justify-between">
