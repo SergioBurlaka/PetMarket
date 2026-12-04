@@ -26,5 +26,10 @@ export function similarProductsWhere(categoryIds: number[], excludeId: number, a
   };
 }
 
+/** «Обране»: опубліковані товари з цими id — знятий з публікації чи видалений не повертається */
+export function favoritesWhere(ids: number[]): Where {
+  return { and: [PUBLISHED, { id: { in: ids } }] };
+}
+
 /** Плитки швидких категорій на головній */
 export const HOME_CATEGORIES_WHERE: Where = { showOnHome: { equals: true } };

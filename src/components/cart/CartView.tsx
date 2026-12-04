@@ -12,9 +12,9 @@ import { clearCart, useCart, useIsClient } from "@/lib/cart/store";
 import { productsCount } from "@/lib/catalog/text";
 import { formatPrice } from "@/lib/format";
 
+import { ClearListButton } from "../ClearListButton";
 import { Icon } from "../Icon";
 import { CartLine } from "./CartLine";
-import { ClearCartButton } from "./ClearCartButton";
 import { useCartQuote } from "./useCartQuote";
 
 export function CartView() {
@@ -65,7 +65,8 @@ export function CartView() {
                 <Icon name="back" size={18} strokeWidth={2} />
                 Продовжити покупки
               </Link>
-              <ClearCartButton
+              <ClearListButton
+                texts={cartTexts.clear}
                 onClear={() => {
                   setCleared(true);
                   clearCart();

@@ -3,11 +3,10 @@ paths:
   - "src/lib/cart/**"
   - "src/components/cart/**"
   - "src/app/(frontend)/cart/**"
-  - "src/lib/favorites/**"
   - "src/lib/localStore*.ts"
   - "src/components/CartButton.tsx"
   - "src/components/CartToast.tsx"
-  - "src/components/FavoriteButton.tsx"
+  - "src/components/ClearListButton.tsx"
   - "src/config/checkout.ts"
 ---
 
@@ -15,7 +14,8 @@ paths:
 
 Сторінка товару, `WeightInput`, вага й ціна за одиницю (`src/lib/weight.ts`) — `product-page.md`.
 Оформлення, ціни з бази (`quoteLines`) — `orders.md`; сторінки `/checkout`, подяки й сховище
-оформлення — `checkout.md`. Ліміт запитів і IP — `shared-lib.md`. Шапка й тост — `home-and-cache.md`.
+оформлення — `checkout.md`. Обране (список, сторінка `/favorites`, серце в шапці) — `favorites.md`.
+Ліміт запитів і IP — `shared-lib.md`. Шапка й тост — `home-and-cache.md`.
 UI — `docs/design-system.md`.
 
 ## Кошик у браузері ← `src/lib/cart/cart.ts` (логіка), `src/lib/cart/store.ts` (стан)
@@ -71,14 +71,17 @@ UI — `docs/design-system.md`.
 - Позиції `unavailable` не входять у суму й блокують «Оформити замовлення» (`cartTexts.unavailableNote`).
   Панель «Ваше замовлення»: «Товари (N)», доставка «на наступному кроці», «Разом»; є вага —
   `cartTexts.weightNote`; завжди — `cartTexts.paymentNote`.
-- `ClearCartButton` — підтвердження на місці (без `confirm()`): фокус на «Ні», Esc скасовує;
-  після очищення фокус — на заголовок порожнього стану. Тексти — `cartTexts` (`src/config/checkout.ts`).
+- «Очистити кошик» — `ClearListButton` з `cartTexts.clear` (`src/config/checkout.ts`); після
+  очищення фокус — на заголовок порожнього стану.
 
-## Обране ← `src/lib/favorites/favorites.ts`, `src/lib/favorites/store.ts`
+## `ClearListButton` ← `src/components/ClearListButton.tsx`
 
-- Масив id товарів (рядки), без дублікатів, не більше `MAX_FAVORITES` = 200 (найстаріше випадає).
-- `useFavorite(productId)` → `[isFav, toggle]`; кнопка — `FavoriteButton` (`variant` `card` | `page`,
-  `aria-pressed`). Сторінки `/favorites` поки нема.
+- Спільне «Очистити» для кошика й обраного: підтвердження на місці (без `confirm()`), фокус на
+  кнопку скасування, Esc чи вона скасовують і повертають фокус на кнопку. Тексти — пропом `texts`
+  (`ClearListTexts`: `trigger`, `question` чи `null`, `confirm`, `cancel`, `groupLabel`, `cleared`);
+  оголошення — через `announce` (`aria-live` у батьківському компоненті, бо кнопка зникає зі списком).
+- `variant`: `link` (текстова `coral-ink`, кошик; за замовчуванням) | `outline` (контурна з іконкою
+  `trash`, обране). < 640px питання — окремим рядком, дві кнопки під ним — в один ряд.
 
 ## Формат localStorage
 

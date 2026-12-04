@@ -12,7 +12,7 @@ paths:
 
 Поля товару (`variants`, `packAmount`/`packUnit`, `minGrams`/`stepGrams`) — `catalog.md`.
 Картка товару, шапка, кеш — `home-and-cache.md`. Крихти, `SITE_URL`, зарезервовані slug —
-`catalog-pages.md`. Кошик, обране, `CartButton`/`FavoriteButton` — `cart.md`. Оформлення, ціни з
+`catalog-pages.md`. Кошик, `CartButton` — `cart.md`; обране, `FavoriteButton` — `favorites.md`. Оформлення, ціни з
 бази — `orders.md`. UI — `docs/design-system.md`.
 
 ## Маршрут ← `src/app/(frontend)/product/[slug]/page.tsx`
