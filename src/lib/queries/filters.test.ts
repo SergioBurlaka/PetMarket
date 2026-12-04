@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { HOME_HITS_WHERE, PUBLISHED, similarProductsWhere } from "./filters";
+import { favoritesWhere, HOME_HITS_WHERE, PUBLISHED, similarProductsWhere } from "./filters";
+
+describe("favoritesWhere", () => {
+  it("лише опубліковані з переданих id", () => {
+    expect(favoritesWhere([3, 12])).toEqual({ and: [PUBLISHED, { id: { in: [3, 12] } }] });
+  });
+});
 
 describe("similarProductsWhere", () => {
   it("опубліковані з категорій, без поточного, для тих самих тварин", () => {
