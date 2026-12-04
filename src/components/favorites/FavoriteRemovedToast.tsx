@@ -43,7 +43,9 @@ export function FavoriteRemovedToast({ item, onUndo, onClose, onFocusLost }: Fav
   }, [item]);
 
   return (
-    <div aria-live="polite" className="pointer-events-none fixed inset-x-4 bottom-6 z-40 flex justify-center lg:inset-x-auto lg:right-6">
+    // Від lg — вище за CartToast (той у правому нижньому куті): «У кошик» з картки не накриє «Повернути».
+    // На мобільному CartToast і так вище (bottom-24)
+    <div aria-live="polite" className="pointer-events-none fixed inset-x-4 bottom-6 z-40 flex justify-center lg:inset-x-auto lg:bottom-40 lg:right-6">
       {item && (
         <div
           ref={boxRef}

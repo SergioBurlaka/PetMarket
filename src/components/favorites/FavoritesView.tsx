@@ -63,6 +63,7 @@ export function FavoritesView() {
             onClear={() => {
               setCleared(true);
               setRemoved(null);
+              dismissRemoved();
               clearFavorites();
             }}
             announce={setAnnouncement}

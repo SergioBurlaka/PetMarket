@@ -88,6 +88,10 @@ describe("parseFavoriteIds", () => {
     expect(parseFavoriteIds(["1", 2, "abc", "3; drop", "", "1", "42"])).toEqual(["1", "42"]);
   });
 
+  it("поза integer Postgres і нуль — відкидаються (інакше впав би весь запит)", () => {
+    expect(parseFavoriteIds(["0", "007", "2147483647", "2147483648", "99999999999"])).toEqual(["2147483647"]);
+  });
+
   it("понад 200 — обрізається до 200 найновіших", () => {
     const ids = Array.from({ length: 250 }, (_, i) => String(i + 1));
     const parsed = parseFavoriteIds(ids);

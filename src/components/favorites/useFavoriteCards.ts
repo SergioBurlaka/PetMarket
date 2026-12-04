@@ -7,6 +7,7 @@
 import { useCallback, useEffect, useState } from "react";
 
 import { getFavoriteCards } from "@/app/(frontend)/favorites/actions";
+import { parseFavoriteIds } from "@/lib/favorites/favorites";
 import { removeFavorites } from "@/lib/favorites/store";
 import type { ProductCardView } from "@/lib/productView";
 
@@ -26,9 +27,11 @@ type State = {
   /** Набір id, запит про які не вдався */
   failedKey: string | null;
   removedCount: number;
+  /** Зниклі з останньої відповіді — прибираються зі сховища в ефекті, коли вони вже в asked */
+  gone: readonly string[];
 };
 
-const INITIAL: State = { asked: new Set(), cards: new Map(), failedKey: null, removedCount: 0 };
+const INITIAL: State = { asked: new Set(), cards: new Map(), failedKey: null, removedCount: 0, gone: [] };
 
 /** `active` — false до гідратації (серверний знімок обраного порожній) */
 export function useFavoriteCards(ids: string[], active: boolean): FavoriteCardsState {
@@ -47,15 +50,15 @@ export function useFavoriteCards(ids: string[], active: boolean): FavoriteCardsS
       .then((result) => {
         if (cancelled) return;
         if (!result) throw new Error("bad favorites request");
-        const found = new Map(result.cards.map((card) => [card.id, card]));
-        // Зниклими вважаємо все, чого сервер не повернув (і зіпсовані id, які він відкинув)
-        const gone = requested.filter((id) => !found.has(id));
-        if (gone.length > 0) removeFavorites(gone);
+        // Зниклі — ті, що сервер не знайшов, і зіпсовані id, які він відкинув ще до запиту
+        const valid = new Set(parseFavoriteIds(requested));
+        const gone = [...requested.filter((id) => !valid.has(id)), ...result.missing];
         setState((prev) => ({
           asked: new Set([...prev.asked, ...requested]),
-          cards: new Map([...prev.cards, ...found]),
+          cards: new Map([...prev.cards, ...result.cards.map((card) => [card.id, card] as const)]),
           failedKey: null,
           removedCount: prev.removedCount + gone.length,
+          gone,
         }));
       })
       .catch(() => {
@@ -66,6 +69,12 @@ export function useFavoriteCards(ids: string[], active: boolean): FavoriteCardsS
       cancelled = true;
     };
   }, [active, missingKey, attempt]);
+
+  // Окремим кроком, а не одразу у .then: зміна сховища рендерить синхронно, і рендер зі старим
+  // asked побачив би «новий» набір id та повторив запит. Тут зниклі вже позначені запитаними.
+  useEffect(() => {
+    if (state.gone.length > 0) removeFavorites([...state.gone]);
+  }, [state.gone]);
 
   const dismissRemoved = useCallback(() => setState((prev) => ({ ...prev, removedCount: 0 })), []);
   const retry = useCallback(() => {

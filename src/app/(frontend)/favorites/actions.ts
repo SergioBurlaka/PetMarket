@@ -6,15 +6,15 @@
 import { headers } from "next/headers";
 
 import { clientIpFrom, trustedProxyHops } from "@/lib/clientIp";
-import { parseFavoriteIds } from "@/lib/favorites/favorites";
+import { parseFavoriteIds, reconcileFavorites } from "@/lib/favorites/favorites";
 import type { ProductCardView } from "@/lib/productView";
 import { findFavoriteCards } from "@/lib/queries/favorites";
 import { createMemoryRateLimiter } from "@/lib/rateLimit";
 
 export type FavoriteCards = {
-  /** Картки в порядку переданих id */
+  /** Картки, найновіші в обраному — першими */
   cards: ProductCardView[];
-  /** Id, яких більше немає в продажу (видалені чи зняті з публікації) */
+  /** Id, яких більше немає в продажу (видалені чи зняті з публікації), найновіші першими */
   missing: string[];
 };
 
@@ -37,8 +37,6 @@ export async function getFavoriteCards(input: unknown): Promise<FavoriteCards | 
   if (!(await rateLimiter.hit(ip, Date.now())).allowed) return null;
 
   const byId = new Map((await findFavoriteCards(ids)).map((card) => [card.id, card]));
-  return {
-    cards: ids.flatMap((id) => byId.get(id) ?? []),
-    missing: ids.filter((id) => !byId.has(id)),
-  };
+  const { keep, removed } = reconcileFavorites(ids, byId.keys());
+  return { cards: keep.flatMap((id) => byId.get(id) ?? []), missing: removed };
 }

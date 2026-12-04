@@ -54,12 +54,18 @@ export function favoritesBadge(count: number): string | null {
   return count > BADGE_MAX ? `${BADGE_MAX}+` : String(count);
 }
 
+/** id товару в Postgres — integer: більше число запит `id in (…)` не прийме взагалі */
+const MAX_PRODUCT_ID = 2_147_483_647;
+
+const isProductId = (id: unknown): id is string =>
+  typeof id === "string" && /^[1-9]\d{0,9}$/.test(id) && Number(id) <= MAX_PRODUCT_ID;
+
 /**
- * Вхід server action getFavoriteCards (приходить із браузера — будь-що): масив рядків із цифр.
- * Не масив — null; нечислові й дублікати відкидаються; понад MAX_FAVORITES — лише останні (найновіші).
+ * Вхід server action getFavoriteCards (приходить із браузера — будь-що): масив id товарів.
+ * Не масив — null; не id (не число, 0, поза integer) і дублікати відкидаються;
+ * понад MAX_FAVORITES — лише останні (найновіші). Відкинуті id сторінка вважає зниклими.
  */
 export function parseFavoriteIds(input: unknown): string[] | null {
   if (!Array.isArray(input)) return null;
-  const ids = input.filter((id): id is string => typeof id === "string" && /^\d{1,12}$/.test(id));
-  return [...new Set(ids)].slice(-MAX_FAVORITES);
+  return [...new Set(input.filter(isProductId))].slice(-MAX_FAVORITES);
 }
