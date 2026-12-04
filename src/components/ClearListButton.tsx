@@ -73,7 +73,8 @@ export function ClearListButton({ texts, onClear, announce, variant = "link" }: 
       }}
       className="flex flex-wrap items-center gap-2.5"
     >
-      {texts.question && <span className="text-[15px] font-semibold text-ink">{texts.question}</span>}
+      {/* < 640px питання — окремим рядком: дві кнопки під ним уміщаються в один ряд */}
+      {texts.question && <span className="basis-full text-[15px] font-semibold text-ink sm:basis-auto">{texts.question}</span>}
       <button
         type="button"
         onClick={() => {

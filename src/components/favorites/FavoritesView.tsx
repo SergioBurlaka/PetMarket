@@ -90,7 +90,11 @@ export function FavoritesView() {
             <button
               type="button"
               aria-label="Закрити повідомлення"
-              onClick={dismissRemoved}
+              onClick={() => {
+                // Кнопка зникає разом із плашкою — фокус на заголовок, а не в body
+                dismissRemoved();
+                headingRef.current?.focus();
+              }}
               className="flex size-11 shrink-0 items-center justify-center rounded-full hover:bg-error-line/40"
             >
               <Icon name="close" size={16} strokeWidth={2.4} />
