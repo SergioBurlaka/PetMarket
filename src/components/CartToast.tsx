@@ -51,7 +51,8 @@ export function CartToast() {
             type="button"
             aria-label="Закрити повідомлення"
             onClick={() => setItem(null)}
-            className="flex size-9 shrink-0 items-center justify-center rounded-full text-navy-text hover:bg-navy-line hover:text-white"
+            // Зона натискання 44×44 (хрестик лишається 18px); від'ємні відступи — щоб тост не став більшим
+            className="-mr-1 -mt-1 flex size-11 shrink-0 items-center justify-center rounded-full text-navy-text hover:bg-navy-line hover:text-white"
           >
             <Icon name="close" size={18} />
           </button>
