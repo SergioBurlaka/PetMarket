@@ -1,3 +1,4 @@
+import path from "path";
 import type { CollectionConfig } from "payload";
 
 import { anyone, isStaff } from "@/access";
@@ -17,6 +18,9 @@ export const Media: CollectionConfig = {
   // Фото й логотипи потрапляють у кешовані картки товарів і плитки брендів
   hooks: revalidateCollection([TAGS.products, TAGS.brands]),
   upload: {
+    // Тека файлів: MEDIA_DIR або «media» відносно робочої теки (корінь проєкту; у контейнері —
+    // /app/media, там змонтовано volume, щоб фото пережили оновлення образу)
+    staticDir: path.resolve(process.cwd(), process.env.MEDIA_DIR || "media"),
     mimeTypes: ["image/*"],
     // Розміри для сайту: прев'ю в адмінці, картка товару, повний екран
     imageSizes: [

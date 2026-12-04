@@ -11,6 +11,8 @@
     "build": "cross-env NODE_OPTIONS=--no-deprecation next build",
     "start": "cross-env NODE_OPTIONS=--no-deprecation next start",
     "lint": "eslint",
+    "lint:gha": "node scripts/actionlint.mjs",
+    "lint:sh": "node scripts/shellcheck.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "db:up": "docker compose up -d",

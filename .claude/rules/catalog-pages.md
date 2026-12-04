@@ -40,7 +40,8 @@ paths:
 
 ## Зарезервовані slug ← `src/lib/reservedSlugs.ts`
 
-- `RESERVED_TOP_LEVEL_SLUGS` — slug сторінок сайту (наявних і запланованих) і службових файлів;
+- `RESERVED_TOP_LEVEL_SLUGS` — slug сторінок сайту (наявних і запланованих), службових файлів
+  і маршрутів (`np`, `healthz` — `deploy.md`);
   `isReservedSlug` (без урахування регістру й пробілів по краях) перевіряє поле `slug` колекції
   `animals` (`slugField("name", validate)` у `src/collections/Animals.ts`) — тварина з таким
   slug перекрила б сторінку.

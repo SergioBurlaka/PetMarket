@@ -1,0 +1,7 @@
+# Скрипти й конфіги, що виконуються в Linux-контейнерах і на сервері, — завжди з LF,
+# навіть у робочій копії на Windows (інакше sh падає на «\r»)
+*.sh text eol=lf
+Caddyfile text eol=lf
+Dockerfile text eol=lf
+docker-compose*.yml text eol=lf
+.env.production.example text eol=lf

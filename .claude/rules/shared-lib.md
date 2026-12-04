@@ -24,13 +24,14 @@ paths:
 - Ліміт ← `src/lib/rateLimit.ts`: інтерфейс `RateLimiter` асинхронний (`hit(key, now)`), щоб
   реалізацію з Postgres чи Redis підставити без змін у викликах. Зараз —
   `createMemoryRateLimiter` (ковзне вікно в пам'яті процесу, чистка після `sweepAfterKeys`
-  ключів): оформлення — 5 спроб / 10 хв з IP. На serverless ліміт у пам'яті майже не діє —
-  технічний борг у `README.md`.
+  ключів): оформлення — 5 спроб / 10 хв з IP. Продакшн — один контейнер `app` (`deploy.md`),
+  тож ліміт у пам'яті діє; з кількома інстансами чи на serverless — майже ні (технічний борг у `README.md`).
 - IP ← `src/lib/clientIp.ts`: `clientIpFrom` бере елемент `X-Forwarded-For` на позиції
   `TRUSTED_PROXY_HOPS` з кінця (перший елемент підробляє клієнт); ланцюжок коротший —
   `X-Real-IP`, інакше `unknown`; `0` — заголовкам не довіряємо, ліміт спільний (`direct`).
   Не задано чи невалідне — `DEFAULT_TRUSTED_PROXY_HOPS` = 1. Значення має відповідати
-  кількості проксі на деплої, інакше ліміт обходиться підміною заголовка.
+  кількості проксі на деплої, інакше ліміт обходиться підміною заголовка. У продакшені
+  `docker-compose.prod.yml` задає `1` (перед застосунком лише Caddy, `deploy.md`).
 - Інші ліміти на `createMemoryRateLimiter`: оновлення цін кошика (`quoteCart`) — `cart.md`;
   картки обраного (`getFavoriteCards`) — `favorites.md`;
   проксі `/np/*` — `nova-poshta.md`.

@@ -1,0 +1,34 @@
+# Caddy перед застосунком (docker-compose.prod.yml): HTTPS з автоматичним сертифікатом
+# Let's Encrypt, стиснення, заголовки безпеки. Домен — SITE_DOMAIN з .env.production.
+# Застосунок бачить IP покупця з X-Forwarded-For — тому TRUSTED_PROXY_HOPS=1.
+
+# www — на домен без www
+www.{$SITE_DOMAIN} {
+	redir https://{$SITE_DOMAIN}{uri} permanent
+}
+
+{$SITE_DOMAIN} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		# SAMEORIGIN, а не DENY: адмінка Payload може вбудовувати сторінки сайту (попередній перегляд)
+		X-Frame-Options "SAMEORIGIN"
+		-Server
+		-X-Powered-By
+	}
+
+	# Файли збірки мають хеш в імені — кешуються назавжди. «>» — замінити заголовок у відповіді
+	# застосунку (Next ставить свій такий самий), а не додати другий
+	@static path /_next/static/*
+	header @static >Cache-Control "public, max-age=31536000, immutable"
+
+	# Фото товарів у адмінці — до 20 МБ
+	request_body {
+		max_size 20MB
+	}
+
+	reverse_proxy app:3000
+}

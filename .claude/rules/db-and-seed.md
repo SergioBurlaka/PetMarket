@@ -37,8 +37,12 @@ paths:
 
 ## Міграції
 
-- У dev схема синхронізується автоматично (push). Продакшн — лише закомічені міграції з
-  `src/migrations/` (`migrationDir`), застосування — `npm run migrate`.
+- У dev схема синхронізується автоматично (push: `NODE_ENV !== "production"`). Продакшн — лише
+  закомічені міграції з `src/migrations/` (`migrationDir`); Payload застосовує невиконані сам при
+  старті сервера (`prodMigrations` з `src/migrations/index.ts`, `src/instrumentation.ts`) — `npm run migrate`
+  на сервері не потрібен. Бойову БД не запускати в dev — `deploy.md`.
+- Нова міграція (`npm run migrate:create -- <назва>`) потрапляє в `src/migrations/index.ts` —
+  комітити разом зі зміною колекцій. Міграції лише додають поля: відкат образу їх не скасовує.
 - Міграції: `20261201_173252_initial`, `20261201_190241_categories_home_fields`
   (`categories.short_name`, `categories.show_on_home`), `20261201_214038_products_catalog_fields`
   (похідні поля товару `min_price_kopiyky`, `in_stock`, `has_discount`, `sort_weight` з індексами),

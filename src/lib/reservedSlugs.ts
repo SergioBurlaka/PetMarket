@@ -24,6 +24,7 @@ export const RESERVED_TOP_LEVEL_SLUGS = [
   "manifest",
   "opengraph-image",
   "np",
+  "healthz",
 ] as const;
 
 const reserved: ReadonlySet<string> = new Set(RESERVED_TOP_LEVEL_SLUGS);

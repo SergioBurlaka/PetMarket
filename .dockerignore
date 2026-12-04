@@ -1,0 +1,24 @@
+# Контекст збірки образу (Dockerfile). Секрети й локальні дані в образ не потрапляють:
+# standalone інакше скопіював би .env у .next/standalone.
+node_modules
+.next
+.env*
+!.env.example
+!.env.production.example
+media
+qa
+docs
+.git
+.github
+.claude
+.vscode
+coverage
+PetMarket-для-Claude
+deploy
+Dockerfile
+.dockerignore
+docker-compose*.yml
+Caddyfile
+*.tsbuildinfo
+next-env.d.ts
+npm-debug.log*

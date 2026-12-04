@@ -15,9 +15,10 @@ Next.js-застосунку.
 | Tailwind CSS | 4 |
 | TypeScript, Vitest | 5, 5 |
 | zod (валідація оформлення) | 4.6.7 |
+| Продакшн | Docker (`Dockerfile`, `docker-compose.prod.yml`), Caddy 2, образ у GHCR |
 
 Сайт — `src/app/(frontend)/`, адмінка й API Payload — `src/app/(payload)/`,
-конфіг Payload — `src/payload.config.ts`.
+конфіг Payload — `src/payload.config.ts`. Розгортання на VPS — `docs/deploy.md`.
 
 ## Запуск локально
 
@@ -48,6 +49,9 @@ npm run seed           # тестові дані + адміністратор
 - `TRUSTED_PROXY_HOPS` — скільки проксі (nginx, балансувальник хостингу) стоїть перед
   застосунком; за ним береться IP з `X-Forwarded-For` для ліміту оформлення. Не задано — 1,
   `0` — без проксі. Має відповідати деплою, інакше ліміт обходиться підміною заголовка.
+  У продакшені його (і `MEDIA_DIR`) задає `docker-compose.prod.yml`: `1` — перед застосунком лише Caddy.
+- `MEDIA_DIR` — тека завантажених фото (колекція `media`); порожньо — `media/` у корені проєкту.
+- Змінні продакшену — шаблон `.env.production.example` (на сервері — `.env.production`).
 - `NP_API_KEY` — ключ API Нової Пошти для підказок міст і відділень на `/checkout` (лише на
   сервері, браузер ходить через проксі `/np/*`). Видає власник бізнес-кабінету НП:
   Налаштування → Безпека → «Створити ключ». Без ключа довідникові методи НП працюють, але з
@@ -76,6 +80,7 @@ npm run seed           # тестові дані + адміністратор
 | `/checkout/thanks` | подяка після оформлення |
 | `/delivery`, `/about`, `/returns`, `/privacy`, `/terms` | текстові сторінки: доставка й оплата, про нас, повернення, політика конфіденційності, публічна оферта (тексти — адмінка → Сайт → Сторінки) |
 | `/admin` | адмінка Payload (посилання «Вхід для персоналу» в підвалі) |
+| `/healthz` | перевірка стану для Docker і `deploy.sh`: `{ "ok": true }` або 503, якщо БД не відповідає |
 
 Фільтри каталогу — у query: `animal`, `brand` (повторювані), `unit=piece|kg`,
 `price_from`/`price_to` (гривні), `in_stock=1`, `badge=promo|new|hit`,
@@ -96,12 +101,14 @@ npm run seed           # тестові дані + адміністратор
 | :-- | :-- |
 | `npm run dev` / `build` / `start` | Next.js |
 | `npm run lint` | ESLint |
+| `npm run lint:sh` | shellcheck для `deploy/**/*.sh` (у Docker) |
+| `npm run lint:gha` | actionlint для `.github/workflows/*` (у Docker) |
 | `npm test` / `npm run test:watch` | Vitest |
 | `npm run db:up` | підняти PostgreSQL (`docker compose up -d`) |
 | `npm run seed` | тестові дані (`src/seed/`) |
 | `npm run generate:types` | перегенерувати `src/payload-types.ts` після зміни колекцій |
 | `npm run generate:importmap` | перегенерувати `src/app/(payload)/admin/importMap.js` після зміни admin-компонентів |
-| `npm run migrate` | застосувати міграції з `src/migrations/` |
+| `npm run migrate` | застосувати міграції з `src/migrations/` вручну (у продакшені — самі на старті) |
 | `npm run migrate:create -- <назва>` | створити міграцію з поточної схеми |
 | `npm run telegram:chat-id` | показати id чатів, де бот бачив повідомлення (для `TELEGRAM_CHAT_ID`) |
 
@@ -109,14 +116,19 @@ npm run seed           # тестові дані + адміністратор
 
 - У dev Payload синхронізує схему автоматично (push) — міграції не потрібні.
 - Для продакшену схема — лише через закомічені міграції в `src/migrations/`:
-  змінив колекції → `npm run migrate:create -- <назва>` → закомітити → на сервері `npm run migrate`.
+  змінив колекції → `npm run migrate:create -- <назва>` → закомітити. На сервері вручну нічого
+  не запускається: з `NODE_ENV=production` push вимкнено, а невиконані міграції застосовуються
+  на старті застосунку.
+- **Бойову БД ніколи не підключати до `npm run dev`:** push лишає в ній позначку, і міграції на
+  старті контейнера чекатимуть підтвердження — застосунок не запуститься.
 
 ## Build
 
 `npm run build` не потребує БД: жодна сторінка не читає Payload під час збирання.
 Layout сайту (шапка й підвал), головна, каталог, сторінка товару, текстові сторінки, оформлення й подяка читають Payload на запиті
 (`await connection()` — динамічний рендер); нові сторінки з даними Payload теж мають бути динамічними, а не статичними — інакше build почне вимагати БД.
-У CI БД буде service-контейнером.
+CI (`.github/workflows/ci.yml`: `tsc`, `lint`, `test`, `build` на кожен PR) і збірка образу Docker
+працюють без БД — із заглушками `PAYLOAD_SECRET` і `DATABASE_URI`.
 
 ## Кеш і ревалідація
 
@@ -156,11 +168,66 @@ Layout сайту (шапка й підвал), головна, каталог, 
    - `http://localhost:3000/sitemap.xml` відкривається як XML, адреси починаються з `SITE_URL`.
 5. Прибрати `SITE_INDEXING=on` з `.env` — локальна копія знову закрита.
 
+### Перевірити образ Docker локально
+
+Той самий стек, що на сервері (`docker-compose.prod.yml`: застосунок, Postgres, Caddy, бекапи), плюс
+override `docker-compose.local.yml` з портами лише на `127.0.0.1`: застосунок — **3100**, Postgres — **5435**.
+Сервер розгортається за `docs/deploy.md`; `docker-compose.local.yml` там не використовується.
+Порти 80 і 443 на комп'ютері мають бути вільні (їх займає Caddy).
+
+1. Зібрати образ (з кореня репо, потрібна мережа — шрифт на build):
+   `docker build -t petmarket:local .`
+2. Створити тестовий env-файл, напр. `.env.docker-test` (у `.gitignore`, як усі `.env*`), — **не**
+   `.env.production` і не з бойовими ключами; значення-заглушки:
+
+   ```env
+   SITE_DOMAIN=localhost
+   APP_IMAGE=petmarket
+   APP_TAG=local
+   # compose читає змінні застосунку з цього ж файлу (інакше шукає .env.production)
+   ENV_FILE=.env.docker-test
+   POSTGRES_USER=petmarket
+   POSTGRES_PASSWORD=localtest123
+   POSTGRES_DB=petmarket
+   DATABASE_URI=postgres://petmarket:localtest123@postgres:5432/petmarket
+   PAYLOAD_SECRET=localtestsecret0123456789abcdef
+   SITE_URL=https://localhost
+   ```
+
+   Решта змінних (`SITE_INDEXING`, `NP_API_KEY`, `TELEGRAM_*`, `OFFSITE_*`) — порожні: сайт закритий
+   від пошуку, Нова Пошта з обмеженням частоти, без сповіщень і без копій бекапів поза машину.
+3. Запустити:
+   `docker compose -f docker-compose.prod.yml -f docker-compose.local.yml --env-file .env.docker-test up -d`.
+   На чистій БД застосунок на старті застосовує міграції — видно в логах (та сама команда з `logs app`
+   замість `up -d`: «Migrating … Migrated»).
+4. Перевірити:
+   - `curl.exe -k https://localhost/healthz` → `{"ok":true}` (з `SITE_DOMAIN=localhost` Caddy видає
+     самопідписаний сертифікат — звідси `-k`; браузер попередить про нього);
+   - сайт без Caddy — `http://127.0.0.1:3100`, адмінка — `http://127.0.0.1:3100/admin` (на порожній БД
+     пропонує створити першого користувача).
+5. Демо-дані (необов'язково), коли застосунок уже стартував: `npm run seed` з комп'ютера на тестову БД
+   **лише з `NODE_ENV=production`** — інакше push позначить БД і міграції на наступному старті
+   контейнера чекатимуть підтвердження. PowerShell, в окремому вікні терміналу (змінні діють до його закриття):
+
+   ```powershell
+   $env:NODE_ENV = "production"
+   $env:DATABASE_URI = "postgres://petmarket:localtest123@127.0.0.1:5435/petmarket"
+   npm run seed
+   ```
+
+6. Зупинити: та сама команда з `down` замість `up -d`. Дані лишаються у volumes `petmarket-prod_*`
+   (окремо від dev-БД `petmarket`) до наступного запуску.
+
+**Бекапи:** сервіси `db-backup` і `media-backup` пишуть у volume `backups` на тій самій машині. Якщо
+`OFFSITE_REMOTE` порожній, копії поза сервер нема — загибель сервера забере бекапи разом із сайтом.
+На бойовому сервері задати `OFFSITE_REMOTE` і ключі сховища (`docs/deploy.md`, крок 6).
+
 ## Технічний борг
 
 - **Ліміт запитів у пам'яті.** Оформлення (5 спроб / 10 хв з IP), перевірка цін кошика
-  (60 / хв) і підказки Нової Пошти `/np/*` (60 / хв на обидва ендпоінти) рахуються в пам'яті процесу. На serverless-хостингу (Vercel) ліміт у пам'яті майже не
-  працює, бо інстансів багато; перед деплоєм замінити реалізацію (`RateLimiter` у
+  (60 / хв) і підказки Нової Пошти `/np/*` (60 / хв на обидва ендпоінти) рахуються в пам'яті процесу.
+  Продакшн — один контейнер застосунку, тож ліміт діє. З кількома інстансами (кілька контейнерів,
+  serverless) ліміт у пам'яті майже не працює — тоді замінити реалізацію (`RateLimiter` у
   `src/lib/rateLimit.ts` — таблиця в Postgres або Redis).
 - `TRUSTED_PROXY_HOPS` має відповідати кількості проксі на деплої — інакше ліміт обходиться.
 

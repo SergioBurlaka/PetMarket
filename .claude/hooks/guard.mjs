@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // PreToolUse-хук My Pets Shop: детермінований захист, якому не треба "довіряти" LLM.
 // Блокує (exit 2 + пояснення в stderr, яке бачить Claude):
-//   1. будь-який доступ до .env-файлів (крім .env.example) — Read/Edit/Write/Grep/Glob/Bash
+//   1. будь-який доступ до .env-файлів (крім шаблонів .env.example, .env.production.example) — Read/Edit/Write/Grep/Glob/Bash
 //   2. деструктивні команди (rm -rf, git reset --hard, docker compose down -v, DROP, payload migrate:fresh …)
 //   3. force-push, --no-verify
 //   4. commit / push, коли поточна гілка — master або main (робота — лише у feature-гілках)
@@ -24,11 +24,12 @@ process.stdin.on('end', () => {
     process.exit(2);
   };
 
-  // .env, .env.local, .env.production … але НЕ .env.example
+  // .env, .env.local, .env.production … але НЕ шаблони .env.example і .env.production.example
+  const ENV_TEMPLATES = ['.env.example', '.env.production.example'];
   const isEnvPath = (p) => {
     if (!p) return false;
     const name = String(p).replace(/\\/g, '/').split('/').pop();
-    return /^\.env(\..+)?$/.test(name) && name !== '.env.example';
+    return /^\.env(\..+)?$/.test(name) && !ENV_TEMPLATES.includes(name);
   };
   const ENV_IN_CMD = /(?:^|[\s'"\/\\=<>])\.env(?:\.(?!example\b)[\w-]+)?(?![\w.-])/;
 
