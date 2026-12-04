@@ -6,6 +6,8 @@ import { fileURLToPath } from "url";
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const nextConfig: NextConfig = {
+  // Образ Docker: .next/standalone — сервер і лише потрібні node_modules (Dockerfile)
+  output: "standalone",
   images: {
     // Фото товарів віддає Payload з колекції media
     localPatterns: [{ pathname: "/api/media/file/**" }],
