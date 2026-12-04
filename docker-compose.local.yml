@@ -1,0 +1,8 @@
+# Лише для перевірки продакшен-стеку на своєму комп'ютері (README → «Перевірити образ Docker локально»).
+# Додає до docker-compose.prod.yml прямий порт застосунку (без Caddy і його самопідписаного сертифіката):
+#   docker compose -f docker-compose.prod.yml -f docker-compose.local.yml --env-file <тестовий env> up -d
+# На сервері НЕ використовувати: там застосунок доступний лише через Caddy.
+services:
+  app:
+    ports:
+      - "127.0.0.1:3100:3000"
