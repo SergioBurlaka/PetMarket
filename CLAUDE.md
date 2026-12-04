@@ -9,6 +9,8 @@
 - Дизайн-токени — лише в `src/app/(frontend)/globals.css` (`@theme`), опис і правила — `docs/design-system.md`. Нові кольори «на око» не додавати.
   Адмінка Payload — дзеркало токенів `--mps-*` у `src/app/(payload)/custom.scss`, картинка для соцмереж —
   `COLORS` у `src/app/opengraph-image.tsx`; змінювати разом.
+- Продакшн — Docker на одному VPS (`docker-compose.prod.yml`, Caddy); міграції застосовуються на
+  старті, push — лише поза `NODE_ENV=production`. **Бойову БД ніколи не запускати в dev.** Деталі — `.claude/rules/deploy.md`.
 - Гроші — тільки копійки (integer). Ціни замовлення перераховуються на сервері.
 - Склад спільний на всі магазини: залишок — одне число на товар/фасування.
 - UI і коментарі — українською, ідентифікатори — англійською.
@@ -28,7 +30,7 @@
 - **Git:** одна задача — одна гілка від `main`, кілька комітів `feat:`/`fix:`/`chore:`…;
   у `main` не комітити — лише через PR на GitHub після рев'ю й тестів (мерж робить користувач). Деталі —
   `.claude/rules/git-workflow.md`.
-- **Заборонено:** читати/змінювати `.env*` (крім `.env.example`); деструктивні команди
+- **Заборонено:** читати/змінювати `.env*` (крім шаблонів `.env.example`, `.env.production.example`); деструктивні команди
   (`rm -rf`, `git reset --hard`, `docker compose down -v`, `payload migrate:fresh`, DROP…).
   Це примусово тримає хук `.claude/hooks/guard.mjs`.
 - Субагенти: `researcher` (дослідження, без правок), `reviewer` (рев'ю диффу проти
@@ -67,6 +69,7 @@
 | Текстові сторінки (`/delivery`, `/about`, `/returns`, `/privacy`, `/terms`): колекція `pages`, дані продавця, `TextPage`, чернетки текстів для seed | `.claude/rules/text-pages.md` |
 | Головна, шапка й підвал, картка товару: дані з Payload, view-моделі, кеш і ревалідація | `.claude/rules/home-and-cache.md` |
 | Конфіг Payload, БД, міграції, seed, згенеровані файли | `.claude/rules/db-and-seed.md` |
+| Деплой: образ Docker (standalone), `docker-compose.prod.yml`, Caddy, міграції на старті, `/healthz`, `MEDIA_DIR`, скрипти `deploy/`, бекапи й відновлення, CI і GHCR; інструкція для людини — `docs/deploy.md` | `.claude/rules/deploy.md` |
 | Специфікації завдань | `docs/tasks/` (виконані — `docs/tasks/done/`) |
 | **Дизайн-система**: кольори-токени, типографіка, компоненти, посилання на макети сторінок — **читати перед будь-якою зміною UI** | `docs/design-system.md` (нагадування — `.claude/rules/design-system.md`) |
 | Скріншоти макетів, історія обговорення (копія з claude.ai) | `PetMarket-для-Claude/` |
