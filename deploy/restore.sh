@@ -68,14 +68,17 @@ fi
 
 echo "→ Зупиняю застосунок"
 compose stop app
+# Що б не сталося далі — застосунок запуститься знову (при збої відновлення БД — зі старими даними)
+trap 'compose up -d app >/dev/null 2>&1 || true' EXIT
 
 if [[ "$KIND" == db ]]; then
   DB_USER="$(env_value POSTGRES_USER)"
   DB_NAME="$(env_value POSTGRES_DB)"
-  echo "→ Очищаю схему public і відновлюю дамп"
-  compose exec -T postgres psql -v ON_ERROR_STOP=1 -q -U "$DB_USER" -d "$DB_NAME" \
-    -c "SET client_min_messages TO warning; DROP SCHEMA public CASCADE; CREATE SCHEMA public AUTHORIZATION \"$DB_USER\";"
-  read_backup | gunzip | compose exec -T postgres psql -v ON_ERROR_STOP=1 -q -U "$DB_USER" -d "$DB_NAME" >/dev/null
+  echo "→ Замінюю схему public дампом (одна транзакція: помилка — і БД лишається як була)"
+  {
+    printf 'SET client_min_messages TO warning;\nDROP SCHEMA public CASCADE;\nCREATE SCHEMA public AUTHORIZATION "%s";\n' "$DB_USER"
+    read_backup | gunzip
+  } | compose exec -T postgres psql -1 -v ON_ERROR_STOP=1 -q -U "$DB_USER" -d "$DB_NAME" >/dev/null
 else
   echo "→ Замінюю фото"
   read_backup | docker run --rm -i -v "${PROJECT}_media:/media" "$HELPER_IMAGE" \
@@ -83,6 +86,7 @@ else
 fi
 
 echo "→ Запускаю застосунок"
+trap - EXIT
 compose up -d app
 if wait_healthy; then
   echo "✓ Відновлено, працює: $(running_version)"

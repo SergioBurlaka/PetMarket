@@ -110,7 +110,7 @@ scp -r docker-compose.prod.yml Caddyfile .env.production.example deploy deploy@<
 
 ```bash
 cd ~/petmarket
-chmod +x deploy/*.sh
+chmod +x deploy/*.sh deploy/backup/*.sh   # лише після scp; у git-клоні біт виконання вже є
 cp .env.production.example .env.production
 chmod 600 .env.production
 nano .env.production         # заповнити за коментарями в самому файлі
@@ -121,6 +121,15 @@ echo "alias dc='docker compose -f docker-compose.prod.yml --env-file .env.produc
 новий `PAYLOAD_SECRET` (не з dev), `SITE_URL=https://<домен>`. **`SITE_INDEXING` лишіть порожнім** — перше
 розгортання закрите від пошуковиків. Ключі Нової Пошти й Telegram — власників (можна додати пізніше
 й перезапустити: `deploy/deploy.sh`).
+
+Паролі й секрети генеруйте лише з літер і цифр: `openssl rand -hex 32`. Символ `$` compose сприймає
+як змінну, а `@`, `/`, `:` ламають `DATABASE_URI`. `POSTGRES_PASSWORD` діє лише при першому створенні
+БД: пізніша заміна в файлі пароль у базі не змінює. Щоб змінити пароль, спершу
+`dc exec postgres psql -U petmarket -c "ALTER USER petmarket PASSWORD '<новий>'"`, потім оновіть обидва
+рядки в `.env.production` і виконайте `deploy/deploy.sh`.
+
+Увесь `.env.production` потрапляє в контейнер застосунку, разом із ключами сховища бекапів
+(`OFFSITE_S3_*`). Тож давайте цим ключам лише права на свій бакет, а не на весь акаунт сховища.
 
 Доступ до приватного образу: на GitHub → Settings → Developer settings → Personal access tokens (classic) →
 токен **лише з правом `read:packages`**. На сервері:

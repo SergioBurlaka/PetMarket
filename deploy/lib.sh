@@ -19,9 +19,16 @@ require_env_file() {
   fi
 }
 
-# Значення змінної з .env.production (без виконання файлу як скрипта)
+# Значення змінної з .env.production (без виконання файлу як скрипта). Нема рядка — порожньо,
+# а не помилка (інакше set -e тихо зупинить скрипт). Лапки по краях знімаються, як це робить compose.
 env_value() {
-  grep -E "^$1=" "$ENV_FILE" | tail -n 1 | cut -d= -f2-
+  local value
+  value="$({ grep -E "^$1=" "$ENV_FILE" || true; } | tail -n 1 | cut -d= -f2-)"
+  value="${value%$'\r'}"
+  if [[ "$value" =~ ^\"(.*)\"$ || "$value" =~ ^\'(.*)\'$ ]]; then
+    value="${BASH_REMATCH[1]}"
+  fi
+  printf '%s' "$value"
 }
 
 # Чекати, поки застосунок відповість 200 на /healthz (запит зсередини контейнера — порт назовні закритий)
