@@ -56,7 +56,8 @@
 | SEO сайту: вимикач індексації (`SITE_INDEXING`, `pageRobots`), `robots.txt`, `sitemap.xml`, Open Graph (`pageOpenGraph`, `/opengraph-image`), JSON-LD магазину (`Organization`, `PetStore`, `JsonLd`) | `.claude/rules/seo.md` |
 | Пошук `/search?q=…`: нормалізація запиту, основи слів, умова `where`, точний артикул → товар, «нічого не знайшли», поле в шапці (`HeaderSearch`) | `.claude/rules/search.md` |
 | Сторінка товару: маршрут, дані, view-модель, SEO, компоненти (`BuyBox`, `PackPicker`, `WeightInput`, вкладки, галерея), вага й ціна за кг/л | `.claude/rules/product-page.md` |
-| Кошик і обране в браузері (`localStorage`, `createLocalStore`), сторінка `/cart`, оновлення цін кошика з сервера | `.claude/rules/cart.md` |
+| Кошик у браузері (`localStorage`, `createLocalStore`), сторінка `/cart`, оновлення цін кошика з сервера, спільне «Очистити» (`ClearListButton`) | `.claude/rules/cart.md` |
+| Обране: список у браузері (`mps-favorites-v1`), сторінка `/favorites`, картки з сервера (`getFavoriteCards`, без кешу), тост «Повернути», серце з лічильником у шапці (`FavoritesButton`) | `.claude/rules/favorites.md` |
 | Склад: залишки, журнал `stockMovements` | `.claude/rules/inventory.md` |
 | Замовлення, нумерація; створення замовлення з сайту (`placeOrder`, `createOrder`), ціни лише з сервера, схема запиту, захист від спаму (пастка, токен форми) | `.claude/rules/orders.md` |
 | Оформлення на сайті: сторінка `/checkout`, подяка `/checkout/thanks`, сховище браузера (`mps-checkout-v1`, `mps-last-order`) | `.claude/rules/checkout.md` |

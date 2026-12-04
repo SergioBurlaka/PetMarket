@@ -32,4 +32,5 @@ paths:
   Не задано чи невалідне — `DEFAULT_TRUSTED_PROXY_HOPS` = 1. Значення має відповідати
   кількості проксі на деплої, інакше ліміт обходиться підміною заголовка.
 - Інші ліміти на `createMemoryRateLimiter`: оновлення цін кошика (`quoteCart`) — `cart.md`;
+  картки обраного (`getFavoriteCards`) — `favorites.md`;
   проксі `/np/*` — `nova-poshta.md`.

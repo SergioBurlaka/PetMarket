@@ -24,7 +24,7 @@ SEO окремих сторінок (title, description, canonical, JSON-LD) —
   Тому layout і сторінки з `robots` мають `generateMetadata` (функцію), а не об'єкт `metadata`.
 - Вимкнено: layout (`src/app/(frontend)/layout.tsx`) ставить `robots: CLOSED_ROBOTS`
   (`noindex, nofollow`) на всі сторінки. Увімкнено — layout `robots` не задає.
-- Сторінки зі своїм `robots` (кошик, пошук, каталог з фільтрами — `noindex, follow`) задають його
+- Сторінки зі своїм `robots` (кошик, обране, пошук, каталог з фільтрами — `noindex, follow`) задають його
   через `pageRobots(robots)`: при вимкненій індексації вона повертає `CLOSED_ROBOTS`, бо `robots`
   сторінки інакше перекрив би закритий layout на `follow`. Новій сторінці з власним `robots` —
   теж `pageRobots`. `/checkout` і `/checkout/thanks` закриті завжди (`noindex, nofollow` статично).
@@ -54,7 +54,7 @@ SEO окремих сторінок (title, description, canonical, JSON-LD) —
   - товари `/product/{slug}` (без `?pack`) — `lastModified` = `updatedAt`, `images` — перше фото
     (відносний шлях стає абсолютним через `absoluteUrl`, повна адреса лишається);
   - текстові сторінки `/{slug}` — лише `isPageSlug`, `lastModified` = `updatedAt`.
-- Нема валідних дат — `lastModified` не пишеться. Пошуку, кошика, оформлення, фільтрів і `?page`
+- Нема валідних дат — `lastModified` не пишеться. Пошуку, кошика, обраного, оформлення, фільтрів і `?page`
   у sitemap нема.
 
 ## Open Graph ← `src/lib/seo/metadata.ts`, `src/app/opengraph-image.tsx`
@@ -67,7 +67,7 @@ SEO окремих сторінок (title, description, canonical, JSON-LD) —
   (`/opengraph-image`, 1200×630, `alt` = `SITE_TITLE`).
 - Хто викликає: layout (картка сайту для сторінок без свого `openGraph`), головна (`url` `/`, ще
   canonical `/`), `catalogMetadata`, `textPageMetadata`, товар (фото `full` з `alt` назвою товару,
-  без фото — загальна картинка), `/cart`, `/search` (свій `title`).
+  без фото — загальна картинка), `/cart`, `/favorites`, `/search` (свій `title`).
 - `SITE_TWITTER` = `card: summary_large_image` — у layout.
 - Картинка `src/app/opengraph-image.tsx` (`ImageResponse` з `next/og`) — у корені `app`, а не в
   `(frontend)`: у route group Next дописує до адреси хеш, а тут адреса стала (`/opengraph-image`;
