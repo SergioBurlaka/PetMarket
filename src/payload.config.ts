@@ -1,4 +1,5 @@
 import { postgresAdapter } from "@payloadcms/db-postgres";
+import { nodemailerAdapter } from "@payloadcms/email-nodemailer";
 import { nestedDocsPlugin } from "@payloadcms/plugin-nested-docs";
 import { lexicalEditor } from "@payloadcms/richtext-lexical";
 import { uk } from "@payloadcms/translations/languages/uk";
@@ -18,10 +19,16 @@ import { StockMovements } from "./collections/StockMovements";
 import { Stores } from "./collections/Stores";
 import { Users } from "./collections/Users";
 import { SiteSettings } from "./globals/SiteSettings";
+import { smtpSettingsFrom } from "./lib/email/smtp";
 import { SITE_URL } from "./lib/siteUrl";
 import { migrations } from "./migrations";
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
+
+// Пошта (відновлення пароля персоналу). Без SMTP_HOST адаптера нема: Payload пише в лог лише
+// отримувача й тему — посилання там нема, тож відновити пароль без SMTP неможливо
+// (попередження при старті — src/lib/startupChecks.ts)
+const smtp = smtpSettingsFrom(process.env);
 
 export default buildConfig({
   admin: {
@@ -72,6 +79,13 @@ export default buildConfig({
   // і JSON-LD розраховані на відносні /api/media/file/…. Посилання в листах будуємо від SITE_URL самі.
   csrf: [SITE_URL],
   cors: [SITE_URL],
+  email: smtp
+    ? nodemailerAdapter({
+        defaultFromName: smtp.fromName,
+        defaultFromAddress: smtp.fromAddress,
+        transportOptions: { host: smtp.host, port: smtp.port, secure: smtp.secure, auth: smtp.auth },
+      })
+    : undefined,
   typescript: {
     outputFile: path.resolve(dirname, "payload-types.ts"),
   },

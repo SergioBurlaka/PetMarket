@@ -1,6 +1,7 @@
 import { ValidationError, type CollectionConfig } from "payload";
 
 import { isAdmin, isAdminField, isAdminOrSelf } from "@/access";
+import { PASSWORD_RESET_SUBJECT, passwordResetEmailHtml } from "@/lib/email/passwordResetEmail";
 import { staffPasswordError } from "@/lib/staffPassword";
 
 const MINUTE_MS = 60 * 1000;
@@ -21,6 +22,12 @@ export const Users: CollectionConfig = {
       secure: process.env.NODE_ENV === "production",
       // Не Strict: посилання на /admin/... з Telegram інакше відкривало б сторінку входу
       sameSite: "Lax",
+    },
+    // Лист українською; посилання — від SITE_URL, не від Host запиту (passwordResetEmail.ts).
+    // Підтвердження email (verify) не вмикаємо: персонал заводить адмін
+    forgotPassword: {
+      generateEmailSubject: () => PASSWORD_RESET_SUBJECT,
+      generateEmailHTML: (args) => passwordResetEmailHtml({ token: args?.token ?? "", name: args?.user?.name }),
     },
   },
   admin: {
