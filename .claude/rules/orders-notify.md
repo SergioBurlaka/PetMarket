@@ -10,7 +10,7 @@ paths:
 
 Сповіщення в Telegram-групу про нові замовлення з сайту. Колекція `orders` (поле `notification`),
 `createOrder` і `onCreated` — `orders.md`. Логи без персональних даних (`logSafe`) — тут, нижче.
-Телефон (`formatPhoneInput`) — `shared-lib.md`.
+Телефон (`formatPhone`) — `shared-lib.md`.
 
 ## Сповіщення в Telegram ← `src/lib/notify/`
 
@@ -29,7 +29,8 @@ paths:
   429 — через `retry_after`, у межах 2…10 с (`TELEGRAM_MAX_RETRY_AFTER_MS`); інші 4xx — без повтору.
   `TelegramError` містить лише код і `description` (до 200 символів), без токена й URL.
 - `formatOrderMessage(order, siteUrl)` (`formatOrderMessage.ts`, чиста функція): номер, ім'я й
-  телефон (`formatPhoneInput`), доставка (самовивіз — адреса магазину; НП — місто й пункт через
+  телефон (`formatPhone` — повний номер `+380 67 123 45 67`; не номер — як збережено, через
+  `escapeHtml`), доставка (самовивіз — адреса магазину; НП — місто й пункт через
   `warehouseLabelFrom`, ручне введення як є; `npVerified === false` → «Пункт не перевірено»),
   позиції, «Разом», коментар, посилання `<siteUrl>/admin/collections/orders/<id>`. Суми —
   `formatUah` + «₴», вага — `formatWeight`, передзамовлення позначене. Дані покупця —
