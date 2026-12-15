@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { formatPhone, formatPhoneInput, maskPhone, normalizePhone } from "./phone";
+import { formatPhone, formatPhoneInput, maskPhone, normalizePhone, PHONE_PREFIX } from "./phone";
 
 describe("normalizePhone", () => {
   it("різні записи — до +380XXXXXXXXX", () => {
@@ -32,6 +32,32 @@ describe("formatPhoneInput", () => {
   it("стертий префікс повертається порожнім", () => {
     expect(formatPhoneInput("")).toBe("+380 ");
     expect(formatPhoneInput("+38")).toBe("+380 ");
+  });
+
+  // Набір по одному символу: поле стартує з префікса, кожен крок — попереднє значення + символ
+  const typeInto = (text: string) => [...text].reduce((value, ch) => formatPhoneInput(value + ch), PHONE_PREFIX);
+
+  it("посимвольне введення з нулем, без нуля і з кодом країни ще раз", () => {
+    expect(typeInto("0671234567")).toBe("+380 67 123 45 67");
+    expect(typeInto("671234567")).toBe("+380 67 123 45 67");
+    expect(typeInto("380671234567")).toBe("+380 67 123 45 67");
+  });
+
+  it("вставка в поле, де вже стоїть префікс", () => {
+    expect(formatPhoneInput("+380 0671234567")).toBe("+380 67 123 45 67");
+    expect(formatPhoneInput("+380 +380671234567")).toBe("+380 67 123 45 67");
+    expect(formatPhoneInput("+380 380671234567")).toBe("+380 67 123 45 67");
+  });
+
+  it("стирання по одному символу — без залипань і стрибків", () => {
+    const steps: string[] = [];
+    let value = "+380 67 1";
+    while (value !== PHONE_PREFIX) {
+      value = formatPhoneInput(value.slice(0, -1));
+      steps.push(value);
+    }
+    expect(steps).toEqual(["+380 67", "+380 6", "+380 "]);
+    expect(formatPhoneInput("+380")).toBe("+380 ");
   });
 });
 
