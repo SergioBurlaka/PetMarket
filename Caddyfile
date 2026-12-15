@@ -16,6 +16,8 @@ www.{$SITE_DOMAIN} {
 		Referrer-Policy "strict-origin-when-cross-origin"
 		# SAMEORIGIN, а не DENY: адмінка Payload може вбудовувати сторінки сайту (попередній перегляд)
 		X-Frame-Options "SAMEORIGIN"
+		# Камера, мікрофон, геолокація й Payment Request сайту не потрібні — забороняємо й вбудованому вмісту
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
 		-Server
 		-X-Powered-By
 	}
