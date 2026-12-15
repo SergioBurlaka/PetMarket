@@ -12,6 +12,11 @@ updates:
         patterns: ["payload", "@payloadcms/*"]
       next-react:
         patterns: ["next", "eslint-config-next", "react", "react-dom", "@types/react", "@types/react-dom"]
+    # ESLint 10 — лише коли плагіни eslint-config-next (react, import, jsx-a11y) заявлять підтримку ^10:
+    # інакше лінт «зелений», але частина правил може не працювати. Тоді прибрати це правило.
+    ignore:
+      - dependency-name: eslint
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: /
