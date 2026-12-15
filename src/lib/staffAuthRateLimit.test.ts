@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { createStaffAuthRateLimit, STAFF_AUTH_LIMITS, tooManyAttemptsMessage } from "./staffAuthRateLimit";
+import {
+  createStaffAuthRateLimit,
+  isTotpPath,
+  STAFF_AUTH_LIMITS,
+  TOTP_SETUP_PATH,
+  TOTP_VERIFY_PATH,
+  tooManyAttemptsMessage,
+} from "./staffAuthRateLimit";
 
 const MIN = 60_000;
 const LOGIN = "/api/users/login";
@@ -27,6 +34,16 @@ describe("createStaffAuthRateLimit", () => {
   it("ліміти — як у специфікації", () => {
     expect(STAFF_AUTH_LIMITS[LOGIN]).toEqual({ limit: 10, windowMs: 15 * MIN });
     expect(STAFF_AUTH_LIMITS[FORGOT]).toEqual({ limit: 5, windowMs: 60 * MIN });
+    expect(STAFF_AUTH_LIMITS[TOTP_VERIFY_PATH]).toEqual({ limit: 10, windowMs: 15 * MIN });
+    expect(STAFF_AUTH_LIMITS[TOTP_SETUP_PATH]).toEqual({ limit: 10, windowMs: 15 * MIN });
+  });
+
+  it("коди 2FA: перевірка й налаштування — окремі лічильники, не з'їдають ліміт входу", async () => {
+    const check = createStaffAuthRateLimit();
+    for (let i = 0; i < 10; i++) expect(await check("POST", TOTP_VERIFY_PATH, "ip", i)).toBeNull();
+    expect(await check("POST", TOTP_VERIFY_PATH, "ip", 10)).not.toBeNull();
+    expect(await check("POST", TOTP_SETUP_PATH, "ip", 10)).toBeNull();
+    expect(await check("POST", LOGIN, "ip", 10)).toBeNull();
   });
 
   it("лише POST на ці два шляхи; слеш у кінці не обходить ліміт", async () => {
@@ -41,6 +58,15 @@ describe("createStaffAuthRateLimit", () => {
     const check = createStaffAuthRateLimit({ [LOGIN]: { limit: 1, windowMs: 500 } });
     await check("POST", LOGIN, "ip", 0);
     expect(await check("POST", LOGIN, "ip", 499)).toEqual({ retryAfterSec: 1 });
+  });
+});
+
+describe("isTotpPath", () => {
+  it("лише ендпоінти 2FA, зі слешем у кінці теж", () => {
+    expect(isTotpPath(TOTP_VERIFY_PATH)).toBe(true);
+    expect(isTotpPath(`${TOTP_SETUP_PATH}/`)).toBe(true);
+    expect(isTotpPath(LOGIN)).toBe(false);
+    expect(isTotpPath("/api/remove-totp")).toBe(false);
   });
 });
 

@@ -6,11 +6,25 @@ import { createMemoryRateLimiter, type RateLimiter } from "./rateLimit";
 
 const MINUTE_MS = 60 * 1000;
 
+/** Ендпоінти payload-totp: перевірка коду при вході й перший код при налаштуванні */
+export const TOTP_VERIFY_PATH = "/api/verify-totp";
+export const TOTP_SETUP_PATH = "/api/setup-totp";
+
 /** Ендпоінти Payload, які обмежуємо (лише POST), і ліміти на них */
 export const STAFF_AUTH_LIMITS = {
   "/api/users/login": { limit: 10, windowMs: 15 * MINUTE_MS },
   "/api/users/forgot-password": { limit: 5, windowMs: 60 * MINUTE_MS },
+  // Код 2FA (payload-totp): плагін сам блокує акаунт після 5 невірних кодів, а цей ліміт стримує
+  // перебір з одного IP. setup-totp плагін не рахує — тут рахуємо обидва
+  [TOTP_VERIFY_PATH]: { limit: 10, windowMs: 15 * MINUTE_MS },
+  [TOTP_SETUP_PATH]: { limit: 10, windowMs: 15 * MINUTE_MS },
 } as const;
+
+/** Ендпоінт 2FA? Для них 429 — у форматі форм payload-totp: тост показується лише з `message` */
+export function isTotpPath(pathname: string): boolean {
+  const path = pathname.replace(/\/+$/, "");
+  return path === TOTP_VERIFY_PATH || path === TOTP_SETUP_PATH;
+}
 
 export type StaffAuthLimits = Record<string, { limit: number; windowMs: number }>;
 
