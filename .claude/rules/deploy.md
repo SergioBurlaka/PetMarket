@@ -11,6 +11,7 @@ paths:
   - "scripts/shellcheck.mjs"
   - "scripts/actionlint.mjs"
   - "scripts/audit-*"
+  - "scripts/staff-reset-2fa*.mjs"
   - "src/instrumentation.ts"
   - "src/app/healthz/**"
   - "src/collections/Media.ts"
@@ -52,7 +53,10 @@ paths:
   (крім `src/assets`), `scripts`, `*.md` і конфіги. **`src/assets` лишається**: шрифти картинки для
   соцмереж (`src/app/opengraph-image.tsx`) читаються в рантаймі.
 - `runner`: `NODE_ENV=production`, `PORT=3000`, `HOSTNAME=0.0.0.0`, `MEDIA_DIR=/app/media`; копіює
-  `public`, standalone і `.next/static`; працює від користувача `node` (`/app/media` — його).
+  `public`, standalone, `.next/static` і `scripts/staff-reset-2fa.mjs` (скидання 2FA адміну —
+  `docker compose … exec app node scripts/staff-reset-2fa.mjs <email>`, `staff-auth-security.md`; Payload
+  CLI в образі нема, скрипт працює через `pg`, який в образі є); працює від користувача `node`
+  (`/app/media` — його).
   `HEALTHCHECK` — `fetch` `/healthz` самим Node (curl в образі нема), `start-period=60s` — на міграції.
 - `.dockerignore` виключає `.env*` (крім шаблонів) — інакше standalone скопіював би `.env` в образ;
   а також `media`, `docs`, `qa`, `.git`, `.claude`, `deploy`, compose-файли, `Caddyfile`.

@@ -52,9 +52,9 @@
 | Тема | Де |
 | :-- | :-- |
 | Git-процес | `.claude/rules/git-workflow.md` (вантажиться завжди) |
-| Ролі, доступи Payload | `.claude/rules/cms-access.md` |
-| Персонал на сайті: «Вхід для персоналу», смужка персоналу, «Редагувати цю сторінку», «Переглянути» і «На сайт» в адмінці; брендовані сторінки входу в адмінку (логотип, `custom.scss`, дзеркало `--mps-*`) | `.claude/rules/staff-access.md` |
-| Вхід персоналу й безпека: блокування й сесія (`Users.auth`), пароль ≥12 (`staffPassword`), ліміт за IP на вхід і відновлення (`src/proxy.ts`), `csrf`/`cors`, GraphQL вимкнено, лист відновлення пароля й SMTP (`src/lib/email/`), перевірки на старті (`startupChecks`, `process.exit(1)`) | `.claude/rules/staff-auth-security.md` |
+| Ролі, доступи Payload; доступ лише після коду 2FA, публічне читання (`PUBLIC_READ_WITHOUT_TOTP`) | `.claude/rules/cms-access.md` |
+| Персонал на сайті: «Вхід для персоналу», смужка персоналу, «Редагувати цю сторінку», «Переглянути» і «На сайт» в адмінці; брендовані сторінки входу в адмінку (логотип, `custom.scss`, дзеркало `--mps-*`); екрани 2FA (`StaffTotpViews`, «Вийти»), кнопка «Скинути 2FA» | `.claude/rules/staff-access.md` |
+| Вхід персоналу й безпека: обов'язкова 2FA (TOTP, `payload-totp`, `src/plugins/staffTotp.ts`, скидання — `reset-2fa`, `staff:reset-2fa`), блокування й сесія (`Users.auth`), пароль ≥12 (`staffPassword`), ліміт за IP на вхід, відновлення й коди 2FA (`src/proxy.ts`), `csrf`/`cors`, GraphQL вимкнено, лист відновлення пароля й SMTP (`src/lib/email/`), перевірки на старті (`startupChecks`, `process.exit(1)`) | `.claude/rules/staff-auth-security.md` |
 | Каталог: товари, категорії, slug, SKU, ціни, фасування | `.claude/rules/catalog.md` |
 | Сторінки каталогу: маршрути, фільтри в URL, фасети, SEO, `SITE_URL`, зарезервовані slug | `.claude/rules/catalog-pages.md` |
 | SEO сайту: вимикач індексації (`SITE_INDEXING`, `pageRobots`), `robots.txt`, `sitemap.xml`, Open Graph (`pageOpenGraph`, `/opengraph-image`), JSON-LD магазину (`Organization`, `PetStore`, `JsonLd`) | `.claude/rules/seo.md` |

@@ -46,5 +46,5 @@ paths:
   `docker-compose.prod.yml` задає `1` (перед застосунком лише Caddy, `deploy.md`).
 - Інші ліміти на `createMemoryRateLimiter`: оновлення цін кошика (`quoteCart`) — `cart.md`;
   картки обраного (`getFavoriteCards`) — `favorites.md`;
-  проксі `/np/*` — `nova-poshta.md`; вхід персоналу (10 / 15 хв) і відновлення пароля (5 / год)
-  у `src/proxy.ts` — `staff-auth-security.md`.
+  проксі `/np/*` — `nova-poshta.md`; вхід персоналу (10 / 15 хв), відновлення пароля (5 / год) і
+  коди 2FA (10 / 15 хв на кожен ендпоінт) у `src/proxy.ts` — `staff-auth-security.md`.
