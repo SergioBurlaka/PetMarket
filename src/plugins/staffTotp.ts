@@ -6,6 +6,8 @@
 import type { Config, Plugin } from "payload";
 import { payloadTotp } from "payload-totp";
 
+import { isNonCanonicalStaffAuthPath } from "@/lib/staffAuthRateLimit";
+
 type TotpTexts = Record<string, unknown> & { setup?: Record<string, unknown>; verify?: Record<string, unknown> };
 
 /** Наші тексти поверх перекладу плагіна (ключі — totpPlugin у payload-totp/dist/i18n/uk.js) */
@@ -50,6 +52,25 @@ const staffTotpTexts: Plugin = (config: Config): Config => {
 };
 
 /**
+ * Ендпоінти коду 2FA приймають лише шлях у нижньому регістрі: ліміт за IP у proxy рахує саме його,
+ * а Payload знайшов би й `/api/VERIFY-TOTP` (`isNonCanonicalStaffAuthPath`).
+ */
+const canonicalTotpEndpoints: Plugin = (config: Config): Config => ({
+  ...config,
+  endpoints: (config.endpoints ?? []).map((endpoint) => {
+    if (endpoint.path !== "/verify-totp" && endpoint.path !== "/setup-totp") return endpoint;
+    const handler = endpoint.handler;
+    return {
+      ...endpoint,
+      handler: (req) =>
+        isNonCanonicalStaffAuthPath(req.pathname)
+          ? Response.json({ ok: false, message: "Не знайдено." }, { status: 404 })
+          : handler(req),
+    };
+  }),
+});
+
+/**
  * Плагіни 2FA — останніми в `plugins`: payload-totp обгортає доступ колекцій, доданих до нього,
  * а колекції плагінів після нього лишилися б без перевірки коду.
  */
@@ -61,4 +82,5 @@ export const staffTotpPlugins: Plugin[] = [
     totp: { issuer: "My Pets Shop" },
   }),
   staffTotpTexts,
+  canonicalTotpEndpoints,
 ];

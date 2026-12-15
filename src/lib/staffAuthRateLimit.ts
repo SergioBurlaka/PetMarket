@@ -26,7 +26,19 @@ export function isTotpPath(pathname: string): boolean {
   return path === TOTP_VERIFY_PATH || path === TOTP_SETUP_PATH;
 }
 
-export type StaffAuthLimits = Record<string, { limit: number; windowMs: number }>;
+/**
+ * Обмежений шлях в іншому регістрі (`/api/VERIFY-TOTP`, `/api/users/Login`)? Matcher proxy чутливий
+ * до регістру, а Payload шукає ендпоінти без нього — такий запит обійшов би ліміт. Payload на нього
+ * відповідає 404 (хук `beforeOperation` у users і обгортка ендпоінтів 2FA), тож лишається лише
+ * канонічний шлях, який рахує proxy.
+ */
+export function isNonCanonicalStaffAuthPath(pathname: string): boolean {
+  const path = pathname.replace(/\/+$/, "");
+  const lower = path.toLowerCase();
+  return lower !== path && Object.hasOwn(STAFF_AUTH_LIMITS, lower);
+}
+
+export type StaffAuthLimits =Record<string, { limit: number; windowMs: number }>;
 
 /** `null` — запит пропускаємо; інакше — через скільки секунд можна знову (для `Retry-After`) */
 export type StaffAuthCheck = (method: string, pathname: string, ip: string, now: number) => Promise<{ retryAfterSec: number } | null>;

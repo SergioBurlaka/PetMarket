@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   createStaffAuthRateLimit,
+  isNonCanonicalStaffAuthPath,
   isTotpPath,
   STAFF_AUTH_LIMITS,
   TOTP_SETUP_PATH,
@@ -58,6 +59,20 @@ describe("createStaffAuthRateLimit", () => {
     const check = createStaffAuthRateLimit({ [LOGIN]: { limit: 1, windowMs: 500 } });
     await check("POST", LOGIN, "ip", 0);
     expect(await check("POST", LOGIN, "ip", 499)).toEqual({ retryAfterSec: 1 });
+  });
+});
+
+describe("isNonCanonicalStaffAuthPath", () => {
+  it("обмежений шлях в іншому регістрі — так (proxy його не порахував би)", () => {
+    for (const path of ["/api/users/LOGIN", "/api/Users/login/", "/api/users/Forgot-Password", "/api/VERIFY-TOTP", "/api/Setup-Totp"]) {
+      expect(isNonCanonicalStaffAuthPath(path)).toBe(true);
+    }
+  });
+
+  it("канонічний шлях чи необмежений ендпоінт — ні", () => {
+    for (const path of [LOGIN, `${LOGIN}/`, FORGOT, TOTP_VERIFY_PATH, TOTP_SETUP_PATH, "/api/Products", "/api/users/ME", "/api/Remove-Totp", ""]) {
+      expect(isNonCanonicalStaffAuthPath(path)).toBe(false);
+    }
   });
 });
 

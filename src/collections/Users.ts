@@ -1,7 +1,8 @@
-import { ValidationError, type CollectionConfig } from "payload";
+import { NotFound, ValidationError, type CollectionConfig } from "payload";
 
 import { isAdmin, isAdminField, isAdminOrSelf } from "@/access";
 import { PASSWORD_RESET_SUBJECT, passwordResetEmailHtml } from "@/lib/email/passwordResetEmail";
+import { isNonCanonicalStaffAuthPath } from "@/lib/staffAuthRateLimit";
 import { staffPasswordError } from "@/lib/staffPassword";
 import { resetTotpEndpoint } from "@/lib/staffTotpReset";
 
@@ -53,6 +54,14 @@ export const Users: CollectionConfig = {
     // Довжина нового пароля. Саме beforeOperation: при відновленні пароля (resetPassword)
     // beforeValidate/beforeChange отримують документ без нового пароля у відкритому вигляді
     beforeOperation: [
+      // Вхід і відновлення пароля — лише за канонічним шляхом, який рахує ліміт за IP у proxy:
+      // Payload знайшов би й `/api/users/LOGIN` (src/lib/staffAuthRateLimit.ts)
+      ({ args, operation, req }) => {
+        if ((operation === "login" || operation === "forgotPassword") && isNonCanonicalStaffAuthPath(req.pathname ?? "")) {
+          throw new NotFound(req.t);
+        }
+        return args;
+      },
       ({ args, operation }) => {
         if (operation !== "create" && operation !== "update" && operation !== "resetPassword") return args;
         const message = staffPasswordError(args.data?.password);

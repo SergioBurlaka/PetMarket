@@ -50,4 +50,16 @@ describe("staffTotpPlugins", () => {
     expect(secret.admin.hidden).toBe(true);
     expect(secret.saveToJWT).toBeFalsy();
   });
+
+  it("ендпоінти коду 2FA у іншому регістрі шляху — 404, обробник плагіна не викликається", async () => {
+    const config = await apply();
+    const verify = config.endpoints?.find((e) => e.path === "/verify-totp");
+    const call = (pathname: string) => verify!.handler({ pathname } as never) as Promise<Response>;
+    const upper = await call("/api/VERIFY-TOTP");
+    expect(upper.status).toBe(404);
+    expect(await upper.json()).toMatchObject({ ok: false });
+    // Канонічний шлях іде в плагін (без користувача він відмовляє сам — але не 404)
+    const canonical = await call("/api/verify-totp").catch(() => null);
+    expect(canonical?.status).not.toBe(404);
+  });
 });
