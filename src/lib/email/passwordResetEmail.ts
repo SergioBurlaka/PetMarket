@@ -13,7 +13,7 @@ const COLORS = {
   coralInk: "#b8381a",
   ink: "#1b1b1f",
   muted: "#4a4e5e",
-  mist: "#f4f1f8",
+  mistStrong: "#f4f1f8",
   white: "#ffffff",
 } as const;
 
@@ -35,8 +35,8 @@ export function passwordResetEmailHtml({ token, name, siteUrl = SITE_URL }: Rese
   return `<!DOCTYPE html>
 <html lang="uk">
 <head><meta charset="utf-8"><title>${PASSWORD_RESET_SUBJECT}</title></head>
-<body style="margin:0;padding:0;background:${COLORS.mist};font-family:Arial,Helvetica,sans-serif;color:${COLORS.ink};">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${COLORS.mist};padding:32px 16px;">
+<body style="margin:0;padding:0;background:${COLORS.mistStrong};font-family:Arial,Helvetica,sans-serif;color:${COLORS.ink};">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${COLORS.mistStrong};padding:32px 16px;">
 <tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:${COLORS.white};border-radius:16px;padding:32px;">
 <tr><td style="font-size:22px;font-weight:800;letter-spacing:1px;color:${COLORS.navy};padding-bottom:24px;">MY PETS SHOP</td></tr>

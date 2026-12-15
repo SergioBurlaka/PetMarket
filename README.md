@@ -190,7 +190,8 @@ override `docker-compose.local.yml` з портами лише на `127.0.0.1`:
    POSTGRES_PASSWORD=localtest123
    POSTGRES_DB=petmarket
    DATABASE_URI=postgres://petmarket:localtest123@postgres:5432/petmarket
-   PAYLOAD_SECRET=localtestsecret0123456789abcdef
+   # Щонайменше 32 символи — інакше застосунок не стартує (src/lib/startupChecks.ts)
+   PAYLOAD_SECRET=localtestsecret0123456789abcdef0123
    SITE_URL=https://localhost
    ```
 
@@ -203,8 +204,10 @@ override `docker-compose.local.yml` з портами лише на `127.0.0.1`:
 4. Перевірити:
    - `curl.exe -k https://localhost/healthz` → `{"ok":true}` (з `SITE_DOMAIN=localhost` Caddy видає
      самопідписаний сертифікат — звідси `-k`; браузер попередить про нього);
-   - сайт без Caddy — `http://127.0.0.1:3100`, адмінка — `http://127.0.0.1:3100/admin` (на порожній БД
-     пропонує створити першого користувача).
+   - адмінка — **`https://localhost/admin`** (через Caddy; на порожній БД пропонує створити першого
+     користувача). Саме на адресі з `SITE_URL`: захист адмінки (`csrf`) приймає сесію лише із запитів з
+     цієї адреси, тож на `http://127.0.0.1:3100/admin` сторінки відкриються, але збереження не пройде;
+   - сайт без Caddy — `http://127.0.0.1:3100` (читання сторінок і оформлення замовлення працюють).
 5. Демо-дані (необов'язково), коли застосунок уже стартував: `npm run seed` з комп'ютера на тестову БД
    **лише з `NODE_ENV=production`** — інакше push позначить БД і міграції на наступному старті
    контейнера чекатимуть підтвердження. PowerShell, в окремому вікні терміналу (змінні діють до його закриття):

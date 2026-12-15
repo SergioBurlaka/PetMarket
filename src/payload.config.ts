@@ -79,6 +79,9 @@ export default buildConfig({
   // і JSON-LD розраховані на відносні /api/media/file/…. Посилання в листах будуємо від SITE_URL самі.
   csrf: [SITE_URL],
   cors: [SITE_URL],
+  // GraphQL не використовуємо (сайт — Local API, адмінка — REST). Вимкнений, бо інакше
+  // loginUser / forgotPasswordUser на /api/graphql обходили б ліміт спроб у src/proxy.ts (404)
+  graphQL: { disable: true },
   email: smtp
     ? nodemailerAdapter({
         defaultFromName: smtp.fromName,
