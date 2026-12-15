@@ -18,6 +18,7 @@ import { StockMovements } from "./collections/StockMovements";
 import { Stores } from "./collections/Stores";
 import { Users } from "./collections/Users";
 import { SiteSettings } from "./globals/SiteSettings";
+import { SITE_URL } from "./lib/siteUrl";
 import { migrations } from "./migrations";
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -64,6 +65,13 @@ export default buildConfig({
   globals: [SiteSettings],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || "",
+  // Cookie-сесія персоналу приймається лише із запитів з нашого домену (Origin / Sec-Fetch-Site):
+  // чужий сайт не зробить дію в адмінці від імені залогіненого менеджера. Local API (сторінки
+  // сайту, server actions) це не зачіпає.
+  // serverURL свідомо не задаємо: з ним Payload робить адреси фото абсолютними, а next/image
+  // і JSON-LD розраховані на відносні /api/media/file/…. Посилання в листах будуємо від SITE_URL самі.
+  csrf: [SITE_URL],
+  cors: [SITE_URL],
   typescript: {
     outputFile: path.resolve(dirname, "payload-types.ts"),
   },
