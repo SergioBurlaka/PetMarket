@@ -1,0 +1,14 @@
+[
+  {
+    "id": "GHSA-834v-8h66-3h79",
+    "package": "happy-dom",
+    "reason": "Транзитивно: @payloadcms/richtext-lexical 3.94.2 → @lexical/headless 0.50 вимагає happy-dom ^20; виправлено лише в 21.0.4 (інший major — override заборонено). happy-dom використовується лише на сервері для конвертації в Lexical; чужий HTML ми туди не подаємо. Прибрати, коли Payload оновить залежність (покаже Dependabot).",
+    "reviewBy": "2027-01-31"
+  },
+  {
+    "id": "GHSA-c8p4-j97h-3vg8",
+    "package": "happy-dom",
+    "reason": "Те саме, що GHSA-834v-8h66-3h79: SSRF лише при розборі неперевіреного HTML, якого ми в Lexical не подаємо. Прибрати разом.",
+    "reviewBy": "2027-01-31"
+  }
+]

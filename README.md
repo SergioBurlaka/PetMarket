@@ -234,6 +234,20 @@ override `docker-compose.local.yml` з портами лише на `127.0.0.1`:
   з кількома інстансами (кілька контейнерів, serverless) — там ліміт у пам'яті майже не працює, і
   треба замінити реалізацію (`RateLimiter` у `src/lib/rateLimit.ts` — таблиця в Postgres або Redis).
 - `TRUSTED_PROXY_HOPS` має відповідати кількості проксі на деплої — інакше ліміт обходиться.
+- **Вразливості у вкладених залежностях Payload.** CI запускає `npm run audit:prod`
+  (`scripts/audit-check.mjs`): `npm audit --omit=dev`, падає на high і critical. Зараз:
+  - `dompurify` — `overrides` у `package.json` на **3.5.1** (той самий major). Advisory
+    [GHSA-qm7q-q8h9-jg8q](https://github.com/advisories/GHSA-qm7q-q8h9-jg8q) і
+    [GHSA-hrxw-jjj6-2g2j](https://github.com/advisories/GHSA-hrxw-jjj6-2g2j); `monaco-editor` 0.58
+    (редактор коду в адмінці, через `@payloadcms/ui`) жорстко фіксує 3.4.17. **Прибрати override**, коли
+    Payload оновить `monaco-editor` до версії з виправленим `dompurify` — Dependabot покаже це оновленням
+    `@payloadcms/*`; після зняття `npm run audit:prod` має лишатися зеленим.
+  - `happy-dom` — **виняток** у `scripts/audit-allowlist.json` (дата перегляду `reviewBy`; після неї CI
+    знову червоний). Advisory [GHSA-834v-8h66-3h79](https://github.com/advisories/GHSA-834v-8h66-3h79) і
+    [GHSA-c8p4-j97h-3vg8](https://github.com/advisories/GHSA-c8p4-j97h-3vg8); `@lexical/headless` (через
+    `@payloadcms/richtext-lexical`) вимагає `^20`, виправлено лише в 21.0.4 — override через major не
+    робимо. Пакет працює лише на сервері при конвертації в Lexical, чужого HTML ми туди не подаємо.
+    **Прибрати виняток**, коли Payload оновить залежність.
 
 ## Тести
 
