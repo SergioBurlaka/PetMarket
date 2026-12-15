@@ -242,6 +242,11 @@ override `docker-compose.local.yml` з портами лише на `127.0.0.1`:
   з кількома інстансами (кілька контейнерів, serverless) — там ліміт у пам'яті майже не працює, і
   треба замінити реалізацію (`RateLimiter` у `src/lib/rateLimit.ts` — таблиця в Postgres або Redis).
 - `TRUSTED_PROXY_HOPS` має відповідати кількості проксі на деплої — інакше ліміт обходиться.
+- **Секрет 2FA персоналу не шифрований** (`users.totp_secret`, плагін `payload-totp`). Через API й
+  адмінку його не прочитати, але хто отримав дамп БД чи бекап — отримав і секрети 2FA (паролі там
+  захешовані). Тому бекапи — лише на сервері й у закритому сховищі (`docs/deploy.md`). Можливе
+  покращення — шифрувати секрет AES-GCM ключем зі змінної середовища (хуки поля або власна
+  стратегія) — `docs/security.md`.
 - **Вразливості у вкладених залежностях Payload.** CI запускає `npm run audit:prod`
   (`scripts/audit-check.mjs`): `npm audit --omit=dev`, падає на high і critical. Зараз:
   - `dompurify` — `overrides` у `package.json` на **3.5.1** (той самий major). Advisory
