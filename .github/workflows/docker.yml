@@ -37,12 +37,23 @@ jobs:
         with:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
-      # Тег sha-… — від того самого коміту (metadata-action сам бере github.sha, тобто голову main)
-      - name: Commit tag
+      # Тег sha-… — від того самого коміту (metadata-action сам бере github.sha, тобто голову main).
+      # latest — лише якщо цей коміт досі голова main: повторний запуск CI старого коміту
+      # зібрав би його sha-…, але не повернув би latest на старий код
+      - name: Commit tags
         id: sha
         env:
           COMMIT_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
-        run: echo "tag=sha-${COMMIT_SHA:0:7}" >> "$GITHUB_OUTPUT"
+        run: |
+          echo "full=${COMMIT_SHA}" >> "$GITHUB_OUTPUT"
+          echo "tag=sha-${COMMIT_SHA:0:7}" >> "$GITHUB_OUTPUT"
+          git fetch --depth=1 origin main
+          if [ "$(git rev-parse FETCH_HEAD)" = "${COMMIT_SHA}" ]; then
+            echo "latest=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "latest=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::${COMMIT_SHA:0:7} уже не голова main — latest не змінюється"
+          fi
 
       # Назва образу — з owner/repo у нижньому регістрі: GHCR інших не приймає,
       # а власник на GitHub може писатися з великих літер
@@ -63,13 +74,15 @@ jobs:
         with:
           images: ${{ steps.image.outputs.name }}
           tags: |
-            # {{is_default_branch}} у workflow_run ненадійний; job і так іде лише для main
-            type=raw,value=latest,enable=true
+            # {{is_default_branch}} у workflow_run ненадійний — голову main перевіряє крок вище
+            type=raw,value=latest,enable=${{ steps.sha.outputs.latest }}
             type=raw,value=${{ steps.sha.outputs.tag }}
-          # Пакет прив'язаний до репозиторію (доступи й сторінка пакета — з репо)
+          # Пакет прив'язаний до репозиторію (доступи й сторінка пакета — з репо).
+          # revision — явно: за замовчуванням metadata-action пише github.sha, а не зібраний коміт
           labels: |
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
             org.opencontainers.image.title=petmarket
+            org.opencontainers.image.revision=${{ steps.sha.outputs.full }}
 
       - uses: docker/build-push-action@v6
         with:
