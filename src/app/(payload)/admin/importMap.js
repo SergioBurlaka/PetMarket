@@ -31,8 +31,8 @@ import { default as default_de6306b5d9a1760ce264dc95af80fe72 } from '@/component
 import { default as default_f8d6302cf897973b805258a26d31439b } from '@/components/admin/LoginFooter'
 import { default as default_a23c667f36096b0f05e649a6391dbaaf } from '@/components/admin/LoginIntro'
 import { TOTPProvider as TOTPProvider_4eaf6cb33cfb75be01716613e3c9a512 } from 'payload-totp/rsc'
-import { TOTPSetup as TOTPSetup_4eaf6cb33cfb75be01716613e3c9a512 } from 'payload-totp/rsc'
-import { TOTPVerify as TOTPVerify_4eaf6cb33cfb75be01716613e3c9a512 } from 'payload-totp/rsc'
+import { StaffTotpSetup as StaffTotpSetup_b122aaae1a4cd50f5b8a7a601caeaccc } from '@/components/admin/StaffTotpViews'
+import { StaffTotpVerify as StaffTotpVerify_b122aaae1a4cd50f5b8a7a601caeaccc } from '@/components/admin/StaffTotpViews'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 
 /** @type import('payload').ImportMap */
@@ -70,7 +70,7 @@ export const importMap = {
   "@/components/admin/LoginFooter#default": default_f8d6302cf897973b805258a26d31439b,
   "@/components/admin/LoginIntro#default": default_a23c667f36096b0f05e649a6391dbaaf,
   "payload-totp/rsc#TOTPProvider": TOTPProvider_4eaf6cb33cfb75be01716613e3c9a512,
-  "payload-totp/rsc#TOTPSetup": TOTPSetup_4eaf6cb33cfb75be01716613e3c9a512,
-  "payload-totp/rsc#TOTPVerify": TOTPVerify_4eaf6cb33cfb75be01716613e3c9a512,
+  "@/components/admin/StaffTotpViews#StaffTotpSetup": StaffTotpSetup_b122aaae1a4cd50f5b8a7a601caeaccc,
+  "@/components/admin/StaffTotpViews#StaffTotpVerify": StaffTotpVerify_b122aaae1a4cd50f5b8a7a601caeaccc,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
 }

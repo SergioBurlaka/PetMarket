@@ -70,8 +70,35 @@ const canonicalTotpEndpoints: Plugin = (config: Config): Config => ({
   }),
 });
 
+/** Наші екрани 2FA (з кнопкою «Вийти») замість екранів плагіна — ті самі шляхи й serverProps */
+const STAFF_TOTP_VIEWS: Record<string, string> = {
+  "payload-totp/rsc#TOTPSetup": "@/components/admin/StaffTotpViews#StaffTotpSetup",
+  "payload-totp/rsc#TOTPVerify": "@/components/admin/StaffTotpViews#StaffTotpVerify",
+};
+
+const staffTotpViews: Plugin = (config: Config): Config => {
+  const views = config.admin?.components?.views ?? {};
+  return {
+    ...config,
+    admin: {
+      ...config.admin,
+      components: {
+        ...config.admin?.components,
+        views: Object.fromEntries(
+          Object.entries(views).map(([name, view]) => {
+            const component = view?.Component;
+            const path = component && typeof component === "object" && "path" in component ? component.path : undefined;
+            const ours = path ? STAFF_TOTP_VIEWS[path] : undefined;
+            return [name, ours && typeof component === "object" ? { ...view, Component: { ...component, path: ours } } : view];
+          }),
+        ),
+      },
+    },
+  };
+};
+
 /**
- * Плагіни 2FA — останніми в `plugins`: payload-totp обгортає доступ колекцій, доданих до нього,
+ * Плагіни 2FA — останніми в `plugins`:payload-totp обгортає доступ колекцій, доданих до нього,
  * а колекції плагінів після нього лишилися б без перевірки коду.
  */
 export const staffTotpPlugins: Plugin[] = [
@@ -83,4 +110,5 @@ export const staffTotpPlugins: Plugin[] = [
   }),
   staffTotpTexts,
   canonicalTotpEndpoints,
+  staffTotpViews,
 ];

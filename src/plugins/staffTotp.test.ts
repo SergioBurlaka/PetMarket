@@ -51,6 +51,17 @@ describe("staffTotpPlugins", () => {
     expect(secret.saveToJWT).toBeFalsy();
   });
 
+  it("екрани налаштування й введення коду — наші (з «Вийти»), serverProps плагіна лишаються", async () => {
+    const config = await apply();
+    const views = Object.values(config.admin?.components?.views ?? {}) as { path?: string; Component: { path: string; serverProps?: unknown } }[];
+    const totpViews = views.filter((v) => v.path === "/setup-totp" || v.path === "/verify-totp");
+    expect(totpViews.length).toBeGreaterThan(0);
+    for (const view of totpViews) {
+      expect(view.Component.path).toMatch(/^@\/components\/admin\/StaffTotpViews#StaffTotp(Setup|Verify)$/);
+      expect(view.Component.serverProps).toBeTruthy();
+    }
+  });
+
   it("ендпоінти коду 2FA у іншому регістрі шляху — 404, обробник плагіна не викликається", async () => {
     const config = await apply();
     const verify = config.endpoints?.find((e) => e.path === "/verify-totp");

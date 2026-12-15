@@ -476,6 +476,18 @@ $otp: "form input[name='token'] + div";
     }
   }
 
+  /* «Вийти» (TotpLogoutButton) — під формою, відокремлена лінією */
+  .staff-totp-logout {
+    align-self: stretch;
+    padding-top: 6px;
+    border-top: 1px solid var(--mps-line);
+
+    button[type="button"] {
+      font-size: 14px;
+      color: var(--mps-muted);
+    }
+  }
+
   /* Ключ для ручного введення — моноширинний, з переносом (32 символи) */
   code {
     word-break: break-all;
