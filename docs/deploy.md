@@ -5,7 +5,8 @@
 
 Як усе влаштовано:
 
-- Образ застосунку збирає GitHub Actions (`.github/workflows/docker.yml`) на кожен мерж у `main` і кладе в
+- Образ застосунку збирає GitHub Actions (`.github/workflows/docker.yml`) після успішного CI на `main`
+  (з того самого коміту, який CI перевірив; червоний CI — образу нема) і кладе в
   GitHub Container Registry з тегами `latest` і `sha-<7 символів коміту>`.
 - На сервері працює `docker-compose.prod.yml`: застосунок, Postgres 17, Caddy (HTTPS) і два сервіси бекапів.
   Назовні відкриті лише 80/443 (Caddy) і 22 (SSH); база й застосунок — лише у внутрішній мережі Docker.
@@ -162,8 +163,19 @@ deploy/deploy.sh
 ## 5. Оновлення
 
 1. Мерж PR у `main` на GitHub.
-2. Дочекатися зеленого **Docker image** у вкладці Actions (кілька хвилин).
+2. У вкладці Actions спершу проходить **CI**, потім стартує **Docker image**. Дочекатися, поки обидва
+   зелені (кілька хвилин). Впав CI — образу нема, на сервері лишається попередня версія.
 3. На сервері: `deploy/deploy.sh`.
+
+### Захист main (один раз, на GitHub)
+
+Щоб у `main` не потрапляв код із червоним CI: GitHub → репозиторій → Settings → Rules → Rulesets →
+New branch ruleset:
+
+- Target: `main`, Enforcement status: **Active**.
+- **Require a pull request before merging.**
+- **Require status checks to pass** → додати перевірку `checks` (job з `ci.yml`).
+- **Block force pushes.**
 
 Міграції нової версії застосуються на старті самі. Двох одночасних стартів не буває: `up -d` спершу зупиняє
 старий контейнер, потім запускає новий (кілька секунд простою — нормально).
