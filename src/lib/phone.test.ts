@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { formatPhone, formatPhoneInput, maskPhone, normalizePhone, PHONE_PREFIX } from "./phone";
+import { formatPhone, formatPhoneInput, maskPhone, normalizePhone, PHONE_PREFIX, phoneCaretAfterFormat } from "./phone";
 
 describe("normalizePhone", () => {
   it("різні записи — до +380XXXXXXXXX", () => {
@@ -58,6 +58,37 @@ describe("formatPhoneInput", () => {
     }
     expect(steps).toEqual(["+380 67", "+380 6", "+380 "]);
     expect(formatPhoneInput("+380")).toBe("+380 ");
+  });
+});
+
+describe("phoneCaretAfterFormat", () => {
+  // raw — значення поля після правки, caret — де курсор у raw; результат — позиція у formatPhoneInput(raw)
+  it("курсор у кінці лишається в кінці", () => {
+    expect(phoneCaretAfterFormat("+380 67 1234", 12)).toBe("+380 67 123 4".length);
+    expect(phoneCaretAfterFormat("+380 671", 8)).toBe("+380 67 1".length);
+  });
+
+  it("цифра, вставлена посередині, — курсор одразу після неї", () => {
+    // «+380 67 1|23 45 67» + «9» → «+380 67 19|2 34 56»
+    expect(phoneCaretAfterFormat("+380 67 1923 45 67", 10)).toBe(10);
+    // «+380 67| 123 45 67» + «9» → «+380 67 9|12 34 56»: курсор переходить через пробіл
+    expect(phoneCaretAfterFormat("+380 679 123 45 67", 8)).toBe(9);
+  });
+
+  it("Backspace посередині — курсор на місці стертої цифри", () => {
+    // «+380 67 12|3 45 67» → стерли «2»
+    expect(phoneCaretAfterFormat("+380 67 13 45 67", 9)).toBe(9);
+  });
+
+  it("Backspace на пробілі між групами — курсор перед пробілом, без залипання", () => {
+    // «+380 67 |123 45 67» → стерли пробіл
+    expect(phoneCaretAfterFormat("+380 67123 45 67", 7)).toBe(7);
+  });
+
+  it("курсор не стає в префікс «+380 »", () => {
+    expect(phoneCaretAfterFormat("+380 67 123 45 67", 2)).toBe(5);
+    // нуль, набраний на початку номера, відкидається — курсор одразу після префікса
+    expect(phoneCaretAfterFormat("+380 067 123 45 67", 6)).toBe(5);
   });
 });
 

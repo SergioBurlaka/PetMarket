@@ -47,6 +47,24 @@ export function formatPhoneInput(raw: string): string {
   return PHONE_PREFIX + groups.join(" ");
 }
 
+/**
+ * Де поставити курсор після маски: raw — значення поля після правки, caret — курсор у raw.
+ * Рахуємо цифри номера ліворуч від курсора (без «+380 » і відкинутих 0/380) і ставимо курсор
+ * одразу після тієї самої цифри у formatPhoneInput(raw). Пробіли маски не рахуються, тож
+ * Backspace на пробілі не «залипає»; у префікс курсор не стає.
+ */
+export function phoneCaretAfterFormat(raw: string, caret: number): number {
+  const formatted = formatPhoneInput(raw);
+  // Найчастіше — друк у кінці: курсор лишається в кінці
+  if (caret >= raw.length) return formatted.length;
+  const digitsBefore = Math.min(localDigits(raw.slice(0, caret)).length, 9);
+  let pos = PHONE_PREFIX.length;
+  for (let seen = 0; seen < digitsBefore && pos < formatted.length; pos++) {
+    if (/\d/.test(formatted[pos])) seen++;
+  }
+  return pos;
+}
+
 /** «+380671234545» → «+380 67 *** ** 45»: на сторінці подяки видно, що номер свій, але не весь */
 export function maskPhone(normalized: string): string {
   const d = normalized.replace(/\D/g, "").slice(3);

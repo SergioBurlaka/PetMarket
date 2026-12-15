@@ -32,13 +32,14 @@ import {
   type FieldErrors,
   NAME_MAX,
 } from "@/lib/orders/schema";
-import { formatPhoneInput, PHONE_PREFIX } from "@/lib/phone";
+import { PHONE_PREFIX } from "@/lib/phone";
 
 import { useCartQuote } from "../cart/useCartQuote";
 import { Icon } from "../Icon";
 import { fieldId, GroupError, groupDescribedBy, TextAreaField, TextField } from "./fields";
 import { NovaPoshtaFields, type NovaPoshtaSelection } from "./NovaPoshtaFields";
 import { OrderSummaryPanel } from "./OrderSummaryPanel";
+import { usePhoneInput } from "./usePhoneInput";
 
 export type CheckoutStore = { id: string; address: string; note: string | null; hours: string | null };
 
@@ -139,6 +140,8 @@ function CheckoutForm({ stores, formToken, items, onPlaced }: CheckoutFormProps)
       return next;
     });
   };
+
+  const onPhoneChange = usePhoneInput((phone) => update({ phone }));
 
   const focusFirstError = (errs: FieldErrors) => {
     const first = CHECKOUT_FIELDS.find((f) => errs[f]);
@@ -333,7 +336,7 @@ function CheckoutForm({ stores, formToken, items, onPlaced }: CheckoutFormProps)
               value={values.phone}
               error={errors.phone}
               hint={checkoutTexts.phoneHint}
-              onChange={(e) => update({ phone: formatPhoneInput(e.target.value) })}
+              onChange={onPhoneChange}
             />
           </div>
         </Step>
