@@ -24,8 +24,8 @@ Next.js-застосунку.
 
 ```bash
 npm install
-npm run db:up          # PostgreSQL 17 у Docker, хост-порт 5434
-cp .env.example .env   # заповнити PAYLOAD_SECRET і SEED_ADMIN_*
+npm run db:up          # PostgreSQL 17 (хост-порт 5434) і Mailpit у Docker
+cp .env.example .env   # заповнити PAYLOAD_SECRET і SEED_ADMIN_* (пароль ≥ 12 символів)
 npm run dev            # http://localhost:3000, адмінка — /admin
 npm run seed           # тестові дані + адміністратор
 ```
@@ -35,19 +35,26 @@ npm run seed           # тестові дані + адміністратор
 - `npm run seed` ідемпотентний: повторний запуск оновлює наявні записи, а не дублює. Текстові
   сторінки (з `docs/content/pages-draft.md`) створює лише відсутні — відредаговані в адмінці не перезаписує.
   Адміністратора створює з `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD`; пароль наявного не змінює.
+  Паролі `SEED_*_PASSWORD` — щонайменше 12 символів, інакше seed падає (як і пароль персоналу в адмінці).
   Тестового менеджера — з `SEED_MANAGER_EMAIL` / `SEED_MANAGER_PASSWORD` (необов'язково: обидві
   або жодної; email — не адмінський); наявному менеджеру роль і пароль не змінює.
 - Без seed адмінка на порожній БД пропонує створити першого користувача — він стає адміністратором.
 - `SITE_URL` — публічна адреса сайту (без `/` у кінці) для canonical і JSON-LD; серверна,
-  читається в рантаймі, тож на build не потрібна. Не задано — `http://localhost:3000`
-  (у продакшені з попередженням у лозі).
+  читається в рантаймі, тож на build не потрібна. Не задано — `http://localhost:3000`. Від неї ж —
+  посилання в листі відновлення пароля і `csrf`/`cors` адмінки. У продакшені застосунок не стартує,
+  якщо `SITE_URL` не на `https://` або `PAYLOAD_SECRET` коротший за 32 символи (`src/lib/startupChecks.ts`);
+  `ALLOW_INSECURE_SITE_URL=1` — лише для перевірки прод-стеку на своєму комп'ютері.
+- `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` — пошта для відновлення
+  пароля персоналу («Забули пароль?» в адмінці). `SMTP_HOST` порожній — листи не надсилаються (у
+  продакшені — попередження на старті); заданий без `MAIL_FROM` — помилка. У dev — Mailpit з
+  `docker-compose.yml`: `SMTP_HOST=localhost`, `SMTP_PORT=1025`, листи видно на http://localhost:8025.
 - `SITE_INDEXING` — `on` вмикає індексацію пошуковиками (регістр і пробіли по краях не важать).
   Будь-яке інше значення чи порожньо — сайт закритий: `robots.txt` віддає `Disallow: /`, усі сторінки
   мають `noindex, nofollow`. Вмикати лише на бойовому домені. Читається в рантаймі.
 - `GOOGLE_SITE_VERIFICATION` — код підтвердження Google Search Console (`metadata.verification.google`);
   порожньо — мета-тегу нема.
 - `TRUSTED_PROXY_HOPS` — скільки проксі (nginx, балансувальник хостингу) стоїть перед
-  застосунком; за ним береться IP з `X-Forwarded-For` для ліміту оформлення. Не задано — 1,
+  застосунком; за ним береться IP з `X-Forwarded-For` для лімітів (оформлення, вхід персоналу). Не задано — 1,
   `0` — без проксі. Має відповідати деплою, інакше ліміт обходиться підміною заголовка.
   У продакшені його (і `MEDIA_DIR`) задає `docker-compose.prod.yml`: `1` — перед застосунком лише Caddy.
 - `MEDIA_DIR` — тека завантажених фото (колекція `media`); порожньо — `media/` у корені проєкту.
@@ -104,7 +111,8 @@ npm run seed           # тестові дані + адміністратор
 | `npm run lint:sh` | shellcheck для `deploy/**/*.sh` (у Docker) |
 | `npm run lint:gha` | actionlint для `.github/workflows/*` (у Docker) |
 | `npm test` / `npm run test:watch` | Vitest |
-| `npm run db:up` | підняти PostgreSQL (`docker compose up -d`) |
+| `npm run db:up` | підняти PostgreSQL і Mailpit (`docker compose up -d`) |
+| `npm run audit:prod` | `npm audit` продакшн-залежностей: падає на high/critical без винятку в `scripts/audit-allowlist.json` (крок CI) |
 | `npm run seed` | тестові дані (`src/seed/`) |
 | `npm run generate:types` | перегенерувати `src/payload-types.ts` після зміни колекцій |
 | `npm run generate:importmap` | перегенерувати `src/app/(payload)/admin/importMap.js` після зміни admin-компонентів |
@@ -127,7 +135,7 @@ npm run seed           # тестові дані + адміністратор
 `npm run build` не потребує БД: жодна сторінка не читає Payload під час збирання.
 Layout сайту (шапка й підвал), головна, каталог, сторінка товару, текстові сторінки, оформлення й подяка читають Payload на запиті
 (`await connection()` — динамічний рендер); нові сторінки з даними Payload теж мають бути динамічними, а не статичними — інакше build почне вимагати БД.
-CI (`.github/workflows/ci.yml`: `tsc`, `lint`, `test`, `build` на кожен PR) і збірка образу Docker
+CI (`.github/workflows/ci.yml`: `audit:prod`, `tsc`, `lint`, `test`, `build` на кожен PR) і збірка образу Docker
 працюють без БД — із заглушками `PAYLOAD_SECRET` і `DATABASE_URI`.
 
 ## Кеш і ревалідація
@@ -251,4 +259,5 @@ override `docker-compose.local.yml` з портами лише на `127.0.0.1`:
 
 ## Тести
 
-`npm test` — Vitest; `vitest.config.ts` повторює аліас `@/*` → `src/*` з `tsconfig.json`.
+`npm test` — Vitest; `vitest.config.ts` повторює аліас `@/*` → `src/*` з `tsconfig.json` і не
+заходить у `.next/` (після `build` там копія `src/` з тестами).

@@ -73,6 +73,8 @@ _Оновлено: 2026-12-01. Джерело: чат claude.ai (проєкт «
 
 **Картинка для соцмереж** (`src/app/opengraph-image.tsx`, 1200×630) CSS-змінних не бачить: кольори — дзеркало токенів у `COLORS` (pink, pink-soft, navy, coral, ink, white), шрифт — статичні TTF Onest 500/700/800 з `src/assets/fonts/`. **Змінюєш ці токени — зміни й `COLORS`.**
 
+**Лист відновлення пароля персоналу** (`src/lib/email/passwordResetEmail.ts`) — поштові клієнти CSS-змінних не знають: кольори — дзеркало токенів у `COLORS` (navy, coral-ink, ink, muted, mist-strong, white), inline-стилі. Кнопка — coral-ink, а не coral: білий текст на coral має контраст нижче 4.5:1. **Змінюєш ці токени — зміни й `COLORS` листа.**
+
 ## Типографіка
 - Шрифт: **Onest** 400–800 (кирилиця), підключено через `next/font`; в адмінці — `@import` Google Fonts у `custom.scss` (ті самі ваги).
 - Заголовок сторінки (H1): 40px / 700, letter-spacing −0.5px; на банері — 50px.
