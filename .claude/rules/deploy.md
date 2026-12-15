@@ -7,8 +7,10 @@ paths:
   - "Caddyfile"
   - "deploy/**"
   - ".github/workflows/**"
+  - ".github/dependabot.yml"
   - "scripts/shellcheck.mjs"
   - "scripts/actionlint.mjs"
+  - "scripts/audit-*"
   - "src/instrumentation.ts"
   - "src/app/healthz/**"
   - "src/collections/Media.ts"
@@ -27,8 +29,12 @@ paths:
   push вимкнено. `prodMigrations: migrations` (з `src/migrations/index.ts`) — невиконані міграції
   Payload застосовує сам при ініціалізації. `npm run migrate` на сервері не потрібен.
 - `register()` в `src/instrumentation.ts` у продакшені (лише `NEXT_RUNTIME === "nodejs"`, не під час
-  `next build` — `NEXT_PHASE`) викликає `getPayload` на старті сервера: міграції йдуть до першого
-  запиту, а впала міграція завершує процес — контейнер перезапускається по колу, причина в логах.
+  `next build` — `NEXT_PHASE`) спершу перевіряє налаштування (`startupChecks`: `PAYLOAD_SECRET` ≥ 32,
+  `SITE_URL` на `https://` — `staff-auth-security.md`), потім викликає `getPayload`: міграції йдуть до
+  першого запиту. Помилка перевірок чи міграції → `process.exit(1)` явно (standalone Next інакше
+  працює далі після «Failed to prepare server») — контейнер перезапускається по колу, причина в логах.
+- Локальний прод-стек на `http://localhost` — лише з `ALLOW_INSECURE_SITE_URL=1` у файлі змінних; на
+  сервері не ставити (`docs/deploy.md`).
 - **Бойову БД ніколи не запускати в dev** (і не переносити dev-базу на сервер): push лишає в таблиці
   міграцій позначку dev-push, після неї міграції на старті чекають підтвердження в терміналі —
   у контейнері застосунок не стартує. Те саме для тестової БД локального стеку: seed — лише з
@@ -76,6 +82,8 @@ paths:
   опубліковані порти в обхід `ufw`.
 - `docker-compose.local.yml` — override лише для перевірки на своєму комп'ютері: `app` на
   `127.0.0.1:3100`, `postgres` на `127.0.0.1:5435`. На сервері не використовувати.
+- Пошта (`SMTP_*`, `MAIL_FROM`) — з `.env.production`; порожній `SMTP_HOST` — листи відновлення пароля
+  не надсилаються, на старті попередження (`staff-auth-security.md`; SPF/DKIM — `docs/deploy.md`).
 - Секретів у compose нема; змінні — з `.env.production` (шаблон `.env.production.example`, LF).
   `POSTGRES_*` і `SITE_DOMAIN` обов'язкові (`:?`). Секрети — лише літери й цифри (`$` compose
   читає як змінну, `@ / :` ламають `DATABASE_URI`).
@@ -86,7 +94,8 @@ paths:
   без www; `encode zstd gzip`; `reverse_proxy app:3000`; `request_body max_size 20MB` (фото в адмінці).
 - Заголовки: `Strict-Transport-Security "max-age=31536000"`, `X-Content-Type-Options nosniff`,
   `Referrer-Policy strict-origin-when-cross-origin`, `X-Frame-Options SAMEORIGIN` (не `DENY`: адмінка
-  вбудовує сторінки сайту для перегляду), без `Server` і `X-Powered-By`.
+  вбудовує сторінки сайту для перегляду), `Permissions-Policy "camera=(), microphone=(), geolocation=(),
+  payment=()"`, без `Server` і `X-Powered-By`.
 - `/_next/static/*` — `>Cache-Control "public, max-age=31536000, immutable"`: `>` замінює заголовок
   Next, а не додає другий.
 
@@ -121,8 +130,15 @@ paths:
 
 ## CI і образ ← `.github/workflows/`
 
-- `ci.yml` (`name: CI`, job `checks`) — на кожен PR і push у `main`: Node 22, `npm ci`, `tsc --noEmit`,
-  `lint`, `test`, `build`; БД не потрібна (заглушки `PAYLOAD_SECRET`/`DATABASE_URI`).
+- `ci.yml` (`name: CI`, job `checks`) — на кожен PR і push у `main`: Node 22, `npm ci`, `npm run audit:prod`,
+  `tsc --noEmit`, `lint`, `test`, `build`; БД не потрібна (заглушки `PAYLOAD_SECRET`/`DATABASE_URI`).
+- `audit:prod` ← `scripts/audit-check.mjs`: `npm audit --omit=dev --json`, падає на `high`/`critical`.
+  Виняток — лише конкретна advisory (GHSA-id) у `scripts/audit-allowlist.json` з `reason` і датою
+  `reviewBy`: після неї виняток не діє і CI знову червоний. Рівень аудиту глобально не знижується.
+  Поточні винятки й `overrides` (`dompurify`) — `README.md`, «Технічний борг».
+- `.github/dependabot.yml`: npm — щотижня, до 5 PR, групи `payload` (`payload`, `@payloadcms/*` — одна
+  версія) і `next-react`; github-actions і docker (базовий образ `Dockerfile`) — щомісяця, мажорні
+  оновлення `node` ігноруються (мажор Node міняється разом із `ci.yml` і `engines`). Мерж — людина.
   `concurrency` `ci-${{ github.ref }}`, `cancel-in-progress` — лише для `pull_request`: на `main` прогін,
   що йде, не скасовується; із кількох, що чекають у черзі, GitHub лишає найновіший — проміжний коміт
   швидкої серії мержів може лишитись без образу.

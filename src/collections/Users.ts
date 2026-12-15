@@ -1,11 +1,35 @@
-import type { CollectionConfig } from "payload";
+import { ValidationError, type CollectionConfig } from "payload";
 
 import { isAdmin, isAdminField, isAdminOrSelf } from "@/access";
+import { PASSWORD_RESET_SUBJECT, passwordResetEmailHtml } from "@/lib/email/passwordResetEmail";
+import { staffPasswordError } from "@/lib/staffPassword";
+
+const MINUTE_MS = 60 * 1000;
+const HOUR_S = 60 * 60;
 
 export const Users: CollectionConfig = {
   slug: "users",
   labels: { singular: "Користувач", plural: "Користувачі" },
-  auth: true,
+  auth: {
+    // Після 5 невірних паролів акаунт блокується на 15 хв. Лічильник — на акаунт, не на IP:
+    // перебір багатьох email з одного IP стримує ліміт у src/proxy.ts
+    maxLoginAttempts: 5,
+    lockTime: 15 * MINUTE_MS,
+    // Секунди. Адмінка сама продовжує сесію, поки людина працює, — фактично це 8 год без активності
+    tokenExpiration: 8 * HOUR_S,
+    cookies: {
+      // На http://localhost secure-cookie браузер не зберіг би — лише в production
+      secure: process.env.NODE_ENV === "production",
+      // Не Strict: посилання на /admin/... з Telegram інакше відкривало б сторінку входу
+      sameSite: "Lax",
+    },
+    // Лист українською; посилання — від SITE_URL, не від Host запиту (passwordResetEmail.ts).
+    // Підтвердження email (verify) не вмикаємо: персонал заводить адмін
+    forgotPassword: {
+      generateEmailSubject: () => PASSWORD_RESET_SUBJECT,
+      generateEmailHTML: (args) => passwordResetEmailHtml({ token: args?.token ?? "", name: args?.user?.name }),
+    },
+  },
   admin: {
     useAsTitle: "email",
     defaultColumns: ["email", "name", "role"],
@@ -22,6 +46,22 @@ export const Users: CollectionConfig = {
     delete: isAdmin,
   },
   hooks: {
+    // Довжина нового пароля. Саме beforeOperation: при відновленні пароля (resetPassword)
+    // beforeValidate/beforeChange отримують документ без нового пароля у відкритому вигляді
+    beforeOperation: [
+      ({ args, operation }) => {
+        if (operation !== "create" && operation !== "update" && operation !== "resetPassword") return args;
+        const message = staffPasswordError(args.data?.password);
+        // req.t — щоб загальний текст помилки («Поле … некоректне») був українською, а не англійською
+        if (message) {
+          throw new ValidationError(
+            { collection: "users", errors: [{ path: "password", message }] },
+            args.req?.t,
+          );
+        }
+        return args;
+      },
+    ],
     beforeChange: [
       // Перший користувач (екран «Створити першого користувача») стає адміністратором,
       // інакше з роллю за замовчуванням ніхто не зміг би керувати користувачами

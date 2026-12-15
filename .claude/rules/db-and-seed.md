@@ -20,6 +20,8 @@ paths:
   сам: «Увійти — My Pets Shop»); `description` і `openGraph` (`siteName` «My Pets Shop») — інакше
   в мета-тегах адмінки «Payload App»; іконка вкладки (`icons`) — та сама, що в сайту: `/icon.svg`,
   `/favicon.ico`. Брендовані компоненти адмінки (`admin.components`) — `staff-access.md`.
+- `csrf`/`cors` = `[SITE_URL]`, `graphQL: { disable: true }`, без `serverURL`, пошта
+  `nodemailerAdapter` лише при `SMTP_HOST` (`smtpSettingsFrom`) — `staff-auth-security.md`.
 - Адмінка й API — `src/app/(payload)/` (файли згенеровані Payload, руками не правити);
   сайт — `src/app/(frontend)/`. Alias `@payload-config` → `src/payload.config.ts` (`tsconfig.json`).
   Alias `@/*` → `src/*` — у `tsconfig.json` і такий самий у `vitest.config.ts`.
@@ -27,6 +29,10 @@ paths:
   TS-файли з розширенням `.js` (ESM у Payload).
 - Локальна БД — `postgres:17` з `docker-compose.yml`, хост-порт **5434** (5432/5433 на машині
   розробника зайняті), user/password/db = `petmarket`.
+- Там само dev-пошта — `mailpit` (`axllent/mailpit`): SMTP `127.0.0.1:1025`, листи видно на
+  `http://localhost:8025`; у `.env` — `SMTP_HOST=localhost`, `SMTP_PORT=1025`, `MAIL_FROM` (`.env.example`).
+- `vitest.config.ts` виключає `.next/**` (до `configDefaults.exclude`): `next build` кладе копію
+  `src/` разом із тестами в `.next/standalone`.
 
 ## Згенеровані файли — не редагувати руками
 
@@ -79,7 +85,9 @@ paths:
     наявному повертається `role: "admin"` (`forceRole`) — інакше нікому керувати користувачами.
   - Тестовий менеджер (необов'язково) — з `SEED_MANAGER_EMAIL`/`SEED_MANAGER_PASSWORD`: обидві
     порожні — не створюється; задана одна — помилка; email збігається з адмінським (без
-    регістру) — помилка. Змінні перевіряються до будь-якого запису. Наявному менеджеру ні роль,
+    регістру) — помилка. `SEED_ADMIN_PASSWORD`/`SEED_MANAGER_PASSWORD` коротші за 12 символів —
+    помилка (`staffPasswordError`, те саме правило, що в адмінці; у тексті — назва змінної, без
+    значення). Змінні перевіряються до будь-якого запису. Наявному менеджеру ні роль,
     ні пароль не змінюються (його могли підвищити в адмінці).
 - Категорії — дворівневі (`children` у `data.ts`), `order` — за позицією в масиві.
 - Товари: 43, з них 42 опубліковані й одна чернетка (перевірка, що чернетки не видно);

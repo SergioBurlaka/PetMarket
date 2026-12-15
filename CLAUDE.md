@@ -8,7 +8,8 @@
   (виконані переносяться в `docs/tasks/done/`).
 - Дизайн-токени — лише в `src/app/(frontend)/globals.css` (`@theme`), опис і правила — `docs/design-system.md`. Нові кольори «на око» не додавати.
   Адмінка Payload — дзеркало токенів `--mps-*` у `src/app/(payload)/custom.scss`, картинка для соцмереж —
-  `COLORS` у `src/app/opengraph-image.tsx`; змінювати разом.
+  `COLORS` у `src/app/opengraph-image.tsx` і `COLORS` у `src/lib/email/passwordResetEmail.ts` (лист
+  відновлення пароля; кнопка — coral-ink для контрасту); змінювати разом.
 - Продакшн — Docker на одному VPS (`docker-compose.prod.yml`, Caddy); міграції застосовуються на
   старті, push — лише поза `NODE_ENV=production`. **Бойову БД ніколи не запускати в dev.** Деталі — `.claude/rules/deploy.md`.
 - Гроші — тільки копійки (integer). Ціни замовлення перераховуються на сервері.
@@ -53,6 +54,7 @@
 | Git-процес | `.claude/rules/git-workflow.md` (вантажиться завжди) |
 | Ролі, доступи Payload | `.claude/rules/cms-access.md` |
 | Персонал на сайті: «Вхід для персоналу», смужка персоналу, «Редагувати цю сторінку», «Переглянути» і «На сайт» в адмінці; брендовані сторінки входу в адмінку (логотип, `custom.scss`, дзеркало `--mps-*`) | `.claude/rules/staff-access.md` |
+| Вхід персоналу й безпека: блокування й сесія (`Users.auth`), пароль ≥12 (`staffPassword`), ліміт за IP на вхід і відновлення (`src/proxy.ts`), `csrf`/`cors`, GraphQL вимкнено, лист відновлення пароля й SMTP (`src/lib/email/`), перевірки на старті (`startupChecks`, `process.exit(1)`) | `.claude/rules/staff-auth-security.md` |
 | Каталог: товари, категорії, slug, SKU, ціни, фасування | `.claude/rules/catalog.md` |
 | Сторінки каталогу: маршрути, фільтри в URL, фасети, SEO, `SITE_URL`, зарезервовані slug | `.claude/rules/catalog-pages.md` |
 | SEO сайту: вимикач індексації (`SITE_INDEXING`, `pageRobots`), `robots.txt`, `sitemap.xml`, Open Graph (`pageOpenGraph`, `/opengraph-image`), JSON-LD магазину (`Organization`, `PetStore`, `JsonLd`) | `.claude/rules/seo.md` |

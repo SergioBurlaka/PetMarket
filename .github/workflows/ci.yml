@@ -36,6 +36,9 @@ jobs:
           cache: npm
 
       - run: npm ci
+      # Вразливості high/critical у продакшн-залежностях; винятки з датою перегляду —
+      # scripts/audit-allowlist.json (README, «Технічний борг»)
+      - run: npm run audit:prod
       - run: npx tsc --noEmit
       - run: npm run lint
       - run: npm test

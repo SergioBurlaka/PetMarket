@@ -146,7 +146,9 @@ paths:
   обрізаються. Використовується в `metadataBase` (`src/app/(frontend)/layout.tsx`) — відносні
   canonical стають абсолютними — і в `absoluteUrl` (JSON-LD, sitemap, robots.txt).
 - Не задано — `http://localhost:3000`; у продакшені — `console.warn`, але не під час
-  `next build` (`NEXT_PHASE`), бо там змінна навмисно може бути відсутня.
+  `next build` (`NEXT_PHASE`), бо там змінна навмисно може бути відсутня. У продакшені `SITE_URL`
+  без `https://` (і незаданий) зупиняє старт (`startupChecks`, виняток — `ALLOW_INSECURE_SITE_URL=1`); `SITE_URL` також у `csrf`/`cors` і посиланні
+  листа відновлення пароля — `staff-auth-security.md`.
 
 ## Тексти ← `src/config/catalog.ts`, `src/lib/catalog/text.ts`
 

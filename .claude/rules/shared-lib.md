@@ -8,7 +8,8 @@ paths:
 # Спільні утиліти: телефон, ліміт запитів, IP
 
 Використовують: оформлення (`orders.md`, `checkout.md`), телефон у шапці й підвалі
-(`home-and-cache.md`), проксі Нової Пошти `/np/*` (`nova-poshta.md`), оновлення цін кошика (`cart.md`).
+(`home-and-cache.md`), проксі Нової Пошти `/np/*` (`nova-poshta.md`), оновлення цін кошика (`cart.md`),
+ліміт входу персоналу (`staff-auth-security.md`).
 
 ## Телефон ← `src/lib/phone.ts`
 
@@ -45,4 +46,5 @@ paths:
   `docker-compose.prod.yml` задає `1` (перед застосунком лише Caddy, `deploy.md`).
 - Інші ліміти на `createMemoryRateLimiter`: оновлення цін кошика (`quoteCart`) — `cart.md`;
   картки обраного (`getFavoriteCards`) — `favorites.md`;
-  проксі `/np/*` — `nova-poshta.md`.
+  проксі `/np/*` — `nova-poshta.md`; вхід персоналу (10 / 15 хв) і відновлення пароля (5 / год)
+  у `src/proxy.ts` — `staff-auth-security.md`.

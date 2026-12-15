@@ -22,10 +22,12 @@
     "migrate": "cross-env NODE_OPTIONS=--no-deprecation payload migrate",
     "migrate:create": "cross-env NODE_OPTIONS=--no-deprecation payload migrate:create",
     "seed": "cross-env NODE_OPTIONS=--no-deprecation payload run src/seed/index.ts",
-    "telegram:chat-id": "node --env-file=.env scripts/telegram-chat-id.mjs"
+    "telegram:chat-id": "node --env-file=.env scripts/telegram-chat-id.mjs",
+    "audit:prod": "node scripts/audit-check.mjs"
   },
   "dependencies": {
     "@payloadcms/db-postgres": "3.94.2",
+    "@payloadcms/email-nodemailer": "3.94.2",
     "@payloadcms/next": "3.94.2",
     "@payloadcms/plugin-nested-docs": "3.94.2",
     "@payloadcms/richtext-lexical": "3.94.2",
@@ -50,5 +52,8 @@
     "tailwindcss": "^4",
     "typescript": "^5",
     "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "dompurify": "3.5.1"
   }
 }
