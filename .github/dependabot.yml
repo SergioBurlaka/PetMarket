@@ -17,11 +17,18 @@ updates:
     ignore:
       - dependency-name: eslint
         update-types: ["version-update:semver-major"]
+      # Payload 3 вимагає graphql ^16 (peerDependencies) — мажор лише разом із Payload
+      - dependency-name: graphql
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: monthly
+    # Усі actions одним PR: CI один, перевіряти їх по одному нема сенсу
+    groups:
+      github-actions:
+        patterns: ["*"]
 
   # Базовий образ у Dockerfile (node:22-bookworm-slim)
   - package-ecosystem: docker
