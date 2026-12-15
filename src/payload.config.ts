@@ -22,6 +22,7 @@ import { SiteSettings } from "./globals/SiteSettings";
 import { smtpSettingsFrom } from "./lib/email/smtp";
 import { SITE_URL } from "./lib/siteUrl";
 import { migrations } from "./migrations";
+import { staffTotpPlugins } from "./plugins/staffTotp";
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -110,5 +111,7 @@ export default buildConfig({
       generateLabel: (_, doc) => String(doc.name),
       generateURL: (docs) => docs.map((doc) => `/${doc.slug}`).join(""),
     }),
+    // Двофакторний вхід персоналу — обов'язково останнім (src/plugins/staffTotp.ts)
+    ...staffTotpPlugins,
   ],
 });

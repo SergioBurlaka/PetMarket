@@ -44,6 +44,8 @@ export const Users: CollectionConfig = {
     read: isAdminOrSelf,
     update: isAdminOrSelf,
     delete: isAdmin,
+    // Зняти блокування (і лічильник невірних кодів 2FA) — лише адмін; плагін 2FA радить так само
+    unlock: isAdmin,
   },
   hooks: {
     // Довжина нового пароля. Саме beforeOperation: при відновленні пароля (resetPassword)

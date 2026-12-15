@@ -11,7 +11,7 @@ import {
 } from "@payloadcms/richtext-lexical";
 import type { CollectionConfig } from "payload";
 
-import { anyone, isAdmin, isStaff } from "@/access";
+import { anyone, isAdmin, isStaff, PUBLIC_READ_WITHOUT_TOTP } from "@/access";
 import { revalidateCollection } from "@/hooks/revalidate";
 import { TAGS } from "@/lib/cache";
 import { PAGE_LABELS } from "@/lib/pages";
@@ -49,6 +49,7 @@ export const Pages: CollectionConfig = {
     preview: (doc) => pagePreviewUrl(doc),
   },
   defaultSort: "slug",
+  custom: PUBLIC_READ_WITHOUT_TOTP,
   access: { read: anyone, update: isStaff, create: isAdmin, delete: isAdmin },
   hooks: revalidateCollection([TAGS.pages]),
   fields: [
