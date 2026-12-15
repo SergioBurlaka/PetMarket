@@ -10,6 +10,7 @@ import { type CollectionSlug, getPayload, type Payload, type Where } from "paylo
 import { pageContentFeatures } from "@/collections/Pages";
 import { DISABLE_REVALIDATE } from "@/hooks/revalidate";
 import { parsePagesDraft } from "@/lib/pagesDraft";
+import { staffPasswordError } from "@/lib/staffPassword";
 
 import * as data from "./data";
 
@@ -106,6 +107,11 @@ async function seedStaff(payload: Payload) {
   }
   if (managerEmail && managerEmail.trim().toLowerCase() === email.trim().toLowerCase()) {
     throw new Error("SEED_MANAGER_EMAIL збігається з SEED_ADMIN_EMAIL — менеджер має бути окремим користувачем.");
+  }
+  // Те саме правило, що й в адмінці (src/collections/Users.ts); пояснення — без значення пароля
+  for (const [name, value] of [["SEED_ADMIN_PASSWORD", password], ["SEED_MANAGER_PASSWORD", managerPassword]] as const) {
+    const error = staffPasswordError(value);
+    if (error) throw new Error(`${name}: ${error}`);
   }
 
   await seedUser(payload, { email, password, role: "admin", name: "Адміністратор" }, { forceRole: true });
