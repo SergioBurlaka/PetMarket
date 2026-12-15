@@ -52,7 +52,13 @@ export const Users: CollectionConfig = {
       ({ args, operation }) => {
         if (operation !== "create" && operation !== "update" && operation !== "resetPassword") return args;
         const message = staffPasswordError(args.data?.password);
-        if (message) throw new ValidationError({ collection: "users", errors: [{ path: "password", message }] });
+        // req.t — щоб загальний текст помилки («Поле … некоректне») був українською, а не англійською
+        if (message) {
+          throw new ValidationError(
+            { collection: "users", errors: [{ path: "password", message }] },
+            args.req?.t,
+          );
+        }
         return args;
       },
     ],
