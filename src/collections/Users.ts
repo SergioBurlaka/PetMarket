@@ -3,6 +3,7 @@ import { ValidationError, type CollectionConfig } from "payload";
 import { isAdmin, isAdminField, isAdminOrSelf } from "@/access";
 import { PASSWORD_RESET_SUBJECT, passwordResetEmailHtml } from "@/lib/email/passwordResetEmail";
 import { staffPasswordError } from "@/lib/staffPassword";
+import { resetTotpEndpoint } from "@/lib/staffTotpReset";
 
 const MINUTE_MS = 60 * 1000;
 const HOUR_S = 60 * 60;
@@ -47,6 +48,7 @@ export const Users: CollectionConfig = {
     // Зняти блокування (і лічильник невірних кодів 2FA) — лише адмін; плагін 2FA радить так само
     unlock: isAdmin,
   },
+  endpoints: [resetTotpEndpoint],
   hooks: {
     // Довжина нового пароля. Саме beforeOperation: при відновленні пароля (resetPassword)
     // beforeValidate/beforeChange отримують документ без нового пароля у відкритому вигляді
@@ -89,6 +91,12 @@ export const Users: CollectionConfig = {
       // Менеджер не може підвищити собі роль
       access: { create: isAdminField, update: isAdminField },
       saveToJWT: true,
+    },
+    {
+      // Кнопка «Скинути 2FA» — лише адміну в чужій картці (src/lib/staffTotpReset.ts)
+      name: "totpReset",
+      type: "ui",
+      admin: { position: "sidebar", components: { Field: "@/components/admin/ResetTotpButton" } },
     },
   ],
 };
