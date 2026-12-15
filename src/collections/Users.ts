@@ -1,11 +1,40 @@
-import { ValidationError, type CollectionConfig } from "payload";
+import { NotFound, ValidationError, type CollectionConfig } from "payload";
 
 import { isAdmin, isAdminField, isAdminOrSelf } from "@/access";
 import { PASSWORD_RESET_SUBJECT, passwordResetEmailHtml } from "@/lib/email/passwordResetEmail";
+import { isNonCanonicalStaffAuthPath } from "@/lib/staffAuthRateLimit";
 import { staffPasswordError } from "@/lib/staffPassword";
+import { resetTotpEndpoint } from "@/lib/staffTotpReset";
 
 const MINUTE_MS = 60 * 1000;
 const HOUR_S = 60 * 60;
+
+type BeforeOperation = NonNullable<NonNullable<CollectionConfig["hooks"]>["beforeOperation"]>[number];
+
+/**
+ * Вхід і відновлення пароля — лише за канонічним шляхом, який рахує ліміт за IP у proxy:
+ * Payload знайшов би й `/api/users/LOGIN` (src/lib/staffAuthRateLimit.ts). Local API шляху не має.
+ */
+export const canonicalAuthPath: BeforeOperation = ({ args, operation, req }) => {
+  if ((operation === "login" || operation === "forgotPassword") && isNonCanonicalStaffAuthPath(req?.pathname ?? "")) {
+    throw new NotFound(req.t);
+  }
+  return args;
+};
+
+/**
+ * Довжина нового пароля. Саме beforeOperation: при відновленні пароля (resetPassword)
+ * beforeValidate/beforeChange отримують документ без нового пароля у відкритому вигляді.
+ */
+export const checkStaffPassword: BeforeOperation = ({ args, operation }) => {
+  if (operation !== "create" && operation !== "update" && operation !== "resetPassword") return args;
+  const message = staffPasswordError(args.data?.password);
+  // req.t — щоб загальний текст помилки («Поле … некоректне») був українською, а не англійською
+  if (message) {
+    throw new ValidationError({ collection: "users", errors: [{ path: "password", message }] }, args.req?.t);
+  }
+  return args;
+};
 
 export const Users: CollectionConfig = {
   slug: "users",
@@ -44,24 +73,12 @@ export const Users: CollectionConfig = {
     read: isAdminOrSelf,
     update: isAdminOrSelf,
     delete: isAdmin,
+    // Зняти блокування (і лічильник невірних кодів 2FA) — лише адмін; плагін 2FA радить так само
+    unlock: isAdmin,
   },
+  endpoints: [resetTotpEndpoint],
   hooks: {
-    // Довжина нового пароля. Саме beforeOperation: при відновленні пароля (resetPassword)
-    // beforeValidate/beforeChange отримують документ без нового пароля у відкритому вигляді
-    beforeOperation: [
-      ({ args, operation }) => {
-        if (operation !== "create" && operation !== "update" && operation !== "resetPassword") return args;
-        const message = staffPasswordError(args.data?.password);
-        // req.t — щоб загальний текст помилки («Поле … некоректне») був українською, а не англійською
-        if (message) {
-          throw new ValidationError(
-            { collection: "users", errors: [{ path: "password", message }] },
-            args.req?.t,
-          );
-        }
-        return args;
-      },
-    ],
+    beforeOperation: [canonicalAuthPath, checkStaffPassword],
     beforeChange: [
       // Перший користувач (екран «Створити першого користувача») стає адміністратором,
       // інакше з роллю за замовчуванням ніхто не зміг би керувати користувачами
@@ -87,6 +104,12 @@ export const Users: CollectionConfig = {
       // Менеджер не може підвищити собі роль
       access: { create: isAdminField, update: isAdminField },
       saveToJWT: true,
+    },
+    {
+      // Кнопка «Скинути 2FA» — лише адміну в чужій картці (src/lib/staffTotpReset.ts)
+      name: "totpReset",
+      type: "ui",
+      admin: { position: "sidebar", components: { Field: "@/components/admin/ResetTotpButton" } },
     },
   ],
 };

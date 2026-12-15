@@ -1,6 +1,6 @@
 import type { CollectionConfig } from "payload";
 
-import { anyone, isStaff } from "@/access";
+import { anyone, isStaff, PUBLIC_READ_WITHOUT_TOTP } from "@/access";
 import { revalidateCollection } from "@/hooks/revalidate";
 import { TAGS } from "@/lib/cache";
 
@@ -10,6 +10,7 @@ export const Stores: CollectionConfig = {
   labels: { singular: "Магазин", plural: "Магазини" },
   admin: { useAsTitle: "name", defaultColumns: ["name", "address", "hours", "order"], group: "Магазин" },
   defaultSort: "order",
+  custom: PUBLIC_READ_WITHOUT_TOTP,
   access: { read: anyone, create: isStaff, update: isStaff, delete: isStaff },
   hooks: revalidateCollection([TAGS.stores]),
   fields: [

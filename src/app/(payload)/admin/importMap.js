@@ -23,11 +23,16 @@ import { BoldFeatureClient as BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864
 import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { FixedToolbarFeatureClient as FixedToolbarFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { default as default_df79ae1a509e474e617a96ef4417adcd } from '@/components/admin/CharCounter'
+import { default as default_4b869bcff890b13816687b4d713a0efe } from '@/components/admin/ResetTotpButton'
+import { TOTPField as TOTPField_4eaf6cb33cfb75be01716613e3c9a512 } from 'payload-totp/rsc'
 import { default as default_d500ae2ad98a0a33d640ae0ac1a3417c } from '@/components/admin/AdminIcon'
 import { default as default_b80a86fce1072afc84cd6a430a965697 } from '@/components/admin/AdminLogo'
 import { default as default_de6306b5d9a1760ce264dc95af80fe72 } from '@/components/admin/BackToSite'
 import { default as default_f8d6302cf897973b805258a26d31439b } from '@/components/admin/LoginFooter'
 import { default as default_a23c667f36096b0f05e649a6391dbaaf } from '@/components/admin/LoginIntro'
+import { TOTPProvider as TOTPProvider_4eaf6cb33cfb75be01716613e3c9a512 } from 'payload-totp/rsc'
+import { StaffTotpSetup as StaffTotpSetup_b122aaae1a4cd50f5b8a7a601caeaccc } from '@/components/admin/StaffTotpViews'
+import { StaffTotpVerify as StaffTotpVerify_b122aaae1a4cd50f5b8a7a601caeaccc } from '@/components/admin/StaffTotpViews'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 
 /** @type import('payload').ImportMap */
@@ -57,10 +62,15 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#ItalicFeatureClient": ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#FixedToolbarFeatureClient": FixedToolbarFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@/components/admin/CharCounter#default": default_df79ae1a509e474e617a96ef4417adcd,
+  "@/components/admin/ResetTotpButton#default": default_4b869bcff890b13816687b4d713a0efe,
+  "payload-totp/rsc#TOTPField": TOTPField_4eaf6cb33cfb75be01716613e3c9a512,
   "@/components/admin/AdminIcon#default": default_d500ae2ad98a0a33d640ae0ac1a3417c,
   "@/components/admin/AdminLogo#default": default_b80a86fce1072afc84cd6a430a965697,
   "@/components/admin/BackToSite#default": default_de6306b5d9a1760ce264dc95af80fe72,
   "@/components/admin/LoginFooter#default": default_f8d6302cf897973b805258a26d31439b,
   "@/components/admin/LoginIntro#default": default_a23c667f36096b0f05e649a6391dbaaf,
+  "payload-totp/rsc#TOTPProvider": TOTPProvider_4eaf6cb33cfb75be01716613e3c9a512,
+  "@/components/admin/StaffTotpViews#StaffTotpSetup": StaffTotpSetup_b122aaae1a4cd50f5b8a7a601caeaccc,
+  "@/components/admin/StaffTotpViews#StaffTotpVerify": StaffTotpVerify_b122aaae1a4cd50f5b8a7a601caeaccc,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
 }

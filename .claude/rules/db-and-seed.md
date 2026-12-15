@@ -22,6 +22,9 @@ paths:
   `/favicon.ico`. Брендовані компоненти адмінки (`admin.components`) — `staff-access.md`.
 - `csrf`/`cors` = `[SITE_URL]`, `graphQL: { disable: true }`, без `serverURL`, пошта
   `nodemailerAdapter` лише при `SMTP_HOST` (`smtpSettingsFrom`) — `staff-auth-security.md`.
+- `plugins`: `nestedDocsPlugin`, потім `...staffTotpPlugins` (2FA) — **завжди останні**, інакше
+  колекції пізніших плагінів лишаться без перевірки коду (`staff-auth-security.md`). Після зміни
+  плагінів у dev — повний перезапуск `npm run dev`: стратегії входу Payload збирає при старті.
 - Адмінка й API — `src/app/(payload)/` (файли згенеровані Payload, руками не правити);
   сайт — `src/app/(frontend)/`. Alias `@payload-config` → `src/payload.config.ts` (`tsconfig.json`).
   Alias `@/*` → `src/*` — у `tsconfig.json` і такий самий у `vitest.config.ts`.
@@ -63,7 +66,10 @@ paths:
   `20261203_120349_pages_and_seller` (таблиця `pages` з enum `enum_pages_slug` і unique-індексом
   `pages_slug_idx`; `site_settings.seller_name`/`seller_tax_id`/`seller_address`/`seller_email`),
   `20261203_184249_min_grams_default_50` (default `products.min_grams` 100 → 50; наявні значення
-  не змінює — їх оновлено одноразовим скриптом через Local API).
+  не змінює — їх оновлено одноразовим скриптом через Local API),
+  `20261215_210925_staff_totp` (таблиця `totp_attempts` — `id` varchar, `attempts`, `lock_until`;
+  `users.totp_secret` varchar; 2FA персоналу — `staff-auth-security.md`, від цих назв залежить
+  `scripts/staff-reset-2fa.mjs`).
 - Бекфіл даних у міграції — чистим SQL, а не `payload.update`: міграція не залежить від
   майбутньої схеми й валідації і не чіпає `updated_at` (від нього залежить сортування
   «популярні»). Бекфіл похідних полів повторює правила `src/lib/productDerived.ts`.

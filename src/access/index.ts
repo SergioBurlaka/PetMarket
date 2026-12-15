@@ -19,6 +19,13 @@ export const isStaff: Access = ({ req: { user } }) => Boolean(user);
 /** Публічне читання: довідники каталогу бачить кожен відвідувач сайту */
 export const anyone: Access = () => true;
 
+/**
+ * Для `custom` колекції чи global з публічним читанням. payload-totp обгортає доступ усіх колекцій
+ * і без коду 2FA (а аноніму — завжди) повертає false; сайт читає дані як анонім, тож для read
+ * обгортку вимикаємо. Запис і далі вимагає коду 2FA.
+ */
+export const PUBLIC_READ_WITHOUT_TOTP = { totp: { disableAccessWrapper: { read: true } } };
+
 /** Адміністратор — усі записи; менеджер — лише власний (за id) */
 export const isAdminOrSelf: Access = ({ req: { user } }) => {
   if (!user) return false;

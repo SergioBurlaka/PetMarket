@@ -1,7 +1,7 @@
 import path from "path";
 import type { CollectionConfig } from "payload";
 
-import { anyone, isStaff } from "@/access";
+import { anyone, isStaff, PUBLIC_READ_WITHOUT_TOTP } from "@/access";
 import { revalidateCollection } from "@/hooks/revalidate";
 import { TAGS } from "@/lib/cache";
 
@@ -9,6 +9,7 @@ export const Media: CollectionConfig = {
   slug: "media",
   labels: { singular: "Зображення", plural: "Зображення" },
   admin: { group: "Каталог" },
+  custom: PUBLIC_READ_WITHOUT_TOTP,
   access: {
     read: anyone,
     create: isStaff,

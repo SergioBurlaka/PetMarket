@@ -1,6 +1,6 @@
 import type { CollectionConfig } from "payload";
 
-import { anyone, isStaff } from "@/access";
+import { anyone, isStaff, PUBLIC_READ_WITHOUT_TOTP } from "@/access";
 import { slugField } from "@/fields";
 import { revalidateCollection } from "@/hooks/revalidate";
 import { TAGS } from "@/lib/cache";
@@ -24,6 +24,7 @@ export const Animals: CollectionConfig = {
     preview: (doc) => animalPreviewUrl(doc),
   },
   defaultSort: "order",
+  custom: PUBLIC_READ_WITHOUT_TOTP,
   access: { read: anyone, create: isStaff, update: isStaff, delete: isStaff },
   hooks: revalidateCollection([TAGS.animals]),
   fields: [

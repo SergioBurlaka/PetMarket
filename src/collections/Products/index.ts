@@ -1,6 +1,7 @@
 import type { Access, CollectionConfig } from "payload";
+import { totpAccess } from "payload-totp";
 
-import { isStaff } from "@/access";
+import { isStaff, PUBLIC_READ_WITHOUT_TOTP } from "@/access";
 import { kopiykyField, slugField, stockQuantityField } from "@/fields";
 import { revalidateCollection } from "@/hooks/revalidate";
 import { TAGS } from "@/lib/cache";
@@ -11,9 +12,18 @@ import { logStockMovements } from "./hooks/logStockMovements";
 import { setDerivedFields } from "./hooks/setDerivedFields";
 import { validateSkus } from "./hooks/validateSkus";
 
-// Відвідувачі сайту бачать лише опубліковані товари; персонал — усі, включно з чернетками
-const publishedOrStaff: Access = ({ req: { user } }) =>
-  user ? true : { status: { equals: "published" } };
+const PUBLISHED_ONLY = { status: { equals: "published" } };
+
+// Персонал бачить усі товари, включно з чернетками, лише після коду 2FA (payload-totp).
+// Обгортку плагіна для read вимкнено (PUBLIC_READ_WITHOUT_TOTP): вона заборонила б читання аноніму
+const staffAfterTotp = totpAccess(() => true);
+
+// Відвідувачі сайту — і персонал, що ще не ввів код, — бачать лише опубліковані товари
+export const publishedOrStaff: Access = async (args) => {
+  if (!args.req.user) return PUBLISHED_ONLY;
+  const staff = await staffAfterTotp(args);
+  return staff === false ? PUBLISHED_ONLY : staff;
+};
 
 const isSoldByWeight = (data: Partial<{ unit: string }> | undefined) => data?.unit === "kg";
 
@@ -30,6 +40,8 @@ export const Products: CollectionConfig = {
     // «Переглянути» — сторінка на сайті; у чернетки кнопки немає (сторінка була б 404)
     preview: (doc) => productPreviewUrl(doc),
   },
+  // Читання — свій доступ з урахуванням 2FA (publishedOrStaff); решту обгортає payload-totp
+  custom: PUBLIC_READ_WITHOUT_TOTP,
   access: {
     read: publishedOrStaff,
     create: isStaff,

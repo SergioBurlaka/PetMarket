@@ -1,6 +1,6 @@
 import type { GlobalConfig } from "payload";
 
-import { anyone, isStaff } from "@/access";
+import { anyone, isStaff, PUBLIC_READ_WITHOUT_TOTP } from "@/access";
 import { revalidateGlobal } from "@/hooks/revalidate";
 import { TAGS } from "@/lib/cache";
 
@@ -8,6 +8,7 @@ export const SiteSettings: GlobalConfig = {
   slug: "siteSettings",
   label: "Налаштування сайту",
   admin: { group: "Сайт" },
+  custom: PUBLIC_READ_WITHOUT_TOTP,
   access: { read: anyone, update: isStaff },
   hooks: { afterChange: revalidateGlobal([TAGS.siteSettings]) },
   fields: [

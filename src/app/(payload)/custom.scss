@@ -43,9 +43,13 @@ $paw-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vie
    Кольори тут явні (не змінні теми Payload) — вхід однаковий у світлій і темній темі.
    Forgot — лише з формою: уже залогіненому Payload показує там інший вміст (кнопку secondary
    в кольорах теми), який лишаємо стандартним, щоб у темній темі не вийшов світле-на-світлому. */
-$auth: ".template-minimal:is(.login, :has(.forgot-password__form), :has(.reset-password__wrap))";
-/* Те саме для html/body: :has() не можна вкладати в :has(), тому forgot і reset — за обгортками */
-$auth-page: ":is(html, body):has(.template-minimal.login, .forgot-password__form, .reset-password__wrap)";
+/* Екрани 2FA плагіна payload-totp (/admin/setup-totp, /admin/verify-totp) — теж .template-minimal,
+   решта класів у них хешовані (CSS-модулі), тож упізнаємо за полем коду input[name="token"] */
+$auth: ".template-minimal:is(.login, :has(.forgot-password__form), :has(.reset-password__wrap), :has(input[name='token']))";
+/* Те саме для html/body: :has() не можна вкладати в :has(), тому forgot, reset і 2FA — за вмістом */
+$auth-page: ":is(html, body):has(.template-minimal.login, .forgot-password__form, .reset-password__wrap, .template-minimal input[name='token'])";
+/* Поле коду 2FA: шість input і два службові div (рамка фокуса, світіння) — одразу після input[name="token"] */
+$otp: "form input[name='token'] + div";
 
 /* Фон за межами секції (коротка сторінка, overscroll) і тости — поза .template-minimal */
 #{$auth-page} {
@@ -397,6 +401,152 @@ $auth-page: ":is(html, body):has(.template-minimal.login, .forgot-password__form
   .template-minimal.forgot-password .forgot-password__form,
   .template-minimal .reset-password__wrap {
     padding: 32px 22px 24px;
+  }
+}
+
+/* ── Екрани 2FA: налаштування (QR + код) і підтвердження входу (код) ──
+   Картка — уся обгортка шаблону: заголовок, опис, QR і поле коду в одному стовпчику по центру */
+.template-minimal:has(input[name="token"]) {
+  .template-minimal__wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    /* Ширина — як картка входу. !important: CSS-модуль плагіна задає 600px з !important
+       (.index-module__…__root .template-minimal__wrap), шар його не перекриває */
+    width: 100%;
+    max-width: 460px !important;
+    margin: 0 auto;
+    padding: 40px 36px 32px;
+    border-radius: 28px;
+    background: var(--mps-white);
+    box-shadow: var(--mps-shadow-card);
+    text-align: center;
+
+    > * {
+      margin: 0;
+    }
+  }
+
+  h1 {
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -0.3px;
+    color: var(--mps-ink);
+  }
+
+  p {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--mps-muted);
+  }
+
+  /* QR і «Ввести ключ вручну»; поле коду з підписом */
+  .template-minimal__wrap > div {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+
+  /* «Ввести ключ вручну» — посилання, як «Забули пароль?» */
+  button[type="button"] {
+    min-height: 44px;
+    padding: 0 8px;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--mps-navy);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+
+    &:hover {
+      color: var(--mps-coral);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--mps-navy);
+      outline-offset: 2px;
+      border-radius: 4px;
+    }
+  }
+
+  /* «Вийти» (TotpLogoutButton) — під формою, відокремлена лінією */
+  .staff-totp-logout {
+    align-self: stretch;
+    padding-top: 6px;
+    border-top: 1px solid var(--mps-line);
+
+    button[type="button"] {
+      font-size: 14px;
+      color: var(--mps-muted);
+    }
+  }
+
+  /* Ключ для ручного введення — моноширинний, з переносом (32 символи) */
+  code {
+    word-break: break-all;
+    font-size: 15px;
+    color: var(--mps-ink);
+  }
+
+  /* Шість клітинок коду як поля входу: рамка lavender-line, фокус — рамка 2px navy + ореол.
+     Плагін малює фокус окремим div, зсунутим на фіксовану ширину клітинки, — з нашим розміром він
+     би з'їхав, тож службові div ховаємо, а фокус показує сама клітинка */
+  #{$otp} {
+    gap: 10px;
+
+    > div {
+      display: none;
+    }
+
+    input[type="text"] {
+      width: 44px;
+      height: 54px;
+      border: 1px solid var(--mps-lavender-line);
+      border-radius: 12px;
+      background: var(--mps-mist);
+      box-shadow: none;
+      font-family: inherit;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--mps-ink);
+
+      &:focus {
+        border: 2px solid var(--mps-navy);
+        background: var(--mps-white);
+        box-shadow: 0 0 0 4px var(--mps-lavender);
+      }
+
+      /* Поки код перевіряється, плагін вимикає клітинки й робить цифри білими — на білому їх не видно */
+      &:disabled {
+        color: var(--mps-muted);
+        background: var(--mps-mist-strong);
+      }
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .template-minimal:has(input[name="token"]) {
+    .template-minimal__wrap {
+      padding: 32px 22px 24px;
+    }
+
+    /* 6 × 40 + 5 × 8 = 280 px — вміщується в картку на 320 px */
+    #{$otp} {
+      gap: 8px;
+
+      input[type="text"] {
+        width: 40px;
+        height: 52px;
+      }
+    }
   }
 }
 

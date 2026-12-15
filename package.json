@@ -23,7 +23,8 @@
     "migrate:create": "cross-env NODE_OPTIONS=--no-deprecation payload migrate:create",
     "seed": "cross-env NODE_OPTIONS=--no-deprecation payload run src/seed/index.ts",
     "telegram:chat-id": "node --env-file=.env scripts/telegram-chat-id.mjs",
-    "audit:prod": "node scripts/audit-check.mjs"
+    "audit:prod": "node scripts/audit-check.mjs",
+    "staff:reset-2fa": "node --env-file-if-exists=.env scripts/staff-reset-2fa.mjs"
   },
   "dependencies": {
     "@payloadcms/db-postgres": "3.96.0",
@@ -36,6 +37,8 @@
     "graphql": "^16.15.0",
     "next": "^16.5.1",
     "payload": "3.96.0",
+    "payload-totp": "3.0.7",
+    "pg": "8.20.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "sharp": "0.35.6",

@@ -35,6 +35,10 @@ paths:
 - Лічильник — `NEW_ORDERS_COUNT_URL` = `/api/orders/count?where[status][equals]=new`, з відповіді
   `totalDocsOf` (ціле ≥ 0, інакше `null`). Запит — лише після того, як `staffFrom` повернув персонал.
   Gotcha: `limit=0` у списку Payload 3 означає «без ліміту», а не «нуль документів» — тому ендпоінт `count`.
+- Персонал, що ввів пароль, але не код 2FA: `/api/users/me` повертає користувача, `orders` — 403, тож
+  смужка є, але без лічильника («Замовлення»). Посилання в адмінку з query (як `NEW_ORDERS_ADMIN_URL`),
+  відкрите до коду, після коду веде на ту саму сторінку без query — список без фільтра
+  (`staff-auth-security.md`, «Обмеження»).
 - Посилання смужки — звичайні `<a>`, не `next/link` (адмінка — окремий root layout Payload).
 - Вигляд: `<nav aria-label="Панель персоналу">`, висота 40 px (`h-10`), `bg-navy text-navy-text`,
   посилання білі, не прилипає, `print:hidden`. На мобільному «Ви увійшли як …» — `sr-only`,
@@ -85,15 +89,16 @@ paths:
   серверні, без Tailwind (адмінка його не підключає); стилі логотипа й іконки — `AdminBrand.css`.
 - `AdminLogo` — лапка `PawLogo` (`@/components/Icon`, та сама, що в `Logo` сайту) на рожевому
   квадраті 60×60 + «MY PETS» / «SHOP»; звичайний `<a href="/">` з `aria-label="My Pets Shop — на сайт"`.
-  Payload рендерить `Logo` лише на login і verify.
+  Payload рендерить `Logo` лише на login і verify (підтвердження email, вимкнене); на екранах 2FA
+  логотипа нема.
 - `AdminIcon` — лапка на рожевому квадраті 18×18: Payload показує `graphics.Icon` першою «крихтою»
   в шапці адмінки (посилання на дашборд), відводить 18×18 з `overflow: hidden` — більше обріжеться.
   У бічному меню іконки нема (там «На сайт»).
 - `LoginIntro` — «Вхід для персоналу» + «Адмінка магазину: товари, залишки, замовлення.»;
   `LoginFooter` — «© {поточний рік} My Pets Shop · Запоріжжя» (`new Date()` на кожен запит).
-- **Брендовані лише сторінки входу** (`/admin/login`, `/admin/forgot`, `/admin/reset/<токен>`); решта
-  адмінки й `admin.theme` не змінені. Область — SCSS-змінна `$auth` =
-  `.template-minimal:is(.login, :has(.forgot-password__form), :has(.reset-password__wrap))`:
+- **Брендовані лише сторінки входу** (`/admin/login`, `/admin/forgot`, `/admin/reset/<токен>`) і екрани
+  2FA (розділ нижче); решта адмінки й `admin.theme` не змінені. Область — SCSS-змінна `$auth` =
+  `.template-minimal:is(.login, :has(.forgot-password__form), :has(.reset-password__wrap), :has(input[name='token']))`:
   reset не має класу сторінки (клас береться з токена URL); forgot — лише з формою (залогіненому
   Payload показує там інший вміст у кольорах теми, його не чіпаємо). Фон `html`/`body` і тости —
   через `$auth-page` = `:is(html, body):has(…)` (`:has` не вкладається в `:has`).
@@ -117,7 +122,40 @@ paths:
 - **Помилка входу — лише тост Payload** (inline-блоку в формі Payload не має): токени `error-*`,
   радіус 14, лише на сторінках входу; позиція — як у всій адмінці (правий нижній кут). Власний
   view входу заради одного блоку не робимо.
-- **`/admin/forgot` і reset — без логотипа**: Payload рендерить `Logo` лише на login і verify;
-  логотип через псевдоелемент не робимо. Картка, поля, кнопка, фон і шрифт — як на login.
+- **`/admin/forgot` і reset — без логотипа**: Payload рендерить `Logo` лише на login і verify
+  (підтвердження email); логотип через псевдоелемент не робимо. Картка, поля, кнопка, фон і
+  шрифт — як на login.
 - **`graphics.Icon` — у шапці адмінки**, не в бічному меню (так рендерить Payload 3).
 - **Кольори помилки — токени `error-*`**, а не значення з макета: макет був «на око», токени головніші.
+
+## Екрани 2FA ← `src/components/admin/StaffTotpViews.tsx`, `TotpLogoutButton.tsx`, `custom.scss`
+
+Логіка 2FA (плагін `payload-totp`, доступи, ліміти, скидання) — `staff-auth-security.md`.
+
+- `/admin/setup-totp` (QR, «Ввести ключ вручну», поле коду) і `/admin/verify-totp` (поле коду) —
+  view плагіна, підмінені `staffTotpViews` на `StaffTotpSetup`/`StaffTotpVerify`: викликають
+  `TOTPSetup`/`TOTPVerify` з `payload-totp/rsc` і дописують `TotpLogoutButton` останньою дитиною
+  `MinimalTemplate` (`cloneElement`). Своїх слотів плагін не має — перевіряти при оновленні плагіна.
+- `src/proxy.ts` ставить заголовок **запиту** `x-pathname` = `pathname` на `/admin` і `/admin/*`
+  (значення клієнта перезаписується): з нього Provider плагіна знає сторінку й не зациклює редирект на
+  екран коду.
+- «Вийти» (`TotpLogoutButton`, клієнтська) — `POST /api/users/logout`, потім
+  `window.location.assign("/admin/login")` (і при помилці): `/admin/logout` плагін повертає на екран
+  налаштування. Той самий компонент пропускає Tab із клітинок коду (`input[name='token'] + div input`):
+  плагін скасовує будь-яку нецифрову клавішу, тож без цього з клітинок не вийти з клавіатури;
+  обробник `keydown` на `window` у фазі capture робить `stopPropagation` лише для Tab.
+- Стилі: екрани 2FA входять в `$auth`/`$auth-page` за `input[name='token']` (решта класів плагіна —
+  хешовані CSS-модулі). Картка — уся `.template-minimal__wrap`: стовпчик по центру, білий фон,
+  радіус 28, `max-width: 460px !important` (CSS-модуль плагіна ставить 600px з `!important`, шар не
+  перекриває). Клітинки коду (`$otp`) 44×54 (до 480 px — 40×52), рамка `lavender-line`, фокус — рамка
+  2px navy + ореол lavender; службові div плагіна (рамка фокуса, світіння) сховані — з нашим розміром
+  вони б з'їхали. «Ввести ключ вручну» і «Вийти» (`.staff-totp-logout`, під лінією) — як посилання.
+- Тексти — `STAFF_TOTP_UK` у `src/plugins/staffTotp.ts`.
+
+## «Скинути 2FA» ← `src/components/admin/ResetTotpButton.tsx`
+
+- Поле `ui` `totpReset` у `users` (sidebar). Видно лише адміну в чужій картці (новий документ без `id`,
+  своя картка, не адмін — `null`); права перевіряє сервер (`POST /api/users/:id/reset-2fa`).
+- Підтвердження «Так, скинути 2FA» / «Скасувати»; клавіатура як у `ClearListButton`: фокус на
+  «Скасувати», Esc скасовує, після виходу фокус на «Скинути 2FA». Результат — `toast` Payload.
+  Кольори — змінні теми Payload (світла й темна тема).

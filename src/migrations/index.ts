@@ -7,6 +7,7 @@ import * as migration_20261202_171442_orders_nova_poshta_fields from './20261202
 import * as migration_20261203_105213_orders_telegram_notification from './20261203_105213_orders_telegram_notification';
 import * as migration_20261203_120349_pages_and_seller from './20261203_120349_pages_and_seller';
 import * as migration_20261203_184249_min_grams_default_50 from './20261203_184249_min_grams_default_50';
+import * as migration_20261215_210925_staff_totp from './20261215_210925_staff_totp';
 
 export const migrations = [
   {
@@ -52,6 +53,11 @@ export const migrations = [
   {
     up: migration_20261203_184249_min_grams_default_50.up,
     down: migration_20261203_184249_min_grams_default_50.down,
-    name: '20261203_184249_min_grams_default_50'
+    name: '20261203_184249_min_grams_default_50',
+  },
+  {
+    up: migration_20261215_210925_staff_totp.up,
+    down: migration_20261215_210925_staff_totp.down,
+    name: '20261215_210925_staff_totp'
   },
 ];

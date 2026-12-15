@@ -38,6 +38,8 @@ ENV NODE_ENV=production \
 COPY --from=builder --chown=node:node /app/public ./public
 COPY --from=builder --chown=node:node /app/.next/standalone ./
 COPY --from=builder --chown=node:node /app/.next/static ./.next/static
+# Скидання 2FA адміну, що загубив телефон (docs/deploy.md): прямий SQL через pg — Payload CLI в образі нема
+COPY --from=builder --chown=node:node /app/scripts/staff-reset-2fa.mjs ./scripts/staff-reset-2fa.mjs
 # Тека фото — точка монтування volume; власник node, інакше Payload не запише файл
 RUN mkdir -p /app/media && chown node:node /app/media
 
