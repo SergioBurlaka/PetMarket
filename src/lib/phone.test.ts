@@ -59,6 +59,12 @@ describe("formatPhoneInput", () => {
     expect(steps).toEqual(["+380 67", "+380 6", "+380 "]);
     expect(formatPhoneInput("+380")).toBe("+380 ");
   });
+
+  it("правка першої цифри не губить нуль за нею", () => {
+    // «+380 5|0 123 45 67» → стерли «5»: нуль — частина номера, а не зайвий префікс
+    expect(formatPhoneInput("+380 0 123 45 67")).toBe("+380 01 234 56 7");
+    expect(formatPhoneInput("+380 00 123 45 6")).toBe("+380 00 123 45 6");
+  });
 });
 
 describe("phoneCaretAfterFormat", () => {
@@ -89,6 +95,11 @@ describe("phoneCaretAfterFormat", () => {
     expect(phoneCaretAfterFormat("+380 67 123 45 67", 2)).toBe(5);
     // нуль, набраний на початку номера, відкидається — курсор одразу після префікса
     expect(phoneCaretAfterFormat("+380 067 123 45 67", 6)).toBe(5);
+  });
+
+  it("правка першої цифри — курсор перед нулем, що лишився", () => {
+    // «+380 5|0 123 45 67» → стерли «5» → «+380 |01 234 56 7»
+    expect(phoneCaretAfterFormat("+380 0 123 45 67", 5)).toBe(5);
   });
 });
 

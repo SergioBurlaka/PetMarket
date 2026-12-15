@@ -23,17 +23,18 @@ export const PHONE_PREFIX = "+380 ";
 
 /**
  * Цифри номера після коду країни (ще без обрізання до 9). У полі вже стоїть «+380 », тож
- * набране чи вставлене «0…», «380…», «+380…» опиняється після префікса — ці повтори відкидаються:
- * код оператора в Україні не починається ні з 0, ні з 38.
+ * набране чи вставлене «380…», «+380…», «0…» опиняється після префікса — ці повтори відкидаються.
  */
 function localDigits(raw: string): string {
   const digits = raw.replace(/\D/g, "");
   // «3», «38», «380» — залишки префікса, а не початок номера
   if ("380".startsWith(digits)) return "";
   let local = digits.startsWith("380") ? digits.slice(3) : digits;
-  while (local.startsWith("0") || local.startsWith("380")) {
-    local = local.slice(local.startsWith("0") ? 1 : 3);
-  }
+  // Повторний код країни: коду оператора «380…» не буває
+  while (local.startsWith("380")) local = local.slice(3);
+  // «0» перед кодом оператора: щойно набраний нуль (одна цифра) або номер у форматі 0XXXXXXXXX.
+  // Нуль у коротшому номері — це правка: стерли «5» у «+380 50 …», і нуль лишається на місці
+  if (local.startsWith("0") && (local.length === 1 || local.length >= 10)) local = local.slice(1);
   return local;
 }
 
@@ -49,15 +50,18 @@ export function formatPhoneInput(raw: string): string {
 
 /**
  * Де поставити курсор після маски: raw — значення поля після правки, caret — курсор у raw.
- * Рахуємо цифри номера ліворуч від курсора (без «+380 » і відкинутих 0/380) і ставимо курсор
- * одразу після тієї самої цифри у formatPhoneInput(raw). Пробіли маски не рахуються, тож
- * Backspace на пробілі не «залипає»; у префікс курсор не стає.
+ * Рахуємо цифри ліворуч від курсора без тих, що маска відкинула з початку (префікс «+380 »,
+ * повторні 380/0), і ставимо курсор одразу після тієї самої цифри у formatPhoneInput(raw).
+ * Пробіли маски не рахуються, тож Backspace на пробілі не «залипає»; у префікс курсор не стає.
  */
 export function phoneCaretAfterFormat(raw: string, caret: number): number {
   const formatted = formatPhoneInput(raw);
   // Найчастіше — друк у кінці: курсор лишається в кінці
   if (caret >= raw.length) return formatted.length;
-  const digitsBefore = Math.min(localDigits(raw.slice(0, caret)).length, 9);
+  // Маска відкидає цифри лише з початку: номер — це хвіст усіх цифр raw
+  const dropped = raw.replace(/\D/g, "").length - localDigits(raw).length;
+  const before = raw.slice(0, caret).replace(/\D/g, "").length;
+  const digitsBefore = Math.min(Math.max(before - dropped, 0), 9);
   let pos = PHONE_PREFIX.length;
   for (let seen = 0; seen < digitsBefore && pos < formatted.length; pos++) {
     if (/\d/.test(formatted[pos])) seen++;
