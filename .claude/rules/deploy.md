@@ -121,11 +121,24 @@ paths:
 
 ## CI і образ ← `.github/workflows/`
 
-- `ci.yml` — на кожен PR і push у `main`: Node 22, `npm ci`, `tsc --noEmit`, `lint`, `test`, `build`;
-  БД не потрібна (заглушки `PAYLOAD_SECRET`/`DATABASE_URI`).
-- `docker.yml` — push у `main` і вручну: образ у GHCR `ghcr.io/<owner/repo в нижньому регістрі>`,
-  теги `latest` (лише гілка за замовчуванням) і `sha-<7 символів>`; кеш `type=gha`. Автодеплою нема —
-  на сервер ставить людина `deploy/deploy.sh`.
+- `ci.yml` (`name: CI`, job `checks`) — на кожен PR і push у `main`: Node 22, `npm ci`, `tsc --noEmit`,
+  `lint`, `test`, `build`; БД не потрібна (заглушки `PAYLOAD_SECRET`/`DATABASE_URI`).
+  `concurrency` `ci-${{ github.ref }}`, `cancel-in-progress` — лише для `pull_request`: на `main` прогін,
+  що йде, не скасовується; із кількох, що чекають у черзі, GitHub лишає найновіший — проміжний коміт
+  швидкої серії мержів може лишитись без образу.
+- `docker.yml` — **лише після зеленого CI на push у `main`, з того самого коміту**: тригер `workflow_run`
+  (`workflows: [CI]` — точна назва з `ci.yml`, `types: [completed]`, `branches: [main]`) і
+  `workflow_dispatch`. Job іде, якщо `workflow_run.conclusion == 'success'` і `workflow_run.event == 'push'`
+  (відсікає CI з PR, чия гілка теж зветься `main`, зокрема з форку), або вручну лише з
+  `refs/heads/main`. `concurrency: docker-image` без скасування.
+- Коміт збірки — `workflow_run.head_sha || github.sha`: з нього `checkout` (`ref`), тег `sha-<7 символів>`
+  і label `org.opencontainers.image.revision` (явно: metadata-action за замовчуванням пише `github.sha`,
+  тобто голову `main`, а не зібраний коміт). `latest` — лише якщо цей коміт досі голова `main`
+  (`git fetch --depth=1 origin main`, порівняння з `FETCH_HEAD`; `{{is_default_branch}}` у `workflow_run`
+  ненадійний): повторний CI старого коміту дає його `sha-…`, але не повертає `latest` на старий код.
+- Образ — `ghcr.io/<owner/repo в нижньому регістрі>`, label `org.opencontainers.image.source` прив'язує
+  пакет до репозиторію; кеш `type=gha`. Автодеплою нема — на сервер ставить людина `deploy/deploy.sh`.
+- Захист `main` (Ruleset, обов'язкова перевірка `checks`) налаштовується в GitHub — описано в `docs/deploy.md`.
 - Перевірка workflow — `npm run lint:gha` (actionlint у Docker, `scripts/actionlint.mjs`).
 
 ## Кінці рядків ← `.gitattributes`
