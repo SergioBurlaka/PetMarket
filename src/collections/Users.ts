@@ -9,6 +9,33 @@ import { resetTotpEndpoint } from "@/lib/staffTotpReset";
 const MINUTE_MS = 60 * 1000;
 const HOUR_S = 60 * 60;
 
+type BeforeOperation = NonNullable<NonNullable<CollectionConfig["hooks"]>["beforeOperation"]>[number];
+
+/**
+ * Вхід і відновлення пароля — лише за канонічним шляхом, який рахує ліміт за IP у proxy:
+ * Payload знайшов би й `/api/users/LOGIN` (src/lib/staffAuthRateLimit.ts). Local API шляху не має.
+ */
+export const canonicalAuthPath: BeforeOperation = ({ args, operation, req }) => {
+  if ((operation === "login" || operation === "forgotPassword") && isNonCanonicalStaffAuthPath(req?.pathname ?? "")) {
+    throw new NotFound(req.t);
+  }
+  return args;
+};
+
+/**
+ * Довжина нового пароля. Саме beforeOperation: при відновленні пароля (resetPassword)
+ * beforeValidate/beforeChange отримують документ без нового пароля у відкритому вигляді.
+ */
+export const checkStaffPassword: BeforeOperation = ({ args, operation }) => {
+  if (operation !== "create" && operation !== "update" && operation !== "resetPassword") return args;
+  const message = staffPasswordError(args.data?.password);
+  // req.t — щоб загальний текст помилки («Поле … некоректне») був українською, а не англійською
+  if (message) {
+    throw new ValidationError({ collection: "users", errors: [{ path: "password", message }] }, args.req?.t);
+  }
+  return args;
+};
+
 export const Users: CollectionConfig = {
   slug: "users",
   labels: { singular: "Користувач", plural: "Користувачі" },
@@ -51,30 +78,7 @@ export const Users: CollectionConfig = {
   },
   endpoints: [resetTotpEndpoint],
   hooks: {
-    // Довжина нового пароля. Саме beforeOperation: при відновленні пароля (resetPassword)
-    // beforeValidate/beforeChange отримують документ без нового пароля у відкритому вигляді
-    beforeOperation: [
-      // Вхід і відновлення пароля — лише за канонічним шляхом, який рахує ліміт за IP у proxy:
-      // Payload знайшов би й `/api/users/LOGIN` (src/lib/staffAuthRateLimit.ts)
-      ({ args, operation, req }) => {
-        if ((operation === "login" || operation === "forgotPassword") && isNonCanonicalStaffAuthPath(req.pathname ?? "")) {
-          throw new NotFound(req.t);
-        }
-        return args;
-      },
-      ({ args, operation }) => {
-        if (operation !== "create" && operation !== "update" && operation !== "resetPassword") return args;
-        const message = staffPasswordError(args.data?.password);
-        // req.t — щоб загальний текст помилки («Поле … некоректне») був українською, а не англійською
-        if (message) {
-          throw new ValidationError(
-            { collection: "users", errors: [{ path: "password", message }] },
-            args.req?.t,
-          );
-        }
-        return args;
-      },
-    ],
+    beforeOperation: [canonicalAuthPath, checkStaffPassword],
     beforeChange: [
       // Перший користувач (екран «Створити першого користувача») стає адміністратором,
       // інакше з роллю за замовчуванням ніхто не зміг би керувати користувачами
