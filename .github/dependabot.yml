@@ -20,6 +20,12 @@ updates:
       # Payload 3 вимагає graphql ^16 (peerDependencies) — мажор лише разом із Payload
       - dependency-name: graphql
         update-types: ["version-update:semver-major"]
+      # TypeScript 7 — лише коли його підтримають Next і Payload (eslint-config-next 16.5: typescript <6.1)
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
+      # Мажор @types/node = мажор Node у Dockerfile — міняється разом з образом, ci.yml і engines
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: /
