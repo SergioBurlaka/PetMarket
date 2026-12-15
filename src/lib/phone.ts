@@ -22,20 +22,27 @@ export function formatPhone(input: string | null | undefined): string | null {
 export const PHONE_PREFIX = "+380 ";
 
 /**
+ * Цифри номера після коду країни (ще без обрізання до 9). У полі вже стоїть «+380 », тож
+ * набране чи вставлене «0…», «380…», «+380…» опиняється після префікса — ці повтори відкидаються:
+ * код оператора в Україні не починається ні з 0, ні з 38.
+ */
+function localDigits(raw: string): string {
+  const digits = raw.replace(/\D/g, "");
+  // «3», «38», «380» — залишки префікса, а не початок номера
+  if ("380".startsWith(digits)) return "";
+  let local = digits.startsWith("380") ? digits.slice(3) : digits;
+  while (local.startsWith("0") || local.startsWith("380")) {
+    local = local.slice(local.startsWith("0") ? 1 : 3);
+  }
+  return local;
+}
+
+/**
  * Маска поля: «+380 XX XXX XX XX». Приймає будь-який введений текст (і вставлений «0671234567»),
  * лишає 9 цифр після коду країни. Стерли префікс — він повертається порожнім.
  */
 export function formatPhoneInput(raw: string): string {
-  const digits = raw.replace(/\D/g, "");
-  // «3», «38», «380» — залишки префікса, а не початок номера
-  const local = "380".startsWith(digits)
-    ? ""
-    : digits.startsWith("380")
-      ? digits.slice(3)
-      : digits.startsWith("0")
-        ? digits.slice(1)
-        : digits;
-  const d = local.slice(0, 9);
+  const d = localDigits(raw).slice(0, 9);
   const groups = [d.slice(0, 2), d.slice(2, 5), d.slice(5, 7), d.slice(7, 9)].filter(Boolean);
   return PHONE_PREFIX + groups.join(" ");
 }
