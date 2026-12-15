@@ -412,9 +412,10 @@ $otp: "form input[name='token'] + div";
     flex-direction: column;
     align-items: center;
     gap: 18px;
-    /* Ширина — як картка входу */
+    /* Ширина — як картка входу. !important: CSS-модуль плагіна задає 600px з !important
+       (.index-module__…__root .template-minimal__wrap), шар його не перекриває */
     width: 100%;
-    max-width: 460px;
+    max-width: 460px !important;
     margin: 0 auto;
     padding: 40px 36px 32px;
     border-radius: 28px;
