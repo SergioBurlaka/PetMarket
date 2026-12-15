@@ -137,8 +137,9 @@ paths:
   `reviewBy`: після неї виняток не діє і CI знову червоний. Рівень аудиту глобально не знижується.
   Поточні винятки й `overrides` (`dompurify`) — `README.md`, «Технічний борг».
 - `.github/dependabot.yml`: npm — щотижня, до 5 PR, групи `payload` (`payload`, `@payloadcms/*` — одна
-  версія) і `next-react`, мажорні оновлення `eslint` ігноруються (плагіни `eslint-config-next` ще не
-  підтримують ESLint 10); github-actions і docker (базовий образ `Dockerfile`) — щомісяця, мажорні
+  версія) і `next-react`, мажорні оновлення ігноруються для `eslint` (плагіни `eslint-config-next` ще не
+  підтримують ESLint 10) і `graphql` (Payload 3 вимагає `^16`); github-actions — щомісяця, усі одним
+  PR (група `github-actions`); docker (базовий образ `Dockerfile`) — щомісяця, мажорні
   оновлення `node` ігноруються (мажор Node міняється разом із `ci.yml` і `engines`). Мерж — людина.
   `concurrency` `ci-${{ github.ref }}`, `cancel-in-progress` — лише для `pull_request`: на `main` прогін,
   що йде, не скасовується; із кількох, що чекають у черзі, GitHub лишає найновіший — проміжний коміт
