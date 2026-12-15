@@ -10,9 +10,11 @@ on:
 permissions:
   contents: read
 
+# На PR старий прогін скасовується новим комітом. На main — ні: кожен коміт доходить до кінця
+# і після зеленого CI отримує свій образ sha-… (docker.yml)
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   checks:

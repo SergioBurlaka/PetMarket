@@ -1,11 +1,16 @@
-# Образ застосунку в GitHub Container Registry на кожен push у main.
+# Образ застосунку в GitHub Container Registry — після успішного CI на main (ci.yml), з того самого
+# коміту, який CI перевірив. Зламаний код у GHCR не потрапляє.
 # Теги: latest і sha-<7 символів коміту> (для відкату — deploy/rollback.sh).
 # На сервер образ ставить людина: deploy/deploy.sh (автодеплою немає — SSH-секретів у GitHub не тримаємо).
 name: Docker image
 
 on:
-  push:
+  workflow_run:
+    # Точна назва з ci.yml (поле name)
+    workflows: [CI]
+    types: [completed]
     branches: [main]
+  # Ручне перезбирання поточного main
   workflow_dispatch:
 
 permissions:
@@ -18,10 +23,26 @@ concurrency:
 
 jobs:
   image:
+    # Лише зелений CI на push у main. Перевірка event відсікає CI, запущений на PR:
+    # у workflow_run гілка PR теж може зватися main (зокрема з форку).
+    # Вручну — лише з main: інакше latest отримав би код іншої гілки
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
+      # Без ref workflow_run збере останній коміт main, а не той, що пройшов CI
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      # Тег sha-… — від того самого коміту (metadata-action сам бере github.sha, тобто голову main)
+      - name: Commit tag
+        id: sha
+        env:
+          COMMIT_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+        run: echo "tag=sha-${COMMIT_SHA:0:7}" >> "$GITHUB_OUTPUT"
 
       # Назва образу — з owner/repo у нижньому регістрі: GHCR інших не приймає,
       # а власник на GitHub може писатися з великих літер
@@ -42,8 +63,9 @@ jobs:
         with:
           images: ${{ steps.image.outputs.name }}
           tags: |
-            type=raw,value=latest,enable={{is_default_branch}}
-            type=sha,prefix=sha-,format=short
+            # {{is_default_branch}} у workflow_run ненадійний; job і так іде лише для main
+            type=raw,value=latest,enable=true
+            type=raw,value=${{ steps.sha.outputs.tag }}
           # Пакет прив'язаний до репозиторію (доступи й сторінка пакета — з репо)
           labels: |
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
