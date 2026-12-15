@@ -57,6 +57,10 @@ describe("lineTitle", () => {
 });
 
 describe("formatOrderMessage", () => {
+  it("телефон — повністю, без правил маски поля (нуль після коду країни не губиться)", () => {
+    expect(formatOrderMessage(order({ phone: "+380012345678" }), SITE)).toContain("👤 Олена · +380 01 234 56 78");
+  });
+
   it("Нова Пошта, перевірений пункт: усі блоки формату", () => {
     expect(formatOrderMessage(order(), SITE)).toBe(
       [

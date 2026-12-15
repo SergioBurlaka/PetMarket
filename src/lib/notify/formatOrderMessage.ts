@@ -5,7 +5,7 @@ import { pluralUk } from "../catalog/text";
 import { formatUah } from "../format";
 import { warehouseLabelFrom } from "../novaPoshta/warehouses";
 import type { CreatedOrder } from "../orders/createOrder";
-import { formatPhoneInput } from "../phone";
+import { formatPhone } from "../phone";
 import { formatWeight } from "../weight";
 
 /** Ліміт довжини повідомлення в Telegram */
@@ -62,7 +62,7 @@ export function formatOrderMessage(order: CreatedOrder, siteUrl: string): string
     return [
       `🛒 <b>Нове замовлення № ${escapeHtml(order.orderNumber)}</b>`,
       "",
-      `👤 ${escapeHtml(order.customerName)} · ${formatPhoneInput(order.phone)}`,
+      `👤 ${escapeHtml(order.customerName)} · ${escapeHtml(formatPhone(order.phone) ?? order.phone)}`,
       ...deliveryLines(order),
       "",
       "<b>Товари</b>",
