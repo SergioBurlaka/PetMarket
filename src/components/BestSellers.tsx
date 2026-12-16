@@ -37,7 +37,7 @@ export function BestSellers({ products, filters }: BestSellersProps) {
                   type="button"
                   aria-pressed={active}
                   onClick={() => setFilter(f.id)}
-                  className={`h-10 rounded-full px-4.5 text-sm transition ${
+                  className={`h-10 pointer-coarse:h-11 rounded-full px-4.5 text-sm transition ${
                     active ? "bg-navy font-semibold text-white" : "border border-line-strong bg-white font-medium text-navy hover:border-navy"
                   }`}
                 >

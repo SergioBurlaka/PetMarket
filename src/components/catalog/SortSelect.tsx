@@ -24,7 +24,7 @@ export function SortSelect() {
           aria-label="Сортування"
           value={filters.sort}
           onChange={(e) => update({ sort: e.target.value as CatalogSort })}
-          className="h-full cursor-pointer appearance-none rounded-full bg-transparent pl-4 pr-9 text-sm font-semibold text-navy outline-none"
+          className="h-full cursor-pointer appearance-none rounded-full bg-transparent pl-4 pr-9 text-sm font-semibold text-navy outline-none max-md:text-base"
         >
           {SORTS.map((sort) => (
             <option key={sort} value={sort}>
