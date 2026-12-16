@@ -11,6 +11,7 @@ import type { GalleryImage } from "@/lib/productPage";
 import type { ProductCardView } from "@/lib/productView";
 
 import { badgeClass } from "../badges";
+import type { IconName } from "../Icon";
 import { ProductImage } from "../ProductImage";
 import { toneSoftBg } from "../tones";
 
@@ -23,9 +24,11 @@ type ProductGalleryProps = {
   badge: ProductCardView["badge"];
   /** Індекс тону з ротації — стабільний для товару (за id) */
   toneIndex: number;
+  /** Іконка заглушки, коли фото нема — категорія першого рівня */
+  placeholderIcon: IconName;
 };
 
-export function ProductGallery({ images: all, title, badge, toneIndex }: ProductGalleryProps) {
+export function ProductGallery({ images: all, title, badge, toneIndex, placeholderIcon }: ProductGalleryProps) {
   const images = all.slice(0, MAX_IMAGES);
   const [active, setActive] = useState(0);
   const tone: Tone = toneAt(toneIndex);
@@ -53,9 +56,10 @@ export function ProductGallery({ images: all, title, badge, toneIndex }: Product
       >
         <ProductImage
           image={current ? { url: current.full.url, alt: current.alt } : null}
+          placeholderIcon={placeholderIcon}
           sizes="(min-width: 1360px) 560px, (min-width: 1024px) 42vw, 100vw"
           priority
-          inset="page"
+          variant="page"
         />
         {/* «На вагу» вже є біля ціни (BuyBox) — на фото не дублюємо */}
         {badge && badge.kind !== "weight" && (

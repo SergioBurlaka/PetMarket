@@ -15,6 +15,7 @@ import { StaffEditTarget } from "@/components/staff/StaffContext";
 import { deliveryTab, helpAside } from "@/config/product";
 import { ancestry, categoryHref } from "@/lib/catalog/categoryTree";
 import type { RawSearchParams } from "@/lib/catalog/params";
+import { placeholderIcon } from "@/lib/catalog/placeholderIcon";
 import { hideOnThreeCols, toneAt } from "@/lib/homeView";
 import { productJsonLd, type ProductPageView, productSeo, selectPack } from "@/lib/productPage";
 import { getCategoryTree } from "@/lib/queries/catalog";
@@ -117,7 +118,13 @@ export default async function ProductPage({ params, searchParams }: Props) {
       <Breadcrumbs items={crumbs} />
 
       <div className="grid items-start gap-8 pt-4 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-12">
-        <ProductGallery images={product.images} title={product.title} badge={product.badge} toneIndex={Number(product.id)} />
+        <ProductGallery
+          images={product.images}
+          title={product.title}
+          badge={product.badge}
+          toneIndex={Number(product.id)}
+          placeholderIcon={placeholderIcon(tree, product.categoryId)}
+        />
         {/* У клієнтський компонент — лише потрібні поля: опис (Lexical) уже відрендерений на сервері */}
         <BuyBox
           product={{ id: product.id, slug: product.slug, title: product.title, sku: product.sku, brand: product.brand, sale: product.sale }}

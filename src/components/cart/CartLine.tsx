@@ -10,7 +10,7 @@ import { removeFromCart, setCartAmount } from "@/lib/cart/store";
 import { bindUnits, formatPrice } from "@/lib/format";
 import { toneAt } from "@/lib/homeView";
 
-import { Icon } from "../Icon";
+import { Icon, type IconName } from "../Icon";
 import { ProductImage } from "../ProductImage";
 import { Stepper } from "../product/Stepper";
 import { WeightInput } from "../product/WeightInput";
@@ -30,18 +30,20 @@ type CartLineProps = {
   item: CartItem;
   index: number;
   brand: string | null;
+  /** Іконка заглушки, коли фото нема (з відповіді сервера); ще нема — лапка */
+  placeholderIcon: IconName | undefined;
   /** Ціна, що була в кошику до оновлення з сервера */
   previousPriceKopiyky: number | undefined;
   unavailable: boolean;
 };
 
-export function CartLine({ item, index, brand, previousPriceKopiyky, unavailable }: CartLineProps) {
+export function CartLine({ item, index, brand, placeholderIcon, previousPriceKopiyky, unavailable }: CartLineProps) {
   const title = bindUnits(item.title);
 
   return (
     <li className="flex flex-wrap items-center gap-x-5 gap-y-4 border-b border-line py-[22px]">
       <span className={`relative flex size-[104px] shrink-0 items-center justify-center overflow-hidden rounded-[20px] ${toneSoftBg[toneAt(index)]}`}>
-        <ProductImage image={item.image ? { url: item.image, alt: "" } : null} sizes="104px" />
+        <ProductImage image={item.image ? { url: item.image, alt: "" } : null} placeholderIcon={placeholderIcon} sizes="104px" variant="thumb" />
       </span>
 
       <div className="flex min-w-0 flex-[1_1_220px] flex-col gap-1.5">
