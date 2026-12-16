@@ -8,18 +8,19 @@ paths:
   - "src/lib/homeView*.ts"
   - "src/lib/format.ts"
   - "src/config/**"
-  - "src/components/ProductCard.tsx"
   - "src/components/BestSellers.tsx"
-  - "src/components/ProductImage.tsx"
-  - "src/components/badges.ts"
   - "src/components/Header.tsx"
   - "src/components/Hero.tsx"
+  - "src/components/AnimalChips.tsx"
+  - "src/components/CategorySidebar.tsx"
+  - "src/components/ScrollStrip.tsx"
   - "src/components/Sections.tsx"
 ---
 
 # Головна сторінка, шапка й підвал, кеш і ревалідація
 
-Колекції й поля — `catalog.md`. Сторінки каталогу — `catalog-pages.md`. UI і токени — `docs/design-system.md`.
+Колекції й поля — `catalog.md`. Сторінки каталогу — `catalog-pages.md`. Компонент картки товару —
+`product-card.md`. UI і токени — `docs/design-system.md`.
 
 ## Спільні дані сайту ← `src/lib/queries/site.ts`
 
@@ -100,9 +101,23 @@ paths:
   на build (build без БД), дані на запиті беруться з кешу.
 - Layout (`generateMetadata`) задає `metadataBase` з `SITE_URL` (`catalog-pages.md`) і метадані за
   замовчуванням; індексація, Open Graph, JSON-LD головної — `seo.md`.
-- Блоки з порожніми даними ховаються: хіти (`page.tsx`), промо й плитки категорій (`Hero`),
-  магазини, бренди, Instagram (`Sections.tsx`), верхня смуга й телефон (`Header`).
-- «Акції тижня» (`Hero`) сусідній блок розтягує по висоті: вміст зверху (`gap-5`), донизу
+- Блоки з порожніми даними ховаються: хіти (`page.tsx`), промо (`Hero`), плитки категорій
+  (`QuickCategories`), чипи тварин (`AnimalChips`), магазини, бренди, Instagram (`Sections.tsx`),
+  верхня смуга й телефон (`Header`).
+- Порядок головної < 768 px (`md`), щоб перший хіт був ближче до першого екрана: `AnimalChips` (ряд
+  чипів лише тварин — «Акції» є стрічкою нижче, «Новинки» — у каталозі; рішення користувача) →
+  компактний банер `Hero` (без фото-половини, плашки «Турбота · Якість · Довіра» й зірки;
+  декоративна `PawLogo` в куті) → `PromoStrip` (у `Hero.tsx`: картки й «Усі» — посилання на
+  `/catalog?badge=promo`, `PROMOS_HREF`) → `BestSellers` → `QuickCategories` (у `page.tsx`, `md:hidden`)
+  → решта. Від `md` — `CategorySidebar` поруч з банером, блок «Акції тижня» і `QuickCategories` під
+  банером (у `Hero`, `max-md:hidden`); `CategorySidebar` і великий блок акцій < 768 — `max-md:hidden`.
+  Класи `Hero` — мобільні першими (`md:` повертає десктопний вигляд).
+- Горизонтальні стрічки (чипи тварин, акції, вкладки «Хітів») — клієнтський `ScrollStrip`
+  (`src/components/ScrollStrip.tsx`, `as="ul"|"div"`): `scrollbar-none`, `py-1` і
+  `scroll-px-4 sm:scroll-px-6` під кільце фокусу; на фокус — `scrollIntoView` (`nearest`, плавно, крім
+  `prefers-reduced-motion`), бо браузер не докручує частково видимий елемент. До краю екрана —
+  `-mx-4 px-4 sm:-mx-6 sm:px-6` (як відступ `main`).
+- «Акції тижня» (`Hero`, від `md`) сусідній блок розтягує по висоті: вміст зверху (`gap-5`), донизу
   притиснута лише «Усі акції» (`mt-auto`). Бренди (`Brands`, `Sections.tsx`) — `flex flex-wrap
   justify-center`, ширина плитки як колонка сітки (2 → `sm` 3 → `lg` 6 у ряд, проміжок 12px):
   неповний ряд стоїть по центру.
@@ -119,7 +134,8 @@ paths:
   не видно в «Усі» — рішення користувача: вкладка — фільтр по всіх хітах, це не баг. Підказка менеджеру — в `admin.description` поля
   `badges` (`catalog.md`). Фон картки (`toneAt`) — за позицією в повному списку. Картки отримують
   `hideHitBadge`: у блоці хітів бейдж «Хіт» нічого не розрізняє (акція й новинка лишаються).
-  Вкладки — `h-10`, на сенсорному екрані `pointer-coarse:h-11` (44 px).
+  Вкладки — `h-10` (40 px, десктоп з мишею), 44 px < 768 (`max-md:h-11`) і на сенсорному екрані
+  (`pointer-coarse:h-11`); < 768 — один ряд у `ScrollStrip`, від `md` — `flex-wrap`.
 - У шапці — `CartButton` (клієнтський): лічильник позицій і сума кошика з localStorage, посилання
   на `/cart`; до гідратації — порожній стан «Кошик». Серце — `FavoritesButton` з лічильником (`favorites.md`). Пошук — `HeaderSearch` (`search.md`).
 - Шапка < 1024px — сітка на 3 колонки, два ряди: логотип (2 колонки) + «Обране»/«Кошик» праворуч;
@@ -127,63 +143,13 @@ paths:
   `Logo` і `CartButton` (лише іконка з лічильником, без суми) менші; від `sm` — «Каталог» з текстом
   (колонка `auto`), логотип 52px, кошик із сумою. Від `lg` — один ряд (flex, порядок — `order-*`).
   «Каталог» — посилання на `/catalog`.
+- `Header` обгорнутий у `<div data-site-header>` (верхня смуга + шапка): < 768 px сторінка з
+  `[data-compact-header]` ховає його правилом `body:has(...)` у `globals.css` (`checkout.md`).
 - Layout містить `CartToast` — один тост «Додано в кошик» на сайт (`aria-live="polite"`, 4 с,
   посилання «Перейти в кошик»). Кошик — `cart.md`, обране — `favorites.md`.
 - Увесь вміст `body` обгорнутий у `StaffProvider`; над `Header` — `StaffBar` (клієнтська смужка
   персоналу). Сервер сесію не читає — layout і сторінки однакові для всіх. Сторінки (головна,
   товар, категорія, тварина, текстові сторінки) рендерять маркер `StaffEditTarget` — `staff-access.md`.
-
-## Картка товару ← `src/components/ProductCard.tsx`
-
-- Спільна для «Хітів» головної (`BestSellers`), сітки каталогу й «Схожих товарів»; клієнтська.
-  Приймає `ProductCardView`, `tone` (фон квадрата) і `imageSizes` (`sizes` для `next/image`).
-- Фото — спільний `ProductImage` (`src/components/ProductImage.tsx`; і в галереї сторінки товару):
-  відступ (`inset-[12%]` у картці, `inset-[10%]` на сторінці), `object-contain` і
-  `mix-blend-multiply` — білий фон пекшоту зливається з кольором квадрата. Кольори бейджа —
-  `badgeClass` (`src/components/badges.ts`).
-- В наявності — «В наявності» (`text-success`); інакше «Під замовлення».
-- Кнопка за `action`: `add` (є `quickAdd`) — кнопка «У кошик» (navy) чи «Замовити» (lavender,
-  нема в наявності), додає 1 шт у кошик (`preorder`, якщо нема в наявності). `weight` / `packs` —
-  посилання на сторінку товару «Обрати вагу →» / «Обрати фасування →», контурне (`chooseClass`:
-  `border-[1.5px] border-navy bg-white text-navy`), щоб не плутати з «У кошик», яка справді кладе
-  в кошик. У картці вужчій за 11rem (`@max-[11rem]`, телефон) фасування — «Фасування →»;
-  `aria-label` завжди повний: «{Обрати вагу|Обрати фасування}: {назва}».
-- Проп `hideHitBadge` ховає лише бейдж `hit` (передає `BestSellers`).
-- «Обране» — `FavoriteButton` (`variant="card"`).
-- Картки в ряду сітки однакові: рядок бренду є завжди (`min-h-5`, `truncate`; без бренду —
-  порожній), назва — `line-clamp-2` з повною назвою в атрибуті `title` посилання.
-- **Уся картка клікабельна (stretched link).** Справжнє посилання одне — назва
-  `<Link data-card-link>`; її `::after` (`absolute inset-0 rounded-3xl`) накриває весь
-  `article` (`relative`). `overflow: hidden` від `line-clamp` на `h3` його не обрізає, бо
-  контейнер псевдоелемента — `article`, а не `h3`: не додавати `position`/`transform`/`filter`
-  посиланню, `h3` і блоку між ними.
-- Кнопки над накладкою: `FavoriteButton` варіант `card` має `z-10`, кнопка «У кошик» /
-  посилання-кнопка на вагу чи фасування (обидві від `BUTTON_BASE`) — `relative z-10`. Новий інтерактивний елемент
-  у картці — теж `relative z-10`; не вкладати `a`/`button` у посилання і не вішати `onClick` на
-  `article` (Ctrl/Cmd/середній клік працюють завдяки справжньому посиланню).
-- `FavoriteButton` стоїть у DOM після назви (`absolute` відносно `article`, у куті фото) —
-  порядок Tab: назва → «Обране» → кошик.
-- Фокус: рамка навколо всієї картки — `CARD_FOCUS` на `article`
-  (`has-[a[data-card-link]:focus-visible]:outline-2 / outline-offset-4 / outline-navy`);
-  у посилання `focus-visible:outline-none`.
-- Наведення: `group` на `article`; обгортка фото — `group-hover:scale-[1.03]`,
-  `transition-transform duration-200`, вимкнено під `motion-reduce`; назва `group-hover:text-navy`.
-  Масштаб — на обгортці в картці, не в `ProductImage` (галерея сторінки товару не зачеплена).
-- Відоме обмеження (рішення користувача): текст картки не виділяється звичайним перетягуванням
-  мишею (накладка починає drag посилання) — Alt+перетягування в Chromium/Firefox або Ctrl+A;
-  повний текст є на сторінці товару.
-- Блок ціни залежить від ширини **картки** й виду кнопки, а не екрана чи довжини ціни: `@container`
-  на `article`, пороги — `PRICE_ROW`. Вужча за поріг — ціна зверху, кнопка під нею
-  (`w-full justify-center`); від порогу — ціна ліворуч, кнопка праворуч (`w-auto`, `items-end`).
-  Поріг: `16rem` для «У кошик» / «Замовити» / «Обрати вагу», `19.5rem` для фасувань («Обрати
-  фасування →» ~186 px поруч із «від 329 ₴»). 16rem — рішення користувача, не знижувати: у ~230 px
-  «від 329 ₴» і «У кошик» в один рядок не вміщаються; у каталозі на 1366 px ціна над кнопкою —
-  навмисно. Через окремий поріг в одному ряду картка з фасуваннями може мати ціну над кнопкою, а
-  сусідні — ліворуч (рішення користувача); кнопки все одно притиснуті донизу. Класи `PRICE_ROW` —
-  повністю літеральні (Tailwind знаходить класи лише так).
-- Не давати картці `contain: paint` чи `overflow-hidden` — обріжуть рамку фокусу (`outline-offset-4`).
-- `h-full` на картці й `mt-auto` у блоці ціни — кнопки в ряду сітки на одному рівні; рядок старої
-  ціни є завжди (`min-h-5`, без знижки — порожній), тож ціни в ряду теж на одній лінії.
 
 ## Кешування ← `src/lib/cache.ts`
 

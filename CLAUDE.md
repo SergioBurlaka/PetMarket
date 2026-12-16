@@ -64,12 +64,13 @@
 | Обране: список у браузері (`mps-favorites-v1`), сторінка `/favorites`, картки з сервера (`getFavoriteCards`, без кешу), тост «Повернути», серце з лічильником у шапці (`FavoritesButton`) | `.claude/rules/favorites.md` |
 | Склад: залишки, журнал `stockMovements` | `.claude/rules/inventory.md` |
 | Замовлення, нумерація; створення замовлення з сайту (`placeOrder`, `createOrder`), ціни лише з сервера, схема запиту, захист від спаму (пастка, токен форми) | `.claude/rules/orders.md` |
-| Оформлення на сайті: сторінка `/checkout`, подяка `/checkout/thanks`, сховище браузера (`mps-checkout-v1`, `mps-last-order`) | `.claude/rules/checkout.md` |
+| Оформлення на сайті: сторінка `/checkout`, подяка `/checkout/thanks`, шапка оформлення на телефоні (`CheckoutHeader`), сховище браузера (`mps-checkout-v1`, `mps-last-order`) | `.claude/rules/checkout.md` |
 | Сповіщення про замовлення в Telegram-групу (`src/lib/notify/`, `TELEGRAM_*`), логи без персональних даних (`logSafe`) | `.claude/rules/orders-notify.md` |
 | Спільні утиліти: телефон (`phone.ts`), ліміт запитів (`rateLimit`), IP клієнта (`clientIpFrom`, `TRUSTED_PROXY_HOPS`) | `.claude/rules/shared-lib.md` |
 | Нова Пошта: клієнт API (`NP_API_KEY`), підказки міст і пунктів, кеш `np:*`, проксі `/np/*`, combobox, ручні поля при збої | `.claude/rules/nova-poshta.md` |
 | Текстові сторінки (`/delivery`, `/about`, `/returns`, `/privacy`, `/terms`): колекція `pages`, дані продавця, `TextPage`, чернетки текстів для seed | `.claude/rules/text-pages.md` |
-| Головна, шапка й підвал, картка товару: дані з Payload, view-моделі, кеш і ревалідація | `.claude/rules/home-and-cache.md` |
+| Головна (і її мобільний порядок блоків, `ScrollStrip`), шапка й підвал: дані з Payload, view-моделі, кеш і ревалідація | `.claude/rules/home-and-cache.md` |
+| Компонент картки товару (`ProductCard`): кнопки за `action`, клікабельна картка, фокус, пороги ціни | `.claude/rules/product-card.md` |
 | Конфіг Payload, БД, міграції, seed, згенеровані файли | `.claude/rules/db-and-seed.md` |
 | Деплой: образ Docker (standalone), `docker-compose.prod.yml`, Caddy, міграції на старті, `/healthz`, `MEDIA_DIR`, скрипти `deploy/`, бекапи й відновлення, CI і GHCR; інструкція для людини — `docs/deploy.md` | `.claude/rules/deploy.md` |
 | Специфікації завдань | `docs/tasks/` (виконані — `docs/tasks/done/`) |

@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 
 import { BestSellers } from "@/components/BestSellers";
+import { AnimalChips } from "@/components/AnimalChips";
 import { CategorySidebar } from "@/components/CategorySidebar";
-import { Hero } from "@/components/Hero";
+import { Hero, QuickCategories } from "@/components/Hero";
 import { JsonLd } from "@/components/JsonLd";
 import { Benefits, Brands, Instagram, Stores } from "@/components/Sections";
 import { StaffEditTarget } from "@/components/staff/StaffContext";
@@ -35,11 +36,15 @@ export default async function Home() {
         ]}
       />
       <StaffEditTarget href={adminEditUrl("home")} label="налаштування головної" />
-      <div className="flex flex-col gap-6 lg:flex-row lg:items-stretch">
+      {/* Телефон (< 768px): чипи тварин → компактний банер → стрічка акцій → «Хіти» → плитки категорій;
+          від md — бокове меню тварин поруч з банером, плитки під банером */}
+      <div className="flex flex-col gap-4 md:gap-6 lg:flex-row lg:items-stretch">
+        <AnimalChips animals={animals} />
         <CategorySidebar animals={animals} />
         <Hero promos={promos} categories={categories} />
       </div>
       {hits.products.length > 0 && <BestSellers products={hits.products} filters={hits.filters} />}
+      <QuickCategories categories={categories} className="pt-4 md:hidden" />
       <Benefits />
       <Stores stores={stores} />
       <Brands brands={brands} />

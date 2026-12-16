@@ -72,9 +72,23 @@ export function CheckoutView(props: CheckoutViewProps) {
 
   const waiting = placed ? "Замовлення оформлено — відкриваємо підтвердження…" : empty ? "Кошик порожній — повертаємо до кошика…" : "Завантажуємо замовлення…";
 
+  const ready = isClient && !empty;
+
   return (
     <>
-      <h1 className="pb-6 pt-1 text-[32px] font-bold leading-tight sm:text-[40px]">Оформлення замовлення</h1>
+      {/* Телефон (< 768px): коротший заголовок і сума поруч — повний підсумок і «Підтвердити» лишаються внизу.
+          «замовлення» — sr-only, а не hidden: назва сторінки для читачів екрана та сама */}
+      <div className="flex items-baseline justify-between gap-3 pb-3.5 pt-4 md:pb-6 md:pt-1">
+        <h1 className="text-[26px] font-bold leading-tight md:text-[40px]">
+          Оформлення<span className="max-md:sr-only"> замовлення</span>
+        </h1>
+        {ready && (
+          <span className="shrink-0 text-[15px] font-semibold text-navy md:hidden">
+            <span className="sr-only">Сума: </span>
+            {formatPrice(cartSubtotalKopiyky(cart))}
+          </span>
+        )}
+      </div>
       {!isClient || empty ? (
         <p role="status" className="min-h-60 text-muted">
           {waiting}

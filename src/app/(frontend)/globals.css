@@ -86,6 +86,23 @@ body {
   }
 }
 
+/* Горизонтальні стрічки на мобільному (чипи тварин, акції, вкладки хітів): гортаються пальцем
+   чи Tab, смуга прокрутки не показується */
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Оформлення на телефоні: сторінка з CheckoutHeader (data-compact-header) ховає звичайну шапку
+   з верхньою смугою (data-site-header у Header) — без читання адреси сторінки на сервері */
+@media (width < 48rem) {
+  body:has([data-compact-header]) [data-site-header] {
+    display: none;
+  }
+}
+
 .stripes {
   background: repeating-linear-gradient(
     0deg,

@@ -11,7 +11,7 @@ paths:
 # Сторінка товару
 
 Поля товару (`variants`, `packAmount`/`packUnit`, `minGrams`/`stepGrams`) — `catalog.md`.
-Картка товару, шапка, кеш — `home-and-cache.md`. Крихти, `SITE_URL`, зарезервовані slug —
+Картка товару — `product-card.md`; шапка, кеш — `home-and-cache.md`. Крихти, `SITE_URL`, зарезервовані slug —
 `catalog-pages.md`. Кошик, `CartButton` — `cart.md`; обране, `FavoriteButton` — `favorites.md`. Оформлення, ціни з
 бази — `orders.md`. UI — `docs/design-system.md`.
 

@@ -10,8 +10,9 @@ export function CategorySidebar({ animals }: { animals: NavTile[] }) {
   // Тварини з CMS + статичні «Акції» й «Новинки»
   const items = [...animals, ...sidebarExtras.map((e) => ({ ...e, id: e.href }))];
 
+  // На телефоні (< 768px) замість цього меню — ряд чипів AnimalChips
   return (
-    <nav aria-label="Тварини" className="w-full rounded-3xl bg-mist p-3 lg:w-[280px] lg:shrink-0">
+    <nav aria-label="Тварини" className="w-full rounded-3xl bg-mist p-3 max-md:hidden lg:w-[280px] lg:shrink-0">
       <ul className="grid grid-cols-2 gap-1 sm:grid-cols-3 lg:grid-cols-1">
         {items.map((c) => (
           <li key={c.id}>
