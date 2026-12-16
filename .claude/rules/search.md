@@ -59,7 +59,9 @@ UI — `docs/design-system.md` (макет `#artboard-Search`).
   фільтри» прибирає фільтри й сортування, але не запит (`toSearchParams` пише `q` першим).
 - Нуль товарів **без фільтрів** → `emptyState` = `SearchNoResults` замість панелі фільтрів і сітки:
   поради, «Перейти в каталог», рожева плашка з телефоном (лише якщо телефон задано), плитки
-  швидких категорій (`CategoryTiles compact`). З фільтрами — звичайний порожній стан каталогу.
+  швидких категорій (`CategoryTiles compact`). Сусідня секція розтягує плашку по висоті: текст і
+  кнопка телефону — зверху одна під одною (`gap-4`, не `justify-between` / `mt-auto`), вільне
+  місце — знизу. З фільтрами — звичайний порожній стан каталогу.
 - SEO: title «Пошук: {queryTitle} | My Pets Shop», `robots` — `pageRobots({ index: false, follow: true })`
   (`seo.md`), `openGraph` — `pageOpenGraph` з тим самим title, без canonical.
 - `search` — у `RESERVED_TOP_LEVEL_SLUGS` (`catalog-pages.md`).
@@ -77,3 +79,5 @@ UI — `docs/design-system.md` (макет `#artboard-Search`).
   кнопка `type="search"` схована.
 - «Знайти» (`aria-label="Знайти"`) — ціль дотику 44px на всіх ширинах: < 640px — кругла рожева
   лупа, від `sm` — прозора кнопка з видимою «пігулкою» 36px «Знайти».
+- Кільце фокусу одне — на всій формі (`has-[:focus-visible]:outline-*`), коли фокус з клавіатури
+  на полі, «×» чи «Знайти»; власні кільця елементів сховані (`[&_:focus-visible]:outline-none`).

@@ -12,7 +12,7 @@ paths:
   - "scripts/actionlint.mjs"
   - "scripts/audit-*"
   - "scripts/staff-reset-2fa*.mjs"
-  - "src/instrumentation.ts"
+  - "src/instrumentation*.ts"
   - "src/app/healthz/**"
   - "src/collections/Media.ts"
   - "next.config.ts"
@@ -24,13 +24,14 @@ paths:
 Інструкція для людини (сервер з нуля, оновлення, відкат, відновлення, чек-лист запуску) —
 `docs/deploy.md`; перевірка образу локально — `README.md`. Тут — інваріанти для коду.
 
-## Міграції й БД ← `src/payload.config.ts`, `src/instrumentation.ts`
+## Міграції й БД ← `src/payload.config.ts`, `src/instrumentation.ts`, `src/instrumentation-node.ts`
 
 - `push: process.env.NODE_ENV !== "production"`: у dev схема синхронізується напряму, у продакшені
   push вимкнено. `prodMigrations: migrations` (з `src/migrations/index.ts`) — невиконані міграції
   Payload застосовує сам при ініціалізації. `npm run migrate` на сервері не потрібен.
-- `register()` в `src/instrumentation.ts` у продакшені (лише `NEXT_RUNTIME === "nodejs"`, не під час
-  `next build` — `NEXT_PHASE`) спершу перевіряє налаштування (`startupChecks`: `PAYLOAD_SECRET` ≥ 32,
+- `register()` в `src/instrumentation.ts` у продакшені (не під час `next build` — `NEXT_PHASE`) при
+  `NEXT_RUNTIME === "nodejs"` викликає `startProductionServer()` з `src/instrumentation-node.ts`
+  (окремий файл — Node-код не потрапляє в Edge-збірку). Той спершу перевіряє налаштування (`startupChecks`: `PAYLOAD_SECRET` ≥ 32,
   `SITE_URL` на `https://` — `staff-auth-security.md`), потім викликає `getPayload`: міграції йдуть до
   першого запиту. Помилка перевірок чи міграції → `process.exit(1)` явно (standalone Next інакше
   працює далі після «Failed to prepare server») — контейнер перезапускається по колу, причина в логах.

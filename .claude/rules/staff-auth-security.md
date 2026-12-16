@@ -6,7 +6,7 @@ paths:
   - "src/proxy.ts"
   - "src/lib/email/**"
   - "src/lib/startupChecks*.ts"
-  - "src/instrumentation.ts"
+  - "src/instrumentation*.ts"
   - "src/plugins/**"
   - "src/lib/staffTotpReset*.ts"
   - "scripts/staff-reset-2fa*.mjs"
@@ -135,14 +135,18 @@ paths:
   помилка. `SMTP_SECURE` `1`/`true` → TLS; порт за замовчуванням 465 (secure) / 587; `auth` — лише
   якщо задано `SMTP_USER` (Mailpit у dev — без логіна, `db-and-seed.md`).
 
-## Перевірки на старті ← `src/lib/startupChecks.ts`, `src/instrumentation.ts`
+## Перевірки на старті ← `src/lib/startupChecks.ts`, `src/instrumentation.ts`, `src/instrumentation-node.ts`
 
 - `startupChecks(env)` → `{ errors, warnings }`; у повідомленнях — лише назви змінних, без значень.
   Помилки: `PAYLOAD_SECRET` коротший за `MIN_PAYLOAD_SECRET_LENGTH` = 32; `SITE_URL` не починається
   з `https://`, якщо не `ALLOW_INSECURE_SITE_URL=1` (лише для локального прод-стеку, на сервері не
   ставити). Попередження: порожній `SMTP_HOST`.
-- `register()` в `instrumentation.ts` — лише `NEXT_RUNTIME === "nodejs"`, `NODE_ENV === "production"`
-  і не під час `next build` (`NEXT_PHASE`): перевірки (попередження — `console.warn("[startup] …")`),
-  далі `getPayload` (міграції, `deploy.md`). Будь-яка помилка → `console.error("[startup]", …)` і
+- `register()` в `instrumentation.ts` — лише `NODE_ENV === "production"` і не під час `next build`
+  (`NEXT_PHASE`); при `NEXT_RUNTIME === "nodejs"` динамічно імпортує `instrumentation-node.ts` і
+  викликає `startProductionServer()`. Node-код (`process.exit`, Payload) — лише в
+  `instrumentation-node.ts`: Next збирає `instrumentation.ts` ще й для Edge, а імпорт під перевіркою
+  `NEXT_RUNTIME` вирізається з Edge-збірки. `startProductionServer`: перевірки (попередження —
+  `console.warn("[startup] …")`), далі `getPayload` (міграції, `deploy.md`). Будь-яка помилка →
+  `console.error("[startup]", …)` і
   `process.exit(1)`: standalone-сервер Next після «Failed to prepare server» інакше далі приймає
   запити з помилкою на кожному; так контейнер перезапускається по колу з причиною в логах.
