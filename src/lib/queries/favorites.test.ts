@@ -5,6 +5,8 @@ const find = vi.fn();
 vi.mock("payload", () => ({ getPayload: async () => ({ find }) }));
 vi.mock("@payload-config", () => ({ default: {} }));
 vi.mock("@/lib/productView", () => ({ toProductCard: (doc: { id: number }) => ({ id: String(doc.id) }) }));
+// Дерево категорій (іконка заглушки фото) — з кешу, не окремим запитом до products
+vi.mock("./catalog", () => ({ getCategoryTree: async () => ({ byId: new Map(), children: new Map() }) }));
 
 const { findFavoriteCards } = await import("./favorites");
 const { PUBLISHED } = await import("./filters");
@@ -24,6 +26,7 @@ describe("findFavoriteCards", () => {
         overrideAccess: false,
       }),
     );
+    expect(find).toHaveBeenCalledTimes(1);
   });
 
   it("порожній список — без запиту", async () => {

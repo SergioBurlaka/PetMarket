@@ -71,18 +71,21 @@ type ProductsPage = { products: ProductCardView[]; total: number; totalPages: nu
 
 async function loadProductsPage(where: Where, sort: string[], page: number): Promise<ProductsPage> {
   const payload = await getPayload({ config });
-  const result = await payload.find({
-    collection: "products",
-    where,
-    sort,
-    page,
-    limit: CATALOG_PAGE_SIZE,
-    depth: 1,
-    select: PRODUCT_CARD_SELECT,
-    populate: PRODUCT_CARD_POPULATE,
-    ...AS_VISITOR,
-  });
-  return { products: result.docs.map(toProductCard), total: result.totalDocs, totalPages: result.totalPages };
+  const [result, tree] = await Promise.all([
+    payload.find({
+      collection: "products",
+      where,
+      sort,
+      page,
+      limit: CATALOG_PAGE_SIZE,
+      depth: 1,
+      select: PRODUCT_CARD_SELECT,
+      populate: PRODUCT_CARD_POPULATE,
+      ...AS_VISITOR,
+    }),
+    getCategoryTree(),
+  ]);
+  return { products: result.docs.map((p) => toProductCard(p, tree)), total: result.totalDocs, totalPages: result.totalPages };
 }
 
 /** Легкі рядки (лише id зв'язків) для лічильників фільтрів і пошуку категорій з товарами */
@@ -105,9 +108,9 @@ async function loadFacetRows(where: Where): Promise<FacetRow[]> {
 }
 
 // Картка показує бренд і тварин, а where фільтрує за brand.slug / animals.slug — тож зміни
-// брендів і тварин теж скидають ці записи
+// брендів і тварин теж скидають ці записи; іконка заглушки фото — з категорії (тег categories)
 const PRODUCT_TAGS = [TAGS.products, TAGS.brands, TAGS.animals];
-const cachedProductsPage = cached(loadProductsPage, PRODUCT_TAGS, "catalog:products");
+const cachedProductsPage = cached(loadProductsPage, [...PRODUCT_TAGS, TAGS.categories], "catalog:products");
 const cachedFacetRows = cached(loadFacetRows, PRODUCT_TAGS, "catalog:facets");
 
 /**

@@ -1,8 +1,11 @@
 // Що продається за кожним артикулом — за даними бази. Від браузера сервер бере лише sku й кількість;
 // назва, ціна, одиниця й правила ваги — звідси. Чисті функції без Payload (тестуються окремо).
 
+import type { IconName } from "@/components/Icon";
 import type { Product } from "@/payload-types";
 
+import type { CategoryTree } from "../catalog/categoryTree";
+import { placeholderIcon } from "../catalog/placeholderIcon";
 import { effectiveMinGrams } from "../productDerived";
 import { DEFAULT_STEP_GRAMS } from "../productPage";
 
@@ -18,6 +21,7 @@ export type OfferSource = Pick<
   variants?: { sku: string; label: string; priceKopiyky: number; stockQuantity: number }[] | null;
   brand?: Relation<{ name?: string | null }>;
   images?: Relation<{ sizes?: { thumbnail?: MediaSize; card?: MediaSize } | null }>[] | null;
+  category?: Relation<{ id: number }>;
 };
 
 /** Один артикул, який можна купити: фасування або товар без фасувань */
@@ -30,6 +34,8 @@ export type SkuOffer = {
   /** Назва фасування («2 кг»); null — товар без фасувань */
   packLabel: string | null;
   image: string | null;
+  /** Категорія товару — для іконки заглушки фото в кошику; null — без категорії */
+  categoryId: number | null;
   /** З фасуваннями — завжди поштучно */
   unit: "piece" | "kg";
   /** За штуку або за 1 кг */
@@ -64,6 +70,7 @@ export function offersFromProducts(products: OfferSource[]): Map<string, SkuOffe
       title: product.title,
       brand: populated(product.brand)?.name?.trim() || null,
       image: firstImage(product),
+      categoryId: typeof product.category === "number" ? product.category : (populated(product.category)?.id ?? null),
       minGrams: effectiveMinGrams(product.minGrams),
       stepGrams: product.stepGrams || DEFAULT_STEP_GRAMS,
     };
@@ -101,6 +108,8 @@ export type CartQuoteLine =
       brand: string | null;
       packLabel: string | null;
       image: string | null;
+      /** Іконка заглушки, коли фото нема (placeholderIcon) */
+      placeholderIcon: IconName;
       unit: "piece" | "kg";
       priceKopiyky: number;
       inStock: boolean;
@@ -110,7 +119,8 @@ export type CartQuoteLine =
   /** Артикула нема, товар не опублікований або фасування видалене */
   | { sku: string; status: "unavailable" };
 
-export function quoteLines(skus: string[], offers: Map<string, SkuOffer>): CartQuoteLine[] {
+/** tree — кешоване дерево категорій (getCategoryTree): з нього іконка заглушки фото */
+export function quoteLines(skus: string[], offers: Map<string, SkuOffer>, tree: CategoryTree): CartQuoteLine[] {
   return skus.map((sku) => {
     const offer = offers.get(sku);
     if (!offer) return { sku, status: "unavailable" };
@@ -124,6 +134,7 @@ export function quoteLines(skus: string[], offers: Map<string, SkuOffer>): CartQ
       brand: offer.brand,
       packLabel: offer.packLabel,
       image: offer.image,
+      placeholderIcon: placeholderIcon(tree, offer.categoryId),
       unit: offer.unit,
       priceKopiyky: offer.priceKopiyky,
       inStock: offerInStock(offer),

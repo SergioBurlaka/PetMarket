@@ -65,20 +65,23 @@ const getCategories = cached(
 const getHits = cached(
   async (): Promise<ProductCardView[]> => {
     const payload = await getPayload({ config });
-    const { docs } = await payload.find({
-      collection: "products",
-      where: HOME_HITS_WHERE,
-      sort: "-updatedAt",
-      limit: HOME_LIMITS.hits,
-      depth: 1,
-      select: PRODUCT_CARD_SELECT,
-      populate: PRODUCT_CARD_POPULATE,
-      ...AS_VISITOR,
-    });
-    return docs.map(toProductCard);
+    const [{ docs }, tree] = await Promise.all([
+      payload.find({
+        collection: "products",
+        where: HOME_HITS_WHERE,
+        sort: "-updatedAt",
+        limit: HOME_LIMITS.hits,
+        depth: 1,
+        select: PRODUCT_CARD_SELECT,
+        populate: PRODUCT_CARD_POPULATE,
+        ...AS_VISITOR,
+      }),
+      getCategoryTree(),
+    ]);
+    return docs.map((p) => toProductCard(p, tree));
   },
-  // Бренди й тварини теж у тегах: картка показує назву бренду, фільтр — тварин
-  [TAGS.products, TAGS.brands, TAGS.animals],
+  // Бренди й тварини теж у тегах: картка показує назву бренду, фільтр — тварин; категорії — іконку заглушки фото
+  [TAGS.products, TAGS.brands, TAGS.animals, TAGS.categories],
   "home:hits",
 );
 

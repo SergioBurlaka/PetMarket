@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { buildCategoryTree } from "./catalog/categoryTree";
 import { isInStock } from "./productDerived";
 import { type ProductCardSource, productBadge, productImage, productPrice, toProductCard } from "./productView";
 
@@ -104,27 +105,39 @@ describe("productImage", () => {
 });
 
 describe("toProductCard", () => {
+  const tree = buildCategoryTree([
+    { id: 1, name: "Корм", slug: "food", parent: null, order: 0, icon: "bowl" },
+    { id: 2, name: "Сухий", slug: "dry", parent: 1, order: 0, icon: "box" },
+  ]);
+  const toCard = (product: ProductCardSource) => toProductCard(product, tree);
+
   it("бренд — назва або null (без заглушок), посилання на товар, slug тварин", () => {
-    const card = toProductCard({ ...base, brand: { name: "Optimeal" }, animals: [{ slug: "cat" }, 3] });
+    const card = toCard({ ...base, brand: { name: "Optimeal" }, animals: [{ slug: "cat" }, 3] });
     expect(card.brand).toBe("Optimeal");
     expect(card.href).toBe("/product/korm-dlia-kotiv");
     expect(card.animals).toEqual(["cat"]);
-    expect(toProductCard({ ...base, brand: 5 }).brand).toBeNull();
+    expect(toCard({ ...base, brand: 5 }).brand).toBeNull();
+  });
+
+  it("іконка заглушки фото — категорії першого рівня (зв'язок числом чи документом), без категорії — лапка", () => {
+    expect(toCard({ ...base, category: 2 }).placeholderIcon).toBe("bowl");
+    expect(toCard({ ...base, category: { id: 2 } }).placeholderIcon).toBe("bowl");
+    expect(toCard(base).placeholderIcon).toBe("paw");
   });
 
   it("кошик з картки — лише поштучно без фасувань; інакше — на сторінку товару", () => {
-    expect(toProductCard(base).quickAdd).toEqual({ sku: "PM-1", slug: "korm-dlia-kotiv", priceKopiyky: 12950 });
-    expect(toProductCard({ ...base, unit: "kg" }).quickAdd).toBeNull();
+    expect(toCard(base).quickAdd).toEqual({ sku: "PM-1", slug: "korm-dlia-kotiv", priceKopiyky: 12950 });
+    expect(toCard({ ...base, unit: "kg" }).quickAdd).toBeNull();
     const variants = [{ label: "400 г", sku: "A-04", priceKopiyky: 32900, stockQuantity: 1 }];
-    expect(toProductCard({ ...base, variants }).quickAdd).toBeNull();
+    expect(toCard({ ...base, variants }).quickAdd).toBeNull();
   });
 
   it("дія кнопки: поштучно — add, на вагу — weight, фасування — packs (і на вагу з фасуваннями — packs)", () => {
     const variants = [{ label: "400 г", sku: "A-04", priceKopiyky: 32900, stockQuantity: 1 }];
-    expect(toProductCard(base).action).toBe("add");
-    expect(toProductCard({ ...base, unit: "kg" }).action).toBe("weight");
-    expect(toProductCard({ ...base, variants }).action).toBe("packs");
-    expect(toProductCard({ ...base, unit: "kg", variants }).action).toBe("packs");
-    expect(toProductCard({ ...base, variants: [] }).action).toBe("add");
+    expect(toCard(base).action).toBe("add");
+    expect(toCard({ ...base, unit: "kg" }).action).toBe("weight");
+    expect(toCard({ ...base, variants }).action).toBe("packs");
+    expect(toCard({ ...base, unit: "kg", variants }).action).toBe("packs");
+    expect(toCard({ ...base, variants: [] }).action).toBe("add");
   });
 });
