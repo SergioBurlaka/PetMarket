@@ -9,6 +9,7 @@ import { type HitFilter, hideOnThreeCols, toneAt, trimToFullRows } from "@/lib/h
 import type { ProductCardView } from "@/lib/productView";
 
 import { ProductCard } from "./ProductCard";
+import { ScrollStrip } from "./ScrollStrip";
 
 type BestSellersProps = { products: ProductCardView[]; filters: HitFilter[] };
 
@@ -30,10 +31,11 @@ export function BestSellers({ products, filters }: BestSellersProps) {
           Хіти продажів
         </h2>
         {filters.length > 1 && (
-          <div
+          <ScrollStrip
+            as="div"
             role="group"
             aria-label="Фільтр за твариною"
-            className="scrollbar-none -mx-4 flex gap-2 overflow-x-auto px-4 py-1 sm:-mx-6 sm:px-6 md:mx-0 md:flex-wrap md:overflow-visible md:p-0"
+            className="-mx-4 gap-2 px-4 sm:-mx-6 sm:px-6 md:mx-0 md:flex-wrap md:overflow-visible md:p-0"
           >
             {filters.map((f) => {
               const active = f.id === filter;
@@ -43,7 +45,8 @@ export function BestSellers({ products, filters }: BestSellersProps) {
                   type="button"
                   aria-pressed={active}
                   onClick={() => setFilter(f.id)}
-                  className={`h-10 shrink-0 whitespace-nowrap pointer-coarse:h-11 rounded-full px-4.5 text-sm transition ${
+                  // 44px — на телефоні (max-md) і на сенсорному екрані; 40px — на десктопі з мишею
+                  className={`h-10 shrink-0 whitespace-nowrap max-md:h-11 pointer-coarse:h-11 rounded-full px-4.5 text-sm transition ${
                     active ? "bg-navy font-semibold text-white" : "border border-line-strong bg-white font-medium text-navy hover:border-navy"
                   }`}
                 >
@@ -51,7 +54,7 @@ export function BestSellers({ products, filters }: BestSellersProps) {
                 </button>
               );
             })}
-          </div>
+          </ScrollStrip>
         )}
       </div>
 

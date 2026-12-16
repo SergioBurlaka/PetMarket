@@ -4,6 +4,7 @@ import type { NavTile } from "@/lib/queries/home";
 import type { SiteView } from "@/lib/queries/site";
 
 import { Icon, PawLogo, StarSolid } from "./Icon";
+import { ScrollStrip } from "./ScrollStrip";
 import { toneBg } from "./tones";
 
 type HeroProps = { promos: SiteView["promos"]; categories: NavTile[] };
@@ -104,11 +105,12 @@ function PromoStrip({ promos }: { promos: SiteView["promos"] }) {
         <h2 id="promos-strip" className="text-[22px] font-bold text-navy">
           Акції тижня
         </h2>
-        <Link href={PROMOS_HREF} className="text-[15px] font-semibold text-navy underline underline-offset-3">
+        {/* -m-3 p-3: зона натискання ~45×47 px, а текст на тому ж місці */}
+        <Link href={PROMOS_HREF} className="-m-3 p-3 text-[15px] font-semibold text-navy underline underline-offset-3">
           Усі<span className="sr-only"> акції</span>
         </Link>
       </div>
-      <ul className="scrollbar-none -mx-4 flex gap-2.5 overflow-x-auto px-4 py-1 sm:-mx-6 sm:px-6">
+      <ScrollStrip className="-mx-4 gap-2.5 px-4 sm:-mx-6 sm:px-6">
         {promos.map((p) => (
           <li key={p.label} className="shrink-0">
             {/* Ширина — за текстом (назва й бейдж в один рядок), не менше 210px */}
@@ -121,7 +123,7 @@ function PromoStrip({ promos }: { promos: SiteView["promos"] }) {
             </Link>
           </li>
         ))}
-      </ul>
+      </ScrollStrip>
     </section>
   );
 }

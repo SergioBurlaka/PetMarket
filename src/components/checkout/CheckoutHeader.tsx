@@ -19,11 +19,12 @@ export function CheckoutHeader({ back, phone }: CheckoutHeaderProps) {
   return (
     <header
       data-compact-header
-      className="grid grid-cols-[1fr_auto_1fr] items-center border-b border-line py-2.5 pl-2 pr-3 md:hidden"
+      className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 border-b border-line px-2 py-2.5 md:hidden"
     >
+      {/* nowrap і вузькі відступи: «На головну» на 360px вміщується в один рядок */}
       <Link
         href={back.href}
-        className="flex h-11 items-center gap-1 justify-self-start rounded-full pl-2 pr-3 text-[15px] font-semibold text-navy"
+        className="flex h-11 items-center gap-0.5 justify-self-start whitespace-nowrap rounded-full pl-1 pr-2 text-[15px] font-semibold text-navy"
       >
         <Icon name="chevron" size={20} strokeWidth={2} className="rotate-180" />
         {back.label}
