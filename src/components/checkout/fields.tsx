@@ -9,7 +9,7 @@ export const fieldId = (name: string) => `checkout-${name}`;
 export const messageId = (name: string) => `checkout-${name}-message`;
 
 const controlClass = (invalid: boolean) =>
-  `w-full rounded-2xl px-4 text-base font-normal text-ink outline-none transition placeholder:text-subtle focus-visible:border-navy focus-visible:ring-2 focus-visible:ring-navy/20 ${
+  `w-full rounded-2xl px-4 text-base font-normal text-ink transition placeholder:text-subtle focus-visible:border-navy ${
     invalid ? "border-2 border-coral-ink bg-error-soft" : "border border-line-strong bg-white"
   }`;
 

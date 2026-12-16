@@ -83,7 +83,7 @@ export function WeightInput({ rules, grams, onChange, label = "Вага", varian
                 commitText();
               }
             }}
-            className="w-16 border-b-2 border-line-strong bg-transparent text-center text-[17px] font-bold outline-none focus:border-navy"
+            className="w-16 border-b-2 border-line-strong bg-transparent text-center text-[17px] font-bold focus:border-navy"
           />
           <span className="text-[15px] font-semibold text-muted">г</span>
         </label>

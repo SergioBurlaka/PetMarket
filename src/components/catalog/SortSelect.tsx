@@ -17,7 +17,8 @@ export function SortSelect() {
       <label htmlFor={id} className="hidden sm:inline">
         Сортувати:
       </label>
-      <span className="relative flex h-[42px] items-center rounded-full border border-line-strong focus-within:border-navy">
+      {/* Кільце фокусу — на круглій обгортці, а не на самому select */}
+      <span className="relative flex h-[42px] items-center rounded-full border border-line-strong focus-within:border-navy has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-navy">
         <select
           id={id}
           aria-label="Сортування"

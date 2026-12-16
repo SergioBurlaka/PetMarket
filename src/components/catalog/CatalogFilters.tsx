@@ -210,7 +210,7 @@ function PriceRange({ from, to, onChange }: { from: number | null; to: number | 
         onChange={(e) => change(key, e.target.value)}
         onBlur={() => apply()}
         onKeyDown={(e) => e.key === "Enter" && apply()}
-        className="h-[42px] w-full min-w-0 rounded-xl border border-line-strong px-3 text-[15px] text-ink focus:border-navy focus:outline-none"
+        className="h-[42px] w-full min-w-0 rounded-xl border border-line-strong px-3 text-[15px] text-ink focus:border-navy"
       />
     </label>
   );
