@@ -44,7 +44,7 @@ export function ProductGallery({ images: all, title, badge, toneIndex, placehold
   };
 
   return (
-    <section aria-label="Фото товару" className="flex min-w-0 flex-col gap-4 lg:flex-row-reverse">
+    <section aria-label="Галерея товару" className="flex min-w-0 flex-col gap-4 lg:flex-row-reverse">
       <div
         // Фокус на фото потрібен лише для гортання стрілками, коли фото кілька
         tabIndex={hasMany ? 0 : undefined}
