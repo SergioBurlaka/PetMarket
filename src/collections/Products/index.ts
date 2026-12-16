@@ -81,7 +81,16 @@ export const Products: CollectionConfig = {
       type: "row",
       fields: [
         { name: "brand", type: "relationship", label: "Бренд", relationTo: "brands" },
-        { name: "category", type: "relationship", label: "Категорія", relationTo: "categories", required: true },
+        {
+          name: "category",
+          type: "relationship",
+          label: "Категорія",
+          relationTo: "categories",
+          required: true,
+          // Сайт бере з товару лише id категорії (назви, шлях, іконку — з кешованого дерева категорій).
+          // maxDepth 0: на depth 1 (заради фото) Payload не підставляє категорію окремим запитом
+          maxDepth: 0,
+        },
       ],
     },
     { name: "animals", type: "relationship", label: "Тварини", relationTo: "animals", hasMany: true },

@@ -57,8 +57,8 @@ export const getProductBySlug = cached(
       },
       populate: {
         brands: { name: true, slug: true },
-        // На depth 1 Payload однаково підтягує категорію й тварин — беремо мінімум полів; сторінці потрібні лише id
-        categories: { slug: true },
+        // На depth 1 Payload однаково підтягує тварин — беремо мінімум полів; сторінці потрібні лише id.
+        // Категорію не підставляє зовсім (maxDepth 0 у колекції)
         animals: { slug: true },
         media: { alt: true, sizes: { thumbnail: sizeFields, card: sizeFields, full: sizeFields } },
       },

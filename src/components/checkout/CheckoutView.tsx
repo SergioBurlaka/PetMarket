@@ -465,7 +465,14 @@ function CheckoutForm({ stores, formToken, items, onPlaced }: CheckoutFormProps)
         </div>
       </form>
 
-      <OrderSummaryPanel items={items} deliveryMethod={values.deliveryMethod} totalKopiyky={total} alerts={alerts} submit={submitButton} />
+      <OrderSummaryPanel
+        items={items}
+        placeholderIcons={quote.placeholderIcons}
+        deliveryMethod={values.deliveryMethod}
+        totalKopiyky={total}
+        alerts={alerts}
+        submit={submitButton}
+      />
     </div>
   );
 }

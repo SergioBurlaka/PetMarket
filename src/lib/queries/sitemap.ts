@@ -33,10 +33,9 @@ export const getSitemapData = cached(
         pagination: false,
         depth: 1,
         select: { slug: true, status: true, updatedAt: true, category: true, animals: true, images: true },
-        // depth 1 — заради фото; категорію й тварин Payload теж підтягує — беремо мінімум, потрібні лише id.
-        // filename потрібен, інакше Payload не збирає url розміру
+        // depth 1 — заради фото; тварин Payload теж підтягує — беремо мінімум, потрібні лише id
+        // (категорію — ні, maxDepth 0 у колекції). filename потрібен, інакше Payload не збирає url розміру
         populate: {
-          categories: { slug: true },
           animals: { slug: true },
           media: { sizes: { full: { url: true, filename: true }, card: { url: true, filename: true } } },
         },

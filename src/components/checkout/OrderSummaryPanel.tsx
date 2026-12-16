@@ -12,6 +12,7 @@ import { bindUnits, formatPrice } from "@/lib/format";
 import { toneAt } from "@/lib/homeView";
 import { formatWeight } from "@/lib/weight";
 
+import type { IconName } from "../Icon";
 import { ProductImage } from "../ProductImage";
 import { toneSoftBg } from "../tones";
 
@@ -21,6 +22,8 @@ const amountText = (item: CartItem) =>
 
 type OrderSummaryPanelProps = {
   items: CartItem[];
+  /** sku → іконка заглушки, коли фото нема (useCartQuote); ще нема — лапка */
+  placeholderIcons: ReadonlyMap<string, IconName>;
   deliveryMethod: keyof typeof deliveryOptions;
   totalKopiyky: number;
   /** Над підсумком: повідомлення про зміну цін, помилку відправки */
@@ -29,7 +32,7 @@ type OrderSummaryPanelProps = {
   submit: ReactNode;
 };
 
-export function OrderSummaryPanel({ items, deliveryMethod, totalKopiyky, alerts, submit }: OrderSummaryPanelProps) {
+export function OrderSummaryPanel({ items, placeholderIcons, deliveryMethod, totalKopiyky, alerts, submit }: OrderSummaryPanelProps) {
   const hasWeight = items.some((i) => i.unit === "kg");
   return (
     <aside aria-label="Ваше замовлення" className="flex w-full flex-[1_1_340px] flex-col gap-4 rounded-[28px] border border-line bg-mist p-6 sm:p-7 lg:sticky lg:top-6">
@@ -44,7 +47,12 @@ export function OrderSummaryPanel({ items, deliveryMethod, totalKopiyky, alerts,
         {items.map((item, i) => (
           <li key={item.sku} className="flex items-center gap-3 text-sm">
             <span className={`relative flex size-[52px] shrink-0 items-center justify-center overflow-hidden rounded-[14px] ${toneSoftBg[toneAt(i)]}`}>
-              {item.image && <ProductImage image={{ url: item.image, alt: "" }} sizes="52px" />}
+              <ProductImage
+                image={item.image ? { url: item.image, alt: "" } : null}
+                placeholderIcon={placeholderIcons.get(item.sku)}
+                sizes="52px"
+                variant="mini"
+              />
             </span>
             <span className="min-w-0 flex-1 text-ink-soft">
               {bindUnits(item.title)}
