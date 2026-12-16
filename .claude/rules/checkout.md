@@ -15,7 +15,12 @@ UI — `docs/design-system.md`.
 
 ## Сторінка `/checkout` ← `src/app/(frontend)/checkout/page.tsx`, `src/components/checkout/`
 
-- Сервер: `await connection()`, магазини — `getStores()`, токен форми; `noindex, nofollow`.
+- Сервер: `await connection()`, магазини — `getStores()` і телефон — `getSite()` (паралельно), токен
+  форми; `noindex, nofollow`. Хлібні крихти < 768 px сховані (`max-md:hidden`): їх заміняє «← Кошик»
+  у `CheckoutHeader` (рішення користувача).
+- Заголовок (`CheckoutView`): «Оформлення замовлення»; < 768 «замовлення» — `max-md:sr-only` (назва
+  для читачів екрана та сама), а поруч — сума кошика (`cartSubtotalKopiyky`, після гідратації й не
+  для порожнього кошика). Повний підсумок і кнопка — як на десктопі, внизу.
 - `CheckoutView` (клієнтський): до гідратації — заглушка; порожній кошик → `router.replace("/cart")`
   (крім щойно оформленого). Кроки: Контакти → Як отримати → Коментар; праворуч `OrderSummaryPanel`
   (позиції, «Змінити» → `/cart`, доставка з `deliveryOptions`, «Разом», кнопка).
@@ -42,9 +47,18 @@ UI — `docs/design-system.md`.
   `sr-only`-підказкою «(відкриється в новій вкладці)». Тексти — `consent*`, `newTabHint`.
 - Тексти — `checkoutTexts`, `deliveryOptions` у `src/config/checkout.ts`.
 
+## Шапка оформлення на телефоні ← `src/components/checkout/CheckoutHeader.tsx`
+
+- `/checkout` і `/checkout/thanks` < 768 px (`md:hidden`): `<header data-compact-header>` замість
+  звичайної шапки — `[data-site-header]` ховає правило в `globals.css` (`@media (width < 48rem)`,
+  `body:has(...)`), без читання адреси на сервері. Смужка персоналу й підвал лишаються.
+- Сітка `1fr · auto · 1fr` (логотип по центру екрана): ліворуч `back` — «Кошик» → `/cart` на
+  `/checkout`, «На головну» → `/` на подяці; посередині лапка + «MY PETS» → `/`; праворуч кнопка
+  44 px `tel:` (`aria-label` «Зателефонувати в магазин», `site.phone`), без телефону — порожня клітинка.
+
 ## Сторінка подяки `/checkout/thanks` ← `src/components/checkout/ThanksView.tsx`
 
-- Сервер замовлення не читає (лише телефон магазину з `getSite`). Номер, маскований телефон і
+- Сервер замовлення не читає (лише телефон магазину з `getSite`, і для `CheckoutHeader`). Номер, маскований телефон і
   доставка — лише з sessionStorage `mps-last-order` цієї вкладки (`readLastOrder`); нема чи
   зіпсоване — загальний текст без номера. Пункт НП — `npPoint` («у відділення №12, Запоріжжя»),
   ручне введення — `npWarehouse` як ввів покупець. Замовлення за номером сервер не віддає: номери

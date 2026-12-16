@@ -13,7 +13,7 @@ paths:
 # Сторінки каталогу: маршрути, фільтри, фасети, SEO
 
 Колекції й похідні поля товару (`minPriceKopiyky`, `inStock`, `hasDiscount`, `sortWeight`) —
-`catalog.md`. Кеш, шапка/підвал, картка товару — `home-and-cache.md`. UI — `docs/design-system.md`.
+`catalog.md`. Кеш, шапка/підвал — `home-and-cache.md`; картка товару — `product-card.md`. UI — `docs/design-system.md`.
 
 ## Маршрути
 

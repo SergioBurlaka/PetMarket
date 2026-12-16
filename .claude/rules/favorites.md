@@ -12,7 +12,7 @@ paths:
 # Обране
 
 Сховище браузера (`createLocalStore`, ключ `mps-favorites-v1`) — `cart.md`. Картка товару —
-`home-and-cache.md`. Ліміт запитів і IP — `shared-lib.md`. UI — `docs/design-system.md`.
+`product-card.md`. Ліміт запитів і IP — `shared-lib.md`. UI — `docs/design-system.md`.
 
 ## Список у браузері ← `src/lib/favorites/favorites.ts` (логіка), `src/lib/favorites/store.ts` (стан)
 
