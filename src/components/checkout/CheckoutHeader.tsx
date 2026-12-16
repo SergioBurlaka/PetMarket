@@ -13,10 +13,18 @@ type CheckoutHeaderProps = {
 // Спрощена шапка оформлення на телефоні (< 768px): лише повернення, логотип і дзвінок — щоб форма
 // починалась у першому екрані. data-compact-header ховає звичайну шапку з верхньою смугою
 // (правило в globals.css); смужка персоналу й підвал лишаються. Від md — звичайна шапка.
+// <header> — орієнтир шапки для читачів екрана (звичайна в цей час display:none).
+// Сітка 1fr · auto · 1fr: логотип посередині екрана, хоч би якої ширини було посилання ліворуч.
 export function CheckoutHeader({ back, phone }: CheckoutHeaderProps) {
   return (
-    <div data-compact-header className="flex items-center justify-between border-b border-line py-2.5 pl-2 pr-3 md:hidden">
-      <Link href={back.href} className="flex h-11 items-center gap-1 rounded-full pl-2 pr-3 text-[15px] font-semibold text-navy">
+    <header
+      data-compact-header
+      className="grid grid-cols-[1fr_auto_1fr] items-center border-b border-line py-2.5 pl-2 pr-3 md:hidden"
+    >
+      <Link
+        href={back.href}
+        className="flex h-11 items-center gap-1 justify-self-start rounded-full pl-2 pr-3 text-[15px] font-semibold text-navy"
+      >
         <Icon name="chevron" size={20} strokeWidth={2} className="rotate-180" />
         {back.label}
       </Link>
@@ -30,14 +38,14 @@ export function CheckoutHeader({ back, phone }: CheckoutHeaderProps) {
         <a
           href={phone.href}
           aria-label="Зателефонувати в магазин"
-          className="flex size-11 items-center justify-center rounded-full bg-lavender text-navy hover:bg-lavender-line"
+          className="flex size-11 items-center justify-center justify-self-end rounded-full bg-lavender text-navy hover:bg-lavender-line"
         >
           <Icon name="phone" size={20} />
         </a>
       ) : (
-        // Без телефону в налаштуваннях — порожнє місце тієї ж ширини: логотип лишається по центру
-        <span className="size-11" aria-hidden="true" />
+        // Без телефону в налаштуваннях третя колонка порожня — сітка все одно тримає логотип по центру
+        <span aria-hidden="true" />
       )}
-    </div>
+    </header>
   );
 }

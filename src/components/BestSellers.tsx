@@ -33,7 +33,7 @@ export function BestSellers({ products, filters }: BestSellersProps) {
           <div
             role="group"
             aria-label="Фільтр за твариною"
-            className="scrollbar-none -mx-4 flex gap-2 overflow-x-auto px-4 py-1 md:mx-0 md:flex-wrap md:overflow-visible md:p-0"
+            className="scrollbar-none -mx-4 flex gap-2 overflow-x-auto px-4 py-1 sm:-mx-6 sm:px-6 md:mx-0 md:flex-wrap md:overflow-visible md:p-0"
           >
             {filters.map((f) => {
               const active = f.id === filter;

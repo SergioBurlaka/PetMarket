@@ -108,7 +108,7 @@ function PromoStrip({ promos }: { promos: SiteView["promos"] }) {
           Усі<span className="sr-only"> акції</span>
         </Link>
       </div>
-      <ul className="scrollbar-none -mx-4 flex gap-2.5 overflow-x-auto px-4 py-1">
+      <ul className="scrollbar-none -mx-4 flex gap-2.5 overflow-x-auto px-4 py-1 sm:-mx-6 sm:px-6">
         {promos.map((p) => (
           <li key={p.label} className="shrink-0">
             {/* Ширина — за текстом (назва й бейдж в один рядок), не менше 210px */}
