@@ -22,13 +22,19 @@ export function BestSellers({ products, filters }: BestSellersProps) {
   const visible = trimToFullRows(filtered, HITS_PER_ROW);
 
   return (
-    <section aria-labelledby="hits" className="pb-6 pt-16">
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-        <h2 id="hits" className="text-4xl font-bold tracking-tight">
+    // Телефон (< 768px): блок одразу під стрічкою акцій — менший відступ і заголовок, вкладки — один ряд,
+    // що гортається вбік (до краю екрана, як чипи тварин), а не два ряди
+    <section aria-labelledby="hits" className="pb-6 pt-7 md:pt-16">
+      <div className="mb-3 flex flex-col gap-3 md:mb-6 md:flex-row md:flex-wrap md:items-end md:justify-between md:gap-4">
+        <h2 id="hits" className="text-[26px] font-bold tracking-tight md:text-4xl">
           Хіти продажів
         </h2>
         {filters.length > 1 && (
-          <div role="group" aria-label="Фільтр за твариною" className="flex flex-wrap gap-2">
+          <div
+            role="group"
+            aria-label="Фільтр за твариною"
+            className="scrollbar-none -mx-4 flex gap-2 overflow-x-auto px-4 py-1 md:mx-0 md:flex-wrap md:overflow-visible md:p-0"
+          >
             {filters.map((f) => {
               const active = f.id === filter;
               return (
@@ -37,7 +43,7 @@ export function BestSellers({ products, filters }: BestSellersProps) {
                   type="button"
                   aria-pressed={active}
                   onClick={() => setFilter(f.id)}
-                  className={`h-10 pointer-coarse:h-11 rounded-full px-4.5 text-sm transition ${
+                  className={`h-10 shrink-0 whitespace-nowrap pointer-coarse:h-11 rounded-full px-4.5 text-sm transition ${
                     active ? "bg-navy font-semibold text-white" : "border border-line-strong bg-white font-medium text-navy hover:border-navy"
                   }`}
                 >
