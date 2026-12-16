@@ -321,7 +321,6 @@ function CheckoutForm({ stores, formToken, items, onPlaced }: CheckoutFormProps)
               value={values.name}
               error={errors.name}
               autoComplete="name"
-              placeholder="Олена Коваль"
               maxLength={NAME_MAX + 20}
               onChange={(e) => update({ name: e.target.value })}
             />

@@ -69,9 +69,14 @@ export function Brands({ brands }: { brands: BrandView[] }) {
       <h2 id="brands" className="mb-5 text-[28px] font-bold">
         Бренди в наших магазинах
       </h2>
-      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+      {/* Не grid, а flex по центру: неповний ряд (≤ 6 брендів на десктопі) не лишає порожнечі праворуч.
+          Ширина плитки — як колонка сітки: 2 → 3 → 6 у ряд з проміжком 12px */}
+      <ul className="flex flex-wrap justify-center gap-3">
         {brands.map((b) => (
-          <li key={b.id}>
+          <li
+            key={b.id}
+            className="w-[calc((100%-0.75rem)/2)] sm:w-[calc((100%-1.5rem)/3)] lg:w-[calc((100%-3.75rem)/6)]"
+          >
             <Link
               href={b.href}
               className="flex h-[88px] items-center justify-center rounded-[20px] border border-line bg-mist px-4 text-base font-semibold text-ink-soft hover:border-navy hover:text-navy"
