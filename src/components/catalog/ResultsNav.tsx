@@ -43,13 +43,17 @@ export function ActiveFilters({ animals, brands }: { animals: FacetOption[]; bra
       <span className="hidden text-sm text-muted sm:inline">Обрано:</span>
       <ul className="flex flex-wrap gap-2">
         {chips.map(({ label, without }) => (
-          <li key={label} className="flex h-[34px] items-center gap-1.5 rounded-full bg-lavender pl-3.5 pr-1 text-sm font-semibold text-navy">
+          <li
+            key={label}
+            className="flex h-[34px] items-center gap-1.5 rounded-full bg-lavender pl-3.5 pr-1 text-sm font-semibold text-navy pointer-coarse:h-11"
+          >
             {label}
+            {/* На сенсорному екрані кружок лишається 26px, а зона дотику — 44×44 (невидимий ::before) */}
             <button
               type="button"
               onClick={() => update(without)}
               aria-label={`Прибрати фільтр «${label}»`}
-              className="flex size-[26px] items-center justify-center rounded-full hover:bg-lavender-line"
+              className="relative flex size-[26px] items-center justify-center rounded-full hover:bg-lavender-line pointer-coarse:before:absolute pointer-coarse:before:-inset-[9px] pointer-coarse:before:content-['']"
             >
               <Icon name="close" size={14} strokeWidth={2} />
             </button>

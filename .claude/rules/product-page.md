@@ -105,7 +105,8 @@ paths:
   `normalizeGrams`, підказка «Округлили до …» в `aria-live`), −/+ на `stepGrams`; `variant`
   `page` — «мін. … · крок … г» праворуч, `compact` (кошик) — «крок … г» під полем.
 - `ProductGallery`: до 6 фото, тон фону — за id товару; ←/→ на головному фото гортають;
-  мініатюри — кнопки з `aria-current`. Фото — спільний `ProductImage` (`inset="page"`).
+  мініатюри — кнопки з `aria-current`. Фото — спільний `ProductImage` (`inset="page"`). Бейдж на
+  фото — крім `weight`: «На вагу» вже є біля ціни (`BuyBox`).
 - `ProductTabs` — WAI-ARIA Tabs (←/→, Home/End); усі панелі в HTML з сервера, неактивні `hidden`.
   Ряд вкладок — `overflow-x-auto` (на вузькому екрані прокручується); сіра лінія під ним — внутрішня
   тінь `inset 0 -1px 0 var(--color-line)`, не `border-b` + `-mb-px` у вкладок: від'ємний відступ давав

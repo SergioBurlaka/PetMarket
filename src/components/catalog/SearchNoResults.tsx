@@ -50,7 +50,9 @@ export function SearchNoResults({ query, phone, categories }: SearchNoResultsPro
         {phone && (
           <aside
             aria-label="Допомога"
-            className="flex flex-[1_1_300px] flex-col justify-between gap-3 rounded-[22px] bg-pink p-5 sm:rounded-[28px] sm:p-8"
+            // Сусідня секція розтягує плашку: текст і кнопка — зверху, вільне місце лишається знизу
+            // (не justify-between і не mt-auto — інакше між текстом і кнопкою порожнеча)
+            className="flex flex-[1_1_300px] flex-col gap-4 rounded-[22px] bg-pink p-5 sm:rounded-[28px] sm:p-8"
           >
             <div className="flex flex-col gap-2">
               <h2 className="text-[17px] font-bold text-navy sm:text-xl">Не знайшли потрібне?</h2>

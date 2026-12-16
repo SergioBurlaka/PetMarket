@@ -45,7 +45,7 @@ export function Hero({ promos, categories }: HeroProps) {
         </section>
 
         {promos.length > 0 && (
-          <section aria-label="Акції тижня" className="flex flex-[1_1_260px] flex-col justify-between gap-4 rounded-[28px] bg-lavender px-7 py-8">
+          <section aria-label="Акції тижня" className="flex flex-[1_1_260px] flex-col gap-5 rounded-[28px] bg-lavender px-7 py-8">
             <div className="flex flex-col gap-3">
               <h2 className="text-[28px] font-bold leading-tight text-navy">Акції тижня</h2>
               <p className="leading-normal text-ink-soft">Діють і на сайті, і в магазинах.</p>
@@ -66,7 +66,8 @@ export function Hero({ promos, categories }: HeroProps) {
                 </li>
               ))}
             </ul>
-            <Link href="/catalog?badge=promo" className="flex h-[50px] items-center justify-center gap-2 rounded-full bg-navy font-semibold text-white hover:bg-navy/90">
+            {/* Сусідній блок розтягує картку: вміст — зверху, донизу притиснута лише кнопка */}
+            <Link href="/catalog?badge=promo" className="mt-auto flex h-[50px] items-center justify-center gap-2 rounded-full bg-navy font-semibold text-white hover:bg-navy/90">
               Усі акції
               <Icon name="arrow" size={16} strokeWidth={2} />
             </Link>

@@ -17,13 +17,14 @@ export function SortSelect() {
       <label htmlFor={id} className="hidden sm:inline">
         Сортувати:
       </label>
-      <span className="relative flex h-[42px] items-center rounded-full border border-line-strong focus-within:border-navy">
+      {/* Кільце фокусу — на круглій обгортці, а не на самому select */}
+      <span className="relative flex h-[42px] items-center rounded-full border border-line-strong focus-within:border-navy has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-navy">
         <select
           id={id}
           aria-label="Сортування"
           value={filters.sort}
           onChange={(e) => update({ sort: e.target.value as CatalogSort })}
-          className="h-full cursor-pointer appearance-none rounded-full bg-transparent pl-4 pr-9 text-sm font-semibold text-navy outline-none"
+          className="h-full cursor-pointer appearance-none rounded-full bg-transparent pl-4 pr-9 text-sm font-semibold text-navy outline-none max-md:text-base"
         >
           {SORTS.map((sort) => (
             <option key={sort} value={sort}>

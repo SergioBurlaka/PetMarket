@@ -89,6 +89,8 @@ describe("productBadge", () => {
     expect(productBadge({ ...base, unit: "kg" })).toEqual({ kind: "weight", label: "На вагу" });
     expect(productBadge({ ...base, unit: "kg", badges: ["hit"] })?.kind).toBe("hit");
     expect(productBadge(base)).toBeNull();
+    const variants = [{ label: "400 г", sku: "A-04", priceKopiyky: 32900, stockQuantity: 1 }];
+    expect(productBadge({ ...base, unit: "kg", variants })).toBeNull();
   });
 });
 
@@ -115,5 +117,14 @@ describe("toProductCard", () => {
     expect(toProductCard({ ...base, unit: "kg" }).quickAdd).toBeNull();
     const variants = [{ label: "400 г", sku: "A-04", priceKopiyky: 32900, stockQuantity: 1 }];
     expect(toProductCard({ ...base, variants }).quickAdd).toBeNull();
+  });
+
+  it("дія кнопки: поштучно — add, на вагу — weight, фасування — packs (і на вагу з фасуваннями — packs)", () => {
+    const variants = [{ label: "400 г", sku: "A-04", priceKopiyky: 32900, stockQuantity: 1 }];
+    expect(toProductCard(base).action).toBe("add");
+    expect(toProductCard({ ...base, unit: "kg" }).action).toBe("weight");
+    expect(toProductCard({ ...base, variants }).action).toBe("packs");
+    expect(toProductCard({ ...base, unit: "kg", variants }).action).toBe("packs");
+    expect(toProductCard({ ...base, variants: [] }).action).toBe("add");
   });
 });

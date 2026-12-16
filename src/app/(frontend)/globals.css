@@ -63,6 +63,29 @@ body {
   font-family: var(--font-sans);
 }
 
+/* Фокус з клавіатури — однакове кільце на всьому сайті (мишею не показується: лише :focus-visible).
+   У base-шарі: компонент може задати своє кільце утилітами (напр. рамка картки товару, поле пошуку).
+   Кільце лежить з відступом на фоні навколо елемента, тож колір — під фон, а не під сам елемент:
+   темно-синя кнопка на світлому — navy-кільце; усередині темно-синіх блоків (підвал, тости, смужка
+   персоналу) navy не видно — рожеве. Рожеве на світлому фоні (≈1,4:1) не видно — рішення користувача.
+   Колір кільця заданий і без фокусу: інакше утиліта `transition` (анімує й outline-color) веде кільце
+   від currentColor — на navy-кнопці перші ~150 мс воно біле й на світлому фоні не видне. */
+@layer base {
+  * {
+    outline-color: var(--color-navy);
+  }
+  .bg-navy * {
+    outline-color: var(--color-pink);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-navy);
+    outline-offset: 2px;
+  }
+  .bg-navy :focus-visible {
+    outline-color: var(--color-pink);
+  }
+}
+
 .stripes {
   background: repeating-linear-gradient(
     0deg,

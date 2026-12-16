@@ -46,7 +46,8 @@ function SearchForm({ initialQuery }: { initialQuery: string }) {
       role="search"
       action="/search"
       onSubmit={onSubmit}
-      className="flex h-12 min-w-0 items-center gap-1 rounded-full border border-lavender bg-mist-strong pl-4 pr-0.5 focus-within:border-navy sm:gap-2.5 sm:pl-5 sm:pr-2"
+      // Кільце фокусу — одне, на всій формі (поле, «×» чи «Знайти»): власні кільця елементів сховані
+      className="flex h-12 min-w-0 items-center gap-1 rounded-full border border-lavender bg-mist-strong pl-4 pr-0.5 focus-within:border-navy has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-navy sm:gap-2.5 sm:pl-5 sm:pr-2 [&_:focus-visible]:outline-none"
     >
       <label htmlFor="q" className="sr-only">
         Пошук товарів

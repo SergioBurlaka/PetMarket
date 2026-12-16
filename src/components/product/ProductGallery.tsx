@@ -57,7 +57,8 @@ export function ProductGallery({ images: all, title, badge, toneIndex }: Product
           priority
           inset="page"
         />
-        {badge && (
+        {/* «На вагу» вже є біля ціни (BuyBox) — на фото не дублюємо */}
+        {badge && badge.kind !== "weight" && (
           <span className={`absolute left-5 top-5 rounded-full px-3.5 py-1.5 text-[13px] font-bold ${badgeClass[badge.kind]}`}>
             {badge.label}
           </span>

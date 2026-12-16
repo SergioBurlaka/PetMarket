@@ -98,7 +98,8 @@ function CatalogHeading({ title, total }: { title: React.ReactNode; total: numbe
   return (
     <div className="flex flex-wrap items-baseline gap-x-3.5 gap-y-1 pb-6 pt-1">
       <h1 className="text-[32px] font-bold tracking-[-0.5px] [overflow-wrap:anywhere] sm:text-[40px]">{title}</h1>
-      <span className="text-base text-subtle">{productsCount(total)}</span>
+      {/* «0 товарів» нічого не додає до порожнього стану під заголовком */}
+      {total > 0 && <span className="text-base text-subtle">{productsCount(total)}</span>}
     </div>
   );
 }

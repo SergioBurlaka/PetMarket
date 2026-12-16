@@ -49,7 +49,7 @@ export function CatalogFilters({ brands, animals, resetHref }: CatalogFiltersPro
                   type="button"
                   aria-pressed={active}
                   onClick={() => update({ animals: toggle(filters.animals, a.slug) })}
-                  className={`h-[38px] rounded-full px-3.5 text-sm font-semibold transition ${
+                  className={`h-[38px] rounded-full px-3.5 text-sm font-semibold transition pointer-coarse:h-11 ${
                     active ? "bg-navy text-white" : "border border-line-strong bg-white text-navy hover:border-navy"
                   }`}
                 >
@@ -77,7 +77,7 @@ export function CatalogFilters({ brands, animals, resetHref }: CatalogFiltersPro
                 type="button"
                 aria-pressed={active}
                 onClick={() => update({ unit: active ? null : unit })}
-                className={`h-[38px] rounded-full px-3.5 text-sm font-semibold transition ${
+                className={`h-[38px] rounded-full px-3.5 text-sm font-semibold transition pointer-coarse:h-11 ${
                   active ? "bg-navy text-white" : "border border-line-strong bg-white text-navy hover:border-navy"
                 }`}
               >
@@ -210,7 +210,7 @@ function PriceRange({ from, to, onChange }: { from: number | null; to: number | 
         onChange={(e) => change(key, e.target.value)}
         onBlur={() => apply()}
         onKeyDown={(e) => e.key === "Enter" && apply()}
-        className="h-[42px] w-full min-w-0 rounded-xl border border-line-strong px-3 text-[15px] text-ink focus:border-navy focus:outline-none"
+        className="h-[42px] w-full min-w-0 rounded-xl border border-line-strong px-3 text-[15px] text-ink focus:border-navy max-md:text-base"
       />
     </label>
   );
