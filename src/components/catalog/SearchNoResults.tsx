@@ -50,7 +50,8 @@ export function SearchNoResults({ query, phone, categories }: SearchNoResultsPro
         {phone && (
           <aside
             aria-label="Допомога"
-            // Сусідня секція розтягує плашку: текст — зверху, донизу притиснута лише кнопка
+            // Сусідня секція розтягує плашку: текст і кнопка — зверху, вільне місце лишається знизу
+            // (не justify-between і не mt-auto — інакше між текстом і кнопкою порожнеча)
             className="flex flex-[1_1_300px] flex-col gap-4 rounded-[22px] bg-pink p-5 sm:rounded-[28px] sm:p-8"
           >
             <div className="flex flex-col gap-2">
@@ -59,7 +60,7 @@ export function SearchNoResults({ query, phone, categories }: SearchNoResultsPro
             </div>
             <a
               href={phone.href}
-              className="mt-auto flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-navy px-5 font-semibold text-white hover:bg-navy/90 sm:self-start"
+              className="flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-navy px-5 font-semibold text-white hover:bg-navy/90 sm:self-start"
             >
               <Icon name="phone" size={18} />
               {phone.label}
