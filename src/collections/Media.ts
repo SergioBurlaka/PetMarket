@@ -16,8 +16,8 @@ export const Media: CollectionConfig = {
     update: isStaff,
     delete: isStaff,
   },
-  // Фото й логотипи потрапляють у кешовані картки товарів і плитки брендів
-  hooks: revalidateCollection([TAGS.products, TAGS.brands]),
+  // Фото й логотипи потрапляють у кешовані картки товарів, плитки брендів, картки магазинів і банер
+  hooks: revalidateCollection([TAGS.products, TAGS.brands, TAGS.stores, TAGS.siteSettings]),
   upload: {
     // Тека файлів: MEDIA_DIR або «media» відносно робочої теки (корінь проєкту; у контейнері —
     // /app/media, там змонтовано volume, щоб фото пережили оновлення образу)

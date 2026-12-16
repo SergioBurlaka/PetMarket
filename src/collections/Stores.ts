@@ -26,6 +26,14 @@ export const Stores: CollectionConfig = {
         { name: "lng", type: "number", label: "Довгота" },
       ],
     },
+    {
+      // Без фото картка магазину на сайті показує іконку-мітку замість блоку фото
+      name: "photo",
+      type: "upload",
+      label: "Фото магазину",
+      relationTo: "media",
+      admin: { description: "Необов'язково. Без фото на сайті — лише адреса, графік і «Прокласти маршрут»." },
+    },
     { name: "order", type: "number", label: "Порядок", defaultValue: 0 },
   ],
 };

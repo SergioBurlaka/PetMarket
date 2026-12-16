@@ -8,6 +8,7 @@ import * as migration_20261203_105213_orders_telegram_notification from './20261
 import * as migration_20261203_120349_pages_and_seller from './20261203_120349_pages_and_seller';
 import * as migration_20261203_184249_min_grams_default_50 from './20261203_184249_min_grams_default_50';
 import * as migration_20261215_210925_staff_totp from './20261215_210925_staff_totp';
+import * as migration_20261216_201610_hero_image_store_photo from './20261216_201610_hero_image_store_photo';
 
 export const migrations = [
   {
@@ -58,6 +59,11 @@ export const migrations = [
   {
     up: migration_20261215_210925_staff_totp.up,
     down: migration_20261215_210925_staff_totp.down,
-    name: '20261215_210925_staff_totp'
+    name: '20261215_210925_staff_totp',
+  },
+  {
+    up: migration_20261216_201610_hero_image_store_photo.up,
+    down: migration_20261216_201610_hero_image_store_photo.down,
+    name: '20261216_201610_hero_image_store_photo'
   },
 ];

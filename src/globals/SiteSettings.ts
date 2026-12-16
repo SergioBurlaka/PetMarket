@@ -16,6 +16,14 @@ export const SiteSettings: GlobalConfig = {
     { name: "topBarText", type: "text", label: "Текст верхньої смуги" },
     { name: "instagramUrl", type: "text", label: "Instagram" },
     {
+      // Без фото права половина банера — пудровий фон з лапками (Hero)
+      name: "heroImage",
+      type: "upload",
+      label: "Фото банера на головній",
+      relationTo: "media",
+      admin: { description: "Необов'язково. Права половина банера на планшеті й десктопі; на телефоні не показується." },
+    },
+    {
       // Реквізити для публічної оферти, політики конфіденційності й підвалу (src/lib/pages.ts).
       // Порожнє поле — рядок на сайті не показується; заглушок не підставляємо
       type: "collapsible",

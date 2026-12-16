@@ -431,6 +431,10 @@ export interface Store {
   phone?: string | null;
   lat?: number | null;
   lng?: number | null;
+  /**
+   * Необов'язково. Без фото на сайті — лише адреса, графік і «Прокласти маршрут».
+   */
+  photo?: (number | null) | Media;
   order?: number | null;
   updatedAt: string;
   createdAt: string;
@@ -859,6 +863,7 @@ export interface StoresSelect<T extends boolean = true> {
   phone?: T;
   lat?: T;
   lng?: T;
+  photo?: T;
   order?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -962,6 +967,10 @@ export interface SiteSetting {
   topBarText?: string | null;
   instagramUrl?: string | null;
   /**
+   * Необов'язково. Права половина банера на планшеті й десктопі; на телефоні не показується.
+   */
+  heroImage?: (number | null) | Media;
+  /**
    * Напр. «ФОП Іваненко Іван Іванович».
    */
   sellerName?: string | null;
@@ -990,6 +999,7 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   phone?: T;
   topBarText?: T;
   instagramUrl?: T;
+  heroImage?: T;
   sellerName?: T;
   sellerTaxId?: T;
   sellerAddress?: T;
