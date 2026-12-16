@@ -23,7 +23,7 @@ export default async function Home() {
   // Динамічний рендер: сторінка не пре-рендериться на build (тож build не ходить у БД),
   // а дані на запиті беруться з кешу (src/lib/cache.ts), який скидають хуки Payload
   await connection();
-  const { promos, instagram, phone, animals, categories, hits, stores, brands } = await getHomeData();
+  const { promos, heroImage, instagram, phone, animals, categories, hits, stores, brands } = await getHomeData();
   const sitePhone = phone?.e164 ?? null;
 
   return (
@@ -41,7 +41,7 @@ export default async function Home() {
       <div className="flex flex-col gap-4 md:gap-6 lg:flex-row lg:items-stretch">
         <AnimalChips animals={animals} />
         <CategorySidebar animals={animals} />
-        <Hero promos={promos} categories={categories} />
+        <Hero promos={promos} heroImage={heroImage} categories={categories} />
       </div>
       {hits.products.length > 0 && <BestSellers products={hits.products} filters={hits.filters} />}
       <QuickCategories categories={categories} className="pt-4 md:hidden" />

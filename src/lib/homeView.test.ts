@@ -5,6 +5,7 @@ import {
   hideOnThreeCols,
   hitFilters,
   instagramHandle,
+  siteImage,
   storeRouteUrl,
   telHref,
   toneAt,
@@ -115,6 +116,22 @@ describe("storeRouteUrl", () => {
     expect(storeRouteUrl({ address: "вул. Щаслива, 9", lat: null })).toBe(
       `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("Запоріжжя, вул. Щаслива, 9")}`,
     );
+  });
+});
+
+describe("siteImage", () => {
+  const media = { alt: "Магазин на Центральному", sizes: { full: { url: null }, card: { url: "/api/media/file/s-600.webp" } } };
+
+  it("перший наявний розмір за порядком", () => {
+    expect(siteImage(media, ["full", "card"])).toEqual({ url: "/api/media/file/s-600.webp", alt: "Магазин на Центральному" });
+  });
+
+  it("фото нема, зв'язок не підставлений чи без розмірів — null (заглушка)", () => {
+    expect(siteImage(null, ["card"])).toBeNull();
+    expect(siteImage(undefined, ["card"])).toBeNull();
+    expect(siteImage(7, ["card"])).toBeNull();
+    expect(siteImage({ alt: "x", sizes: null }, ["card"])).toBeNull();
+    expect(siteImage(media, ["full"])).toBeNull();
   });
 });
 

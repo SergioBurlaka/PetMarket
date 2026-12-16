@@ -29,6 +29,7 @@ export type BrandView = {
 /** Дані самої головної; шапка й підвал беруть свої з getSiteChrome() у layout */
 export type HomeData = {
   promos: SiteView["promos"];
+  heroImage: SiteView["heroImage"];
   instagram: SiteView["instagram"];
   /** Загальний телефон — для JSON-LD організації й магазинів */
   phone: SiteView["phone"];
@@ -136,6 +137,7 @@ export async function getHomeData(): Promise<HomeData> {
 
   return {
     promos: site.promos,
+    heroImage: site.heroImage,
     instagram: site.instagram,
     phone: site.phone,
     animals: animals.map((a, i) => ({

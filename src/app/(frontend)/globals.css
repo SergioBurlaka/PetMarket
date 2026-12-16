@@ -103,14 +103,6 @@ body {
   }
 }
 
-.stripes {
-  background: repeating-linear-gradient(
-    0deg,
-    var(--color-powder-soft) 0 22px,
-    var(--color-powder-strong) 22px 44px
-  );
-}
-
 /* Текст сторінок з адмінки (RichTextContent: /delivery, /about, /returns, /privacy, /terms).
    Розміри — за макетом TextPage, кольори — лише токени. Мобільний — до 640px (sm). */
 .rich-text {

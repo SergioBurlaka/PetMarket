@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 
 import type { NavTile } from "@/lib/queries/home";
@@ -7,16 +8,16 @@ import { Icon, PawLogo, StarSolid } from "./Icon";
 import { ScrollStrip } from "./ScrollStrip";
 import { toneBg } from "./tones";
 
-type HeroProps = { promos: SiteView["promos"]; categories: NavTile[] };
+type HeroProps = { promos: SiteView["promos"]; heroImage: SiteView["heroImage"]; categories: NavTile[] };
 
 // Класи — мобільні першими, від md — як на десктопі: на телефоні (< 768px) банер компактний
 // (без фото-половини й плашки), акції — стрічкою, а плитки категорій переїжджають під «Хіти»
 // (QuickCategories у page.tsx) — так перший товар ближче до першого екрана.
-export function Hero({ promos, categories }: HeroProps) {
+export function Hero({ promos, heroImage, categories }: HeroProps) {
   return (
     <div className="flex min-w-0 flex-1 flex-col gap-6">
       <div className="flex flex-wrap gap-6">
-        {/* Головний банер: рожева половина + смугаста половина під фото */}
+        {/* Головний банер: рожева половина + половина з фото (або лапками, поки фото нема) */}
         <section
           aria-label="Головний банер"
           className="flex min-w-0 flex-[3_1_560px] flex-wrap overflow-hidden rounded-3xl md:min-h-[420px] md:rounded-[28px]"
@@ -44,13 +45,18 @@ export function Hero({ promos, categories }: HeroProps) {
               </Link>
             </div>
           </div>
-          <div className="stripes flex min-h-[320px] flex-[1_1_300px] items-center justify-center p-8 max-md:hidden">
-            {/* Фото тварин з магазину — коли власники нададуть (за згодою власників тварин) */}
-            <div className="flex aspect-square w-full max-w-[360px] flex-col items-center justify-center gap-2.5 rounded-3xl border-2 border-dashed border-powder-dash bg-white/55 p-6 text-center text-navy">
-              <Icon name="image" size={40} strokeWidth={1.6} />
-              <span className="text-[15px] font-semibold">Фото: тварини покупців або з магазину</span>
-              <span className="text-[13px] text-muted">з Instagram @my_pets_shop_zp</span>
-            </div>
+          {/* Права половина (від md): фото з «Налаштувань сайту», без нього — пудровий фон з лапками бренду */}
+          <div className="relative min-h-[320px] flex-[1_1_300px] overflow-hidden bg-powder max-md:hidden">
+            {heroImage ? (
+              // Без priority: на телефоні половина схована, а lazy-фото в display:none браузер не вантажить
+              <Image src={heroImage.url} alt={heroImage.alt} fill sizes="(min-width: 1360px) 520px, 50vw" className="object-cover" />
+            ) : (
+              <>
+                <PawLogo size={150} className="absolute left-[12%] top-[10%] -rotate-[14deg] text-powder-soft" />
+                <PawLogo size={110} className="absolute right-[8%] top-[38%] rotate-[16deg] text-lavender" />
+                <PawLogo size={90} className="absolute bottom-[6%] left-[28%] rotate-[8deg] text-pink" />
+              </>
+            )}
           </div>
         </section>
 

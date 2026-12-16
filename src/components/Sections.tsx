@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { benefits, footerColumns } from "@/config/home";
+import { toneAt } from "@/lib/homeView";
 import type { BrandView } from "@/lib/queries/home";
 import { sellerLine } from "@/lib/pages";
 import type { SiteView, StoreView } from "@/lib/queries/site";
@@ -34,14 +35,21 @@ export function Stores({ stores, title = "Наші магазини в Запо�
       <h2 id="stores-title" className="mb-5 text-[32px] font-bold">
         {title}
       </h2>
+      {/* Картки в ряду однакової висоти (stretch у grid + h-full), кнопка притиснута донизу (mt-auto) */}
       <ul className="grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] gap-5">
-        {stores.map((s) => (
+        {stores.map((s, i) => (
           <li key={s.id}>
             <article className="flex h-full flex-col gap-3 rounded-3xl border border-line bg-mist p-6">
-              {/* Карта або фото магазину — коли будуть фото */}
-              <div className="stripes flex h-[140px] items-center justify-center rounded-2xl text-[13px] text-muted">
-                Карта / фото магазину
-              </div>
+              {s.photo ? (
+                <div className="relative h-[140px] overflow-hidden rounded-2xl">
+                  <Image src={s.photo.url} alt={s.photo.alt} fill sizes="(min-width: 1024px) 420px, 100vw" className="object-cover" />
+                </div>
+              ) : (
+                // Без фото — мітка в кольорі за ротацією (рожевий → бузковий → пудровий)
+                <span className={`flex size-12 items-center justify-center rounded-2xl text-navy ${toneBg[toneAt(i)]}`}>
+                  <Icon name="pin" size={24} />
+                </span>
+              )}
               <h3 className="text-xl font-bold text-navy">{s.address}</h3>
               {s.note && <span className="text-[15px] text-ink-soft">{s.note}</span>}
               {s.hours && <span className="text-[15px] text-ink-soft">{s.hours}</span>}
