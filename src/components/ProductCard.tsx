@@ -32,18 +32,33 @@ const CARD_FOCUS =
   "has-[a[data-card-link]:focus-visible]:outline-2 has-[a[data-card-link]:focus-visible]:outline-offset-4 has-[a[data-card-link]:focus-visible]:outline-navy";
 
 // relative z-10 — кнопка над розтягнутим посиланням картки
-// У вузькій картці — на всю ширину під ціною, у широкій — праворуч від ціни (див. блок ціни нижче)
 const BUTTON_BASE =
-  "relative z-10 flex h-11 w-full items-center justify-center gap-2 whitespace-nowrap rounded-full px-4.5 text-sm font-semibold @min-[16rem]:w-auto";
+  "relative z-10 flex h-11 w-full items-center justify-center gap-2 whitespace-nowrap rounded-full px-4.5 text-sm font-semibold";
+
+// Блок ціни: у вузькій картці кнопка на всю ширину під ціною, у широкій — праворуч від ціни.
+// Поріг — від ширини картки й довжини кнопки: «Обрати фасування →» (~186 px) поруч із «від 329 ₴»
+// потребує ~19.5rem, решта кнопок вміщається з 16rem (рішення користувача — 16rem не знижувати).
+// Класи повністю літеральні — Tailwind знаходить їх у коді лише так.
+const PRICE_ROW = {
+  default: {
+    row: "@min-[16rem]:flex-row @min-[16rem]:items-end @min-[16rem]:justify-between",
+    button: "@min-[16rem]:w-auto",
+  },
+  packs: {
+    row: "@min-[19.5rem]:flex-row @min-[19.5rem]:items-end @min-[19.5rem]:justify-between",
+    button: "@min-[19.5rem]:w-auto",
+  },
+} as const;
 
 export function ProductCard({ product: p, tone, imageSizes, hideHitBadge = false, onFavoriteRemoved }: ProductCardProps) {
   const quick = p.quickAdd;
   const label = p.inStock ? "У кошик" : "Замовити";
-  const buttonClass = `${BUTTON_BASE} ${
+  const layout = p.action === "packs" ? PRICE_ROW.packs : PRICE_ROW.default;
+  const buttonClass = `${BUTTON_BASE} ${layout.button} ${
     p.inStock ? "bg-navy text-white hover:bg-navy/90" : "bg-lavender text-navy hover:bg-lavender-line"
   }`;
   // Контурна: не плутати з «У кошик», яка справді кладе товар у кошик
-  const chooseClass = `${BUTTON_BASE} border-[1.5px] border-navy bg-white text-navy hover:bg-mist`;
+  const chooseClass = `${BUTTON_BASE} ${layout.button} border-[1.5px] border-navy bg-white text-navy hover:bg-mist`;
   // Кнопка, що веде на сторінку товару, каже, що там треба вибрати
   const chooseLabel = p.action === "weight" ? "Обрати вагу" : "Обрати фасування";
   const badge = hideHitBadge && p.badge?.kind === "hit" ? null : p.badge;
@@ -89,9 +104,9 @@ export function ProductCard({ product: p, tone, imageSizes, hideHitBadge = false
       </div>
       {/* «Обране» — після назви в DOM, щоб Tab ішов назва → обране → кошик; на екрані — у куті фото */}
       <FavoriteButton productId={p.id} variant="card" onRemoved={onFavoriteRemoved} />
-      {/* Схема залежить лише від ширини картки, не від довжини ціни — тож однакова в усьому ряду:
-          вузька (< 16rem) — ціна зверху, кнопка під нею на всю ширину; ширша — ціна ліворуч, кнопка праворуч */}
-      <div className="mt-auto flex flex-col gap-2 @min-[16rem]:flex-row @min-[16rem]:items-end @min-[16rem]:justify-between">
+      {/* Схема залежить від ширини картки й виду кнопки (PRICE_ROW), не від довжини ціни; кнопки в ряду
+          однаково притиснуті донизу (mt-auto), навіть коли в картці з фасуваннями ціна стоїть над кнопкою */}
+      <div className={`mt-auto flex flex-col gap-2 ${layout.row}`}>
         <span className="flex flex-col whitespace-nowrap">
           {/* Рядок старої ціни є завжди (порожній — без знижки): ціни в ряду стоять на одній лінії */}
           <span className="min-h-5 text-[13px] leading-5 text-subtle">{p.oldPrice && <s>{p.oldPrice}</s>}</span>
@@ -121,8 +136,16 @@ export function ProductCard({ product: p, tone, imageSizes, hideHitBadge = false
           </button>
         ) : (
           // Фасування чи вага — вибирають на сторінці товару; ім'я посилання починається з видимого тексту
+          // Картка телефона (< 11rem) не вміщає «Обрати фасування →» — там «Фасування →»; ім'я посилання повне
           <Link href={p.href} className={chooseClass} aria-label={`${chooseLabel}: ${p.title}`}>
-            {chooseLabel}
+            {p.action === "packs" ? (
+              <>
+                <span className="@max-[11rem]:hidden">{chooseLabel}</span>
+                <span className="hidden @max-[11rem]:inline">Фасування</span>
+              </>
+            ) : (
+              chooseLabel
+            )}
             <span aria-hidden="true">→</span>
           </Link>
         )}
