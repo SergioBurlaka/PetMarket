@@ -17,8 +17,9 @@ const utilityLinks = [
 type HeaderProps = Pick<SiteView, "topBarText" | "phone">;
 
 export function Header({ topBarText, phone }: HeaderProps) {
+  // data-site-header — на оформленні на телефоні шапку заміняє CheckoutHeader (правило в globals.css)
   return (
-    <>
+    <div data-site-header>
       {topBarText && (
         <div className="bg-powder-strong px-4 py-2.5 text-center text-sm font-medium text-navy">{topBarText}</div>
       )}
@@ -72,6 +73,6 @@ export function Header({ topBarText, phone }: HeaderProps) {
           </div>
         </header>
       </div>
-    </>
+    </div>
   );
 }

@@ -95,6 +95,14 @@ body {
   }
 }
 
+/* Оформлення на телефоні: сторінка з CheckoutHeader (data-compact-header) ховає звичайну шапку
+   з верхньою смугою (data-site-header у Header) — без читання адреси сторінки на сервері */
+@media (width < 48rem) {
+  body:has([data-compact-header]) [data-site-header] {
+    display: none;
+  }
+}
+
 .stripes {
   background: repeating-linear-gradient(
     0deg,
