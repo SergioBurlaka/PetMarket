@@ -22,6 +22,8 @@ type ProductCardProps = {
   tone: Tone;
   /** sizes для next/image — залежить від сітки, у якій стоїть картка */
   imageSizes: string;
+  /** Блок «Хіти продажів»: там усі товари — хіти, бейдж «Хіт» нічого не розрізняє */
+  hideHitBadge?: boolean;
   /** Сторінка «Обране»: товар прибрали серцем — показати «Повернути» (див. FavoriteButton) */
   onFavoriteRemoved?: (productId: string, index: number) => void;
 };
@@ -29,14 +31,22 @@ type ProductCardProps = {
 const CARD_FOCUS =
   "has-[a[data-card-link]:focus-visible]:outline-2 has-[a[data-card-link]:focus-visible]:outline-offset-4 has-[a[data-card-link]:focus-visible]:outline-navy";
 
-export function ProductCard({ product: p, tone, imageSizes, onFavoriteRemoved }: ProductCardProps) {
+// relative z-10 — кнопка над розтягнутим посиланням картки
+// У вузькій картці — на всю ширину під ціною, у широкій — праворуч від ціни (див. блок ціни нижче)
+const BUTTON_BASE =
+  "relative z-10 flex h-11 w-full items-center justify-center gap-2 whitespace-nowrap rounded-full px-4.5 text-sm font-semibold @min-[16rem]:w-auto";
+
+export function ProductCard({ product: p, tone, imageSizes, hideHitBadge = false, onFavoriteRemoved }: ProductCardProps) {
   const quick = p.quickAdd;
   const label = p.inStock ? "У кошик" : "Замовити";
-  // relative z-10 — кнопка над розтягнутим посиланням картки
-  // У вузькій картці — на всю ширину під ціною, у широкій — праворуч від ціни (див. блок ціни нижче)
-  const buttonClass = `relative z-10 flex h-11 w-full items-center justify-center gap-2 whitespace-nowrap rounded-full px-4.5 text-sm font-semibold @min-[16rem]:w-auto ${
+  const buttonClass = `${BUTTON_BASE} ${
     p.inStock ? "bg-navy text-white hover:bg-navy/90" : "bg-lavender text-navy hover:bg-lavender-line"
   }`;
+  // Контурна: не плутати з «У кошик», яка справді кладе товар у кошик
+  const chooseClass = `${BUTTON_BASE} border-[1.5px] border-navy bg-white text-navy hover:bg-mist`;
+  // Кнопка, що веде на сторінку товару, каже, що там треба вибрати
+  const chooseLabel = p.action === "weight" ? "Обрати вагу" : "Обрати фасування";
+  const badge = hideHitBadge && p.badge?.kind === "hit" ? null : p.badge;
 
   return (
     // Уся картка веде на товар: посилання-назва розтягнуте псевдоелементом ::after на весь article
@@ -52,9 +62,9 @@ export function ProductCard({ product: p, tone, imageSizes, onFavoriteRemoved }:
         <div className="absolute inset-0 flex items-center justify-center transition-transform duration-200 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100">
           <ProductImage image={p.image} sizes={imageSizes} />
         </div>
-        {p.badge && (
-          <span className={`absolute left-3.5 top-3.5 rounded-full px-3 py-1 text-xs font-bold ${badgeClass[p.badge.kind]}`}>
-            {p.badge.label}
+        {badge && (
+          <span className={`absolute left-3.5 top-3.5 rounded-full px-3 py-1 text-xs font-bold ${badgeClass[badge.kind]}`}>
+            {badge.label}
           </span>
         )}
       </div>
@@ -110,10 +120,10 @@ export function ProductCard({ product: p, tone, imageSizes, onFavoriteRemoved }:
             {label}
           </button>
         ) : (
-          // Фасування чи вага — вибирають на сторінці товару
-          <Link href={p.href} className={buttonClass} aria-label={`${label}: ${p.title} — вибрати фасування чи вагу`}>
-            <Icon name="plus" size={16} strokeWidth={2} />
-            {label}
+          // Фасування чи вага — вибирають на сторінці товару; ім'я посилання починається з видимого тексту
+          <Link href={p.href} className={chooseClass} aria-label={`${chooseLabel}: ${p.title}`}>
+            {chooseLabel}
+            <span aria-hidden="true">→</span>
           </Link>
         )}
       </div>

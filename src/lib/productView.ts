@@ -54,7 +54,14 @@ export type ProductCardView = {
    * null — потрібен вибір фасування чи ваги, кнопка веде на сторінку товару.
    */
   quickAdd: { sku: string; slug: string; priceKopiyky: number } | null;
+  /**
+   * Що робить кнопка картки: `add` — кладе в кошик; `weight` / `packs` — веде на сторінку
+   * товару вибрати вагу чи фасування (підпис кнопки чесно каже, що буде).
+   */
+  action: CardAction;
 };
+
+export type CardAction = "add" | "weight" | "packs";
 
 const populated = <T>(value: Relation<T>): T | null =>
   value !== null && typeof value === "object" ? value : null;
@@ -92,6 +99,13 @@ export function productBadge(product: ProductCardSource): ProductCardView["badge
   return null;
 }
 
+/** Дія кнопки картки; фасування мають пріоритет над вагою — як на сторінці товару */
+export function cardAction(product: ProductCardSource): CardAction {
+  if (hasVariants(product)) return "packs";
+  if (product.unit === "kg") return "weight";
+  return "add";
+}
+
 /** Перше фото з готовим розміром card; немає — null (картка покаже плейсхолдер) */
 export function productImage(product: ProductCardSource): ProductCardView["image"] {
   for (const media of product.images ?? []) {
@@ -104,6 +118,7 @@ export function productImage(product: ProductCardSource): ProductCardView["image
 }
 
 export function toProductCard(product: ProductCardSource): ProductCardView {
+  const action = cardAction(product);
   return {
     id: String(product.id),
     title: product.title,
@@ -115,8 +130,7 @@ export function toProductCard(product: ProductCardSource): ProductCardView {
     image: productImage(product),
     animals: (product.animals ?? []).flatMap((a) => populated(a)?.slug ?? []),
     quickAdd:
-      hasVariants(product) || product.unit === "kg"
-        ? null
-        : { sku: product.sku, slug: product.slug ?? "", priceKopiyky: product.priceKopiyky },
+      action === "add" ? { sku: product.sku, slug: product.slug ?? "", priceKopiyky: product.priceKopiyky } : null,
+    action,
   };
 }

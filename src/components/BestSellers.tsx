@@ -53,7 +53,12 @@ export function BestSellers({ products, filters }: BestSellersProps) {
       <ul className="grid grid-cols-2 gap-5 md:grid-cols-3 xl:grid-cols-4">
         {visible.map(({ product, tone }, index) => (
           <li key={product.id} className={hideOnThreeCols(index, visible.length) ? "md:max-xl:hidden" : undefined}>
-            <ProductCard product={product} tone={tone} imageSizes="(min-width: 1280px) 300px, (min-width: 768px) 33vw, 50vw" />
+            <ProductCard
+              product={product}
+              tone={tone}
+              hideHitBadge
+              imageSizes="(min-width: 1280px) 300px, (min-width: 768px) 33vw, 50vw"
+            />
           </li>
         ))}
       </ul>
