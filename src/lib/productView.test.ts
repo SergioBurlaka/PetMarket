@@ -89,6 +89,8 @@ describe("productBadge", () => {
     expect(productBadge({ ...base, unit: "kg" })).toEqual({ kind: "weight", label: "На вагу" });
     expect(productBadge({ ...base, unit: "kg", badges: ["hit"] })?.kind).toBe("hit");
     expect(productBadge(base)).toBeNull();
+    const variants = [{ label: "400 г", sku: "A-04", priceKopiyky: 32900, stockQuantity: 1 }];
+    expect(productBadge({ ...base, unit: "kg", variants })).toBeNull();
   });
 });
 

@@ -89,13 +89,14 @@ export function productPrice(product: ProductCardSource): { price: string; oldPr
   };
 }
 
-/** Один бейдж на картці за пріоритетом: акція → новинка → хіт; товар на вагу без них — «На вагу» */
+/** Один бейдж на картці за пріоритетом: акція → новинка → хіт; товар на вагу (без фасувань) без них — «На вагу» */
 export function productBadge(product: ProductCardSource): ProductCardView["badge"] {
   const badges = product.badges ?? [];
   if (badges.includes("promo")) return { kind: "promo", label: product.promoLabel?.trim() || "Акція" };
   if (badges.includes("new")) return { kind: "new", label: "Новинка" };
   if (badges.includes("hit")) return { kind: "hit", label: "Хіт" };
-  if (product.unit === "kg") return { kind: "weight", label: "На вагу" };
+  // З фасуваннями товар продається фасуваннями, а не на вагу — «На вагу» лише ввело б в оману
+  if (product.unit === "kg" && !hasVariants(product)) return { kind: "weight", label: "На вагу" };
   return null;
 }
 
