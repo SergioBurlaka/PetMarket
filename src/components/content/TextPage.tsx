@@ -47,10 +47,10 @@ function HelpAside({ site }: { site: SiteView }) {
   return (
     <aside aria-labelledby="help-title" className="mt-12 flex flex-col gap-4 rounded-3xl border border-line bg-mist p-6 sm:p-8">
       <div className="flex flex-col gap-1">
-        <h2 id="help-title" className="text-[22px] font-bold text-navy">
+        <h2 id="help-title" className="text-xl font-bold text-navy">
           Залишились питання?
         </h2>
-        <p className="text-[15px] text-ink-soft">Допоможемо з вибором і замовленням.</p>
+        <p className="text-base text-ink-soft">Допоможемо з вибором і замовленням.</p>
       </div>
       <div className="flex flex-wrap gap-3">
         {site.phone && (
@@ -79,11 +79,11 @@ function SellerBlock({ site }: { site: SiteView }) {
   const rows = sellerRows(site.seller, site.phone);
   if (rows.length === 0) return null;
   return (
-    <section aria-labelledby="seller-title" className="mt-8 rounded-[20px] border border-line bg-mist p-6">
-      <h2 id="seller-title" className="mb-3 text-[19px] font-bold text-navy">
+    <section aria-labelledby="seller-title" className="mt-8 rounded-2xl border border-line bg-mist p-6">
+      <h2 id="seller-title" className="mb-3 text-lg font-bold text-navy">
         Продавець
       </h2>
-      <dl className="grid gap-x-6 gap-y-2 text-[15px] sm:grid-cols-[max-content_1fr]">
+      <dl className="grid gap-x-6 gap-y-2 text-base sm:grid-cols-[max-content_1fr]">
         {rows.map((row) => (
           <div key={row.label} className="contents">
             <dt className="text-muted">{row.label}</dt>
@@ -129,8 +129,8 @@ export async function TextPage({ slug }: { slug: PageSlug }) {
 
       <article className="mx-auto max-w-[760px] pb-4 pt-6 sm:pt-10">
         <header className="mb-8 border-b border-line pb-7">
-          <h1 className="text-[30px] font-extrabold leading-[1.1] tracking-[-0.5px] text-ink sm:text-[44px] sm:tracking-[-0.8px]">{page.title}</h1>
-          {page.intro && <p className="mt-4 text-[17px] leading-[1.55] text-ink-soft sm:text-[19px]">{page.intro}</p>}
+          <h1 className="text-2xl font-extrabold leading-[1.1] tracking-[-0.5px] text-ink sm:text-4xl sm:tracking-[-0.8px]">{page.title}</h1>
+          {page.intro && <p className="mt-4 text-lg leading-[1.55] text-ink-soft sm:text-xl">{page.intro}</p>}
         </header>
 
         {page.content && <RichTextContent data={page.content} />}
