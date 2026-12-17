@@ -3,6 +3,7 @@ paths:
   - "src/components/ProductCard.tsx"
   - "src/components/ProductImage.tsx"
   - "src/components/badges.ts"
+  - "src/lib/catalog/placeholderIcon*.ts"
 ---
 
 # Картка товару
@@ -14,10 +15,7 @@ View-модель `ProductCardView` (`toProductCard`, ціна, бейдж, `act
 
 - Спільна для «Хітів» головної (`BestSellers`), сітки каталогу й «Схожих товарів»; клієнтська.
   Приймає `ProductCardView`, `tone` (фон квадрата) і `imageSizes` (`sizes` для `next/image`).
-- Фото — спільний `ProductImage` (`src/components/ProductImage.tsx`; і в галереї сторінки товару):
-  відступ (`inset-[12%]` у картці, `inset-[10%]` на сторінці), `object-contain` і
-  `mix-blend-multiply` — білий фон пекшоту зливається з кольором квадрата. Кольори бейджа —
-  `badgeClass` (`src/components/badges.ts`).
+- Фото — спільний `ProductImage` (див. нижче). Кольори бейджа — `badgeClass` (`src/components/badges.ts`).
 - В наявності — «В наявності» (`text-success`); інакше «Під замовлення».
 - Кнопка за `action`: `add` (є `quickAdd`) — кнопка «У кошик» (navy) чи «Замовити» (lavender,
   нема в наявності), додає 1 шт у кошик (`preorder`, якщо нема в наявності). `weight` / `packs` —
@@ -61,3 +59,24 @@ View-модель `ProductCardView` (`toProductCard`, ціна, бейдж, `act
 - Не давати картці `contain: paint` чи `overflow-hidden` — обріжуть рамку фокусу (`outline-offset-4`).
 - `h-full` на картці й `mt-auto` у блоці ціни — кнопки в ряду сітки на одному рівні; рядок старої
   ціни є завжди (`min-h-5`, без знижки — порожній), тож ціни в ряду теж на одній лінії.
+
+## Фото й заглушка ← `src/components/ProductImage.tsx`
+
+- Спільний для картки, галереї сторінки товару, рядка кошика й підсумку оформлення; проп
+  `variant`: `card` (за замовчуванням), `page`, `thumb` (рядок `/cart`, 104 px), `mini` (підсумок
+  `/checkout`, 52 px). Фото: відступ `inset-[10%]` для `page`, `inset-[12%]` для решти,
+  `object-contain` і `mix-blend-multiply` — білий фон пекшоту зливається з кольором квадрата.
+- Без фото — заглушка: біле коло `bg-white/60` з іконкою `text-navy/55` тонкою лінією (`PLACEHOLDER`):
+  коло/іконка `card` 96/52 px, `page` 148/80, `thumb` 64/34, `mini` 36/20. Коло `aria-hidden` (назва
+  товару є поруч); лише `page` має підпис «Фото скоро з'явиться» (`text-sm text-muted`) — його
+  чує й читач екрана.
+- Іконка — проп `placeholderIcon` (не задано — `paw`). Звідки: `placeholderIcon(tree, categoryId)`
+  (`src/lib/catalog/placeholderIcon.ts`) — поле «Іконка» (`icon`) **категорії першого рівня** товару
+  (корінь через `ancestry` з кешованого дерева `getCategoryTree`, без запиту до БД на картку), ті
+  самі іконки, що на плитках категорій. Порожня чи невідома іконка кореня (через `iconOr`), товар без
+  категорії або категорії нема в дереві — `PLACEHOLDER_FALLBACK_ICON` (`paw`); іконка підкатегорії
+  не використовується. Окремої мапи «категорія → іконка» в коді нема (рішення користувача):
+  менеджер змінює іконку в адмінці — змінюються й плитки, й заглушки.
+- Де береться: `ProductCardView.placeholderIcon` (`toProductCard(product, tree)`, `home-and-cache.md`);
+  сторінка товару — `ProductGallery` проп `placeholderIcon` (`product-page.md`); кошик і оформлення —
+  з відповіді `quoteCart` (`cart.md`). `paw` в `Icon.tsx` — той самий контур, що `dog`.

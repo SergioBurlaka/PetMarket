@@ -70,7 +70,7 @@
 | Нова Пошта: клієнт API (`NP_API_KEY`), підказки міст і пунктів, кеш `np:*`, проксі `/np/*`, combobox, ручні поля при збої | `.claude/rules/nova-poshta.md` |
 | Текстові сторінки (`/delivery`, `/about`, `/returns`, `/privacy`, `/terms`): колекція `pages`, дані продавця, `TextPage`, чернетки текстів для seed | `.claude/rules/text-pages.md` |
 | Головна (і її мобільний порядок блоків, `ScrollStrip`), шапка й підвал: дані з Payload, view-моделі, кеш і ревалідація | `.claude/rules/home-and-cache.md` |
-| Компонент картки товару (`ProductCard`): кнопки за `action`, клікабельна картка, фокус, пороги ціни | `.claude/rules/product-card.md` |
+| Компонент картки товару (`ProductCard`): кнопки за `action`, клікабельна картка, фокус, пороги ціни; фото й заглушка без фото (`ProductImage`, іконка категорії першого рівня — `placeholderIcon`) | `.claude/rules/product-card.md` |
 | Конфіг Payload, БД, міграції, seed, згенеровані файли | `.claude/rules/db-and-seed.md` |
 | Деплой: образ Docker (standalone), `docker-compose.prod.yml`, Caddy, міграції на старті, `/healthz`, `MEDIA_DIR`, скрипти `deploy/`, бекапи й відновлення, CI і GHCR; інструкція для людини — `docs/deploy.md` | `.claude/rules/deploy.md` |
 | Специфікації завдань | `docs/tasks/` (виконані — `docs/tasks/done/`) |

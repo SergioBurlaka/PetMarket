@@ -69,7 +69,8 @@ paths:
   не змінює — їх оновлено одноразовим скриптом через Local API),
   `20261215_210925_staff_totp` (таблиця `totp_attempts` — `id` varchar, `attempts`, `lock_until`;
   `users.totp_secret` varchar; 2FA персоналу — `staff-auth-security.md`, від цих назв залежить
-  `scripts/staff-reset-2fa.mjs`).
+  `scripts/staff-reset-2fa.mjs`), `20261216_201610_hero_image_store_photo` (`stores.photo_id`,
+  `site_settings.hero_image_id` — FK на `media` з `ON DELETE set null`, з індексами).
 - Бекфіл даних у міграції — чистим SQL, а не `payload.update`: міграція не залежить від
   майбутньої схеми й валідації і не чіпає `updated_at` (від нього залежить сортування
   «популярні»). Бекфіл похідних полів повторює правила `src/lib/productDerived.ts`.

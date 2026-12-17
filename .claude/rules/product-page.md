@@ -38,8 +38,8 @@ paths:
 ## Дані ← `src/lib/queries/product.ts`
 
 - `getProductBySlug(slug)` — опублікований товар (`PUBLISHED` + `slug`), лише потрібні поля;
-  категорія й тварини — лише id. Ключ `product:bySlug`, теги `products`, `brands`, `categories`,
-  `animals` — усі колекції з `populate` (`media` скидає `products`). Окремого тегу на товар
+  категорія й тварини — лише id (категорію Payload не підставляє зовсім — `maxDepth: 0`, `catalog.md`).
+  Ключ `product:bySlug`, теги `products`, `brands`, `categories`, `animals` (`media` скидає `products`). Окремого тегу на товар
   модуль кешу не має: будь-яка зміна товарів скидає всі записи.
 - `getSimilarProducts(productId, categoryId, animalIds)` — до `SIMILAR_LIMIT` = 4 опублікованих
   з тієї ж категорії, крім поточного, **для тих самих тварин** (хоча б однієї з
@@ -105,7 +105,9 @@ paths:
   `normalizeGrams`, підказка «Округлили до …» в `aria-live`), −/+ на `stepGrams`; `variant`
   `page` — «мін. … · крок … г» праворуч, `compact` (кошик) — «крок … г» під полем.
 - `ProductGallery`: до 6 фото, тон фону — за id товару; ←/→ на головному фото гортають;
-  мініатюри — кнопки з `aria-current`. Фото — спільний `ProductImage` (`inset="page"`). Бейдж на
+  мініатюри — кнопки з `aria-current`. Секція — `aria-label="Галерея товару"`. Фото — спільний
+  `ProductImage` (`variant="page"`); без фото — заглушка з підписом «Фото скоро з'явиться», іконка —
+  проп `placeholderIcon` = `placeholderIcon(tree, product.categoryId)` у `page.tsx` (`product-card.md`). Бейдж на
   фото — крім `weight`: «На вагу» вже є біля ціни (`BuyBox`).
 - `ProductTabs` — WAI-ARIA Tabs (←/→, Home/End); усі панелі в HTML з сервера, неактивні `hidden`.
   Ряд вкладок — `overflow-x-auto` (на вузькому екрані прокручується); сіра лінія під ним — внутрішня

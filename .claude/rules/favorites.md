@@ -42,7 +42,8 @@ paths:
   показує помилку, а список у браузері **не чіпає** (інакше збій прибрав би з обраного все).
 - `findFavoriteCards(ids)` — `products` з `favoritesWhere(ids)` (`src/lib/queries/filters.ts`:
   `PUBLISHED` і `id in ids`), `pagination: false`, ті самі `PRODUCT_CARD_SELECT` /
-  `PRODUCT_CARD_POPULATE` і `toProductCard`, що в каталозі, `AS_VISITOR`. Порожній список — без запиту.
+  `PRODUCT_CARD_POPULATE` і `toProductCard`, що в каталозі, `AS_VISITOR`. Дерево категорій для
+  іконки заглушки — `getCategoryTree()` (кеш) паралельно, тож запит до БД один. Порожній список — без запиту.
 - **Без кешу — рішення користувача, не «оптимізувати» через `cached()`:** список id у кожного
   покупця свій, кеш кожної комбінації роздувався б без меж (як ціна в каталозі); запит один
   (`id in […]`, до 200) і легкий. Тож знятий з публікації товар зникає з «Обраного» одразу, без
