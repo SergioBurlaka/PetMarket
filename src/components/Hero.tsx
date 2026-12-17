@@ -20,29 +20,29 @@ export function Hero({ promos, heroImage, categories }: HeroProps) {
         {/* Головний банер: рожева половина + половина з фото (або лапками, поки фото нема) */}
         <section
           aria-label="Головний банер"
-          className="flex min-w-0 flex-[3_1_560px] flex-wrap overflow-hidden rounded-3xl md:min-h-[420px] md:rounded-[28px]"
+          className="flex min-w-0 flex-[3_1_560px] flex-wrap overflow-hidden rounded-3xl md:min-h-[420px]"
         >
           <div className="@container relative flex flex-[1_1_300px] flex-col justify-center gap-3 overflow-hidden bg-pink px-5 py-6 md:gap-5 md:px-10 md:py-12">
             <StarSolid size={34} className="absolute right-9 top-7 text-gold max-md:hidden" />
             {/* На телефоні замість зірки — велика світла лапка в куті */}
             <PawLogo size={140} className="absolute -bottom-9 -right-8 rotate-[18deg] text-pink-soft md:hidden" />
-            <span className="self-start rounded-full bg-white px-3.5 py-1.5 text-[13px] font-semibold text-navy max-md:hidden">
+            <span className="self-start rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-navy max-md:hidden">
               Турбота · Якість · Довіра
             </span>
-            {/* Від md кегль до 50px, але не ширший за половину банера: поруч з меню й «Акціями» (1280) вона
-                ~226px, і найдовше слово «улюбленців» на 50px не влазило б (17cqw ≈ 38px) */}
-            <h1 className="relative text-[30px] font-bold leading-[1.08] tracking-tight text-ink md:text-[min(50px,17cqw)] md:leading-[1.05]">
+            {/* Від md — 48px, але лише коли рожева половина ширша за 270px: поруч з меню й «Акціями» (1280)
+                вона ~226px, і найдовше слово «улюбленців» на 48px не влазило б — тоді 36px */}
+            <h1 className="relative text-2xl font-bold leading-[1.08] tracking-tight text-ink md:text-3xl md:leading-[1.05] md:@min-[270px]:text-4xl">
               Все для улюбленців — поруч з домом
             </h1>
-            <p className="relative max-w-[400px] text-[15px] leading-normal text-ink-soft md:text-lg">
+            <p className="relative max-w-[400px] text-base leading-normal text-ink-soft md:text-lg">
               <span className="max-md:hidden">Корми, смаколики, одяг і аксесуари. </span>
               Замовте онлайн і заберіть у найближчому з трьох магазинів.
             </p>
             <div className="relative flex flex-wrap gap-2 pt-1 md:gap-3 md:pt-0">
-              <Link href="/dog" className="flex h-11 items-center rounded-full bg-navy px-[18px] text-[15px] font-semibold text-white hover:bg-navy/90 md:h-[50px] md:px-7 md:text-base">
+              <Link href="/dog" className="flex h-11 items-center rounded-full bg-navy px-[18px] text-base font-semibold text-white hover:bg-navy/90 md:h-[50px] md:px-7">
                 Для собак
               </Link>
-              <Link href="/cat" className="flex h-11 items-center rounded-full bg-navy px-[18px] text-[15px] font-semibold text-white hover:bg-navy/90 md:h-[50px] md:px-7 md:text-base">
+              <Link href="/cat" className="flex h-11 items-center rounded-full bg-navy px-[18px] text-base font-semibold text-white hover:bg-navy/90 md:h-[50px] md:px-7">
                 Для котів
               </Link>
             </div>
@@ -63,14 +63,14 @@ export function Hero({ promos, heroImage, categories }: HeroProps) {
         </section>
 
         {promos.length > 0 && (
-          <section aria-label="Акції тижня" className="flex flex-[1_1_260px] flex-col gap-5 rounded-[28px] bg-lavender px-7 py-8 max-md:hidden">
+          <section aria-label="Акції тижня" className="flex flex-[1_1_260px] flex-col gap-5 rounded-3xl bg-lavender px-7 py-8 max-md:hidden">
             <div className="flex flex-col gap-3">
-              <h2 className="text-[28px] font-bold leading-tight text-navy">Акції тижня</h2>
+              <h2 className="text-2xl font-bold leading-tight text-navy">Акції тижня</h2>
               <p className="leading-normal text-ink-soft">Діють і на сайті, і в магазинах.</p>
             </div>
             <ul className="flex flex-col gap-2.5">
               {promos.map((p) => (
-                <li key={p.label} className="flex items-center justify-between gap-2 rounded-[18px] bg-white px-4 py-3.5">
+                <li key={p.label} className="flex items-center justify-between gap-2 rounded-2xl bg-white px-4 py-3.5">
                   <span className="font-medium">{p.label}</span>
                   {p.badge && <PromoBadge badge={p.badge} accent={p.accent} />}
                 </li>
@@ -97,7 +97,7 @@ const PROMOS_HREF = "/catalog?badge=promo";
 function PromoBadge({ badge, accent }: { badge: string; accent: SiteView["promos"][number]["accent"] }) {
   return (
     <span
-      className={`shrink-0 rounded-full px-2.5 py-1 text-[13px] font-bold text-white ${accent === "coral" ? "bg-coral" : "bg-navy"}`}
+      className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-bold text-white ${accent === "coral" ? "bg-coral" : "bg-navy"}`}
     >
       {badge}
     </span>
@@ -110,11 +110,11 @@ function PromoStrip({ promos }: { promos: SiteView["promos"] }) {
   return (
     <section aria-labelledby="promos-strip" className="flex flex-col gap-3 md:hidden">
       <div className="flex items-baseline justify-between">
-        <h2 id="promos-strip" className="text-[22px] font-bold text-navy">
+        <h2 id="promos-strip" className="text-xl font-bold text-navy">
           Акції тижня
         </h2>
         {/* -m-3 p-3: зона натискання ~45×47 px, а текст на тому ж місці */}
-        <Link href={PROMOS_HREF} className="-m-3 p-3 text-[15px] font-semibold text-navy underline underline-offset-3">
+        <Link href={PROMOS_HREF} className="-m-3 p-3 text-base font-semibold text-navy underline underline-offset-3">
           Усі<span className="sr-only"> акції</span>
         </Link>
       </div>
@@ -124,7 +124,7 @@ function PromoStrip({ promos }: { promos: SiteView["promos"] }) {
             {/* Ширина — за текстом (назва й бейдж в один рядок), не менше 210px */}
             <Link
               href={PROMOS_HREF}
-              className="flex h-full min-w-[210px] items-center justify-between gap-3 whitespace-nowrap rounded-[18px] bg-lavender px-4 py-3.5 text-[15px] font-medium"
+              className="flex h-full min-w-[210px] items-center justify-between gap-3 whitespace-nowrap rounded-2xl bg-lavender px-4 py-3.5 text-base font-medium"
             >
               {p.label}
               {p.badge && <PromoBadge badge={p.badge} accent={p.accent} />}
@@ -145,7 +145,7 @@ export function QuickCategories({ categories, className = "" }: { categories: Na
         <li key={c.id}>
           <Link
             href={c.href}
-            className={`flex h-full flex-col items-center gap-2.5 rounded-[22px] px-2.5 py-4.5 text-center text-navy transition hover:-translate-y-0.5 ${toneBg[c.tone]}`}
+            className={`flex h-full flex-col items-center gap-2.5 rounded-2xl px-2.5 py-4.5 text-center text-navy transition hover:-translate-y-0.5 ${toneBg[c.tone]}`}
           >
             <span className="flex size-14 items-center justify-center rounded-full bg-white">
               <Icon name={c.icon} size={26} strokeWidth={1.7} />

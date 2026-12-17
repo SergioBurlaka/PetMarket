@@ -21,7 +21,7 @@ export function AnimalChips({ animals }: { animals: NavTile[] }) {
           <li key={a.id} className="shrink-0">
             <Link
               href={a.href}
-              className={`flex h-11 items-center gap-2 whitespace-nowrap rounded-full py-1.5 pl-1.5 pr-4 text-[15px] font-semibold text-navy ${toneBg[a.tone]}`}
+              className={`flex h-11 items-center gap-2 whitespace-nowrap rounded-full py-1.5 pl-1.5 pr-4 text-base font-semibold text-navy ${toneBg[a.tone]}`}
             >
               <span className="flex size-8 items-center justify-center rounded-full bg-white">
                 <Icon name={a.icon} size={18} />

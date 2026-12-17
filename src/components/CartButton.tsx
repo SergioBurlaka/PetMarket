@@ -26,7 +26,7 @@ export function CartButton() {
       <span className="relative flex">
         <Icon name="bag" size={22} />
         {count > 0 && (
-          <span className="absolute -right-2 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-coral-ink px-1 text-[11px] font-bold text-white">
+          <span className="absolute -right-2 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-coral-ink px-1 text-xs font-bold text-white">
             {count}
           </span>
         )}

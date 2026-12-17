@@ -41,7 +41,7 @@ export function CartToast() {
             <Icon name="check" size={18} strokeWidth={2.4} />
           </span>
           <span className="flex min-w-0 flex-1 flex-col gap-1">
-            <strong className="text-[15px]">Додано в кошик</strong>
+            <strong className="text-base">Додано в кошик</strong>
             <span className="truncate text-sm text-navy-text">{describe(item)}</span>
             <Link href="/cart" className="self-start text-sm font-semibold text-pink underline underline-offset-2 hover:no-underline">
               Перейти в кошик

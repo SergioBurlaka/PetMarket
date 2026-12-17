@@ -85,7 +85,7 @@ export function ProductCard({ product: p, tone, imageSizes, hideHitBadge = false
       </div>
       <div className="flex flex-col gap-1.5">
         {/* Рядок бренду є завжди (порожній — без бренду), а назва — рівно 2 рядки: картки в ряду однакові */}
-        <span className="min-h-5 truncate text-[13px] leading-5 text-subtle">{p.brand}</span>
+        <span className="min-h-5 truncate text-xs leading-5 text-subtle">{p.brand}</span>
         <h3 className="line-clamp-2 min-h-[43px] font-medium leading-snug">
           {/* line-clamp дає h3 overflow: hidden, але ::after не обрізається: його контейнер — article, а не h3 */}
           <Link
@@ -97,7 +97,7 @@ export function ProductCard({ product: p, tone, imageSizes, hideHitBadge = false
             {bindUnits(p.title)}
           </Link>
         </h3>
-        <span className={`flex items-center gap-1.5 text-[13px] ${p.inStock ? "text-success" : "text-subtle"}`}>
+        <span className={`flex items-center gap-1.5 text-sm ${p.inStock ? "text-success" : "text-subtle"}`}>
           {p.inStock && <Icon name="check" size={14} strokeWidth={2.2} />}
           {p.inStock ? "В наявності" : "Під замовлення"}
         </span>
@@ -109,8 +109,8 @@ export function ProductCard({ product: p, tone, imageSizes, hideHitBadge = false
       <div className={`mt-auto flex flex-col gap-2 ${layout.row}`}>
         <span className="flex flex-col whitespace-nowrap">
           {/* Рядок старої ціни є завжди (порожній — без знижки): ціни в ряду стоять на одній лінії */}
-          <span className="min-h-5 text-[13px] leading-5 text-subtle">{p.oldPrice && <s>{p.oldPrice}</s>}</span>
-          <span className={`text-xl font-bold ${p.oldPrice ? "text-coral-ink" : ""}`}>{p.price}</span>
+          <span className="min-h-5 text-sm leading-5 text-subtle">{p.oldPrice && <s>{p.oldPrice}</s>}</span>
+          <span className={`text-lg font-bold ${p.oldPrice ? "text-coral-ink" : ""}`}>{p.price}</span>
         </span>
         {quick ? (
           <button

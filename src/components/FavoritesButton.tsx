@@ -30,7 +30,7 @@ export function FavoritesButton() {
         {/* На сторінці «Обране» серце залите (як у картці товару в обраному) */}
         <Icon name="heart" size={22} className={current ? "fill-current" : undefined} />
         {badge && (
-          <span className="absolute -right-2 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-coral-ink px-1 text-[11px] font-bold text-white">
+          <span className="absolute -right-2 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-coral-ink px-1 text-xs font-bold text-white">
             {badge}
           </span>
         )}

@@ -27,7 +27,7 @@ export function BestSellers({ products, filters }: BestSellersProps) {
     // що гортається вбік (до краю екрана, як чипи тварин), а не два ряди
     <section aria-labelledby="hits" className="pb-6 pt-7 md:pt-16">
       <div className="mb-3 flex flex-col gap-3 md:mb-6 md:flex-row md:flex-wrap md:items-end md:justify-between md:gap-4">
-        <h2 id="hits" className="text-[26px] font-bold tracking-tight md:text-4xl">
+        <h2 id="hits" className="text-2xl font-bold tracking-tight">
           Хіти продажів
         </h2>
         {filters.length > 1 && (
