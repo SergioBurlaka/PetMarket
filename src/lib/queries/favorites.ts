@@ -5,6 +5,7 @@ import { getPayload } from "payload";
 
 import { type ProductCardView, toProductCard } from "@/lib/productView";
 
+import { getCategoryTree } from "./catalog";
 import { favoritesWhere } from "./filters";
 import { PRODUCT_CARD_POPULATE, PRODUCT_CARD_SELECT } from "./productCard";
 import { AS_VISITOR } from "./site";
@@ -21,14 +22,18 @@ import { AS_VISITOR } from "./site";
 export async function findFavoriteCards(ids: string[]): Promise<ProductCardView[]> {
   if (ids.length === 0) return [];
   const payload = await getPayload({ config });
-  const { docs } = await payload.find({
-    collection: "products",
-    where: favoritesWhere(ids.map(Number)),
-    pagination: false,
-    depth: 1,
-    select: PRODUCT_CARD_SELECT,
-    populate: PRODUCT_CARD_POPULATE,
-    ...AS_VISITOR,
-  });
-  return docs.map(toProductCard);
+  // Дерево категорій (іконка заглушки фото) — з кешу, тож запит до БД так і лишається один
+  const [{ docs }, tree] = await Promise.all([
+    payload.find({
+      collection: "products",
+      where: favoritesWhere(ids.map(Number)),
+      pagination: false,
+      depth: 1,
+      select: PRODUCT_CARD_SELECT,
+      populate: PRODUCT_CARD_POPULATE,
+      ...AS_VISITOR,
+    }),
+    getCategoryTree(),
+  ]);
+  return docs.map((p) => toProductCard(p, tree));
 }

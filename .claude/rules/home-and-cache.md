@@ -32,14 +32,17 @@ paths:
 - `site.phone` — `{ label, href, e164 }`: `label` — `formatPhone` («+380 96 179 33 26», `src/lib/phone.ts`),
   `href` — `telHref` (`tel:+380…`), `e164` — `normalizePhone` (JSON-LD); не розпізнано — `null`.
 - `StoreView` (`getStores`) має й `phone` (E.164 через `normalizePhone`, інакше `null`) і `geo`
-  (`{ lat, lng }`, лише коли задано обидва) — для JSON-LD `PetStore` (`seo.md`).
+  (`{ lat, lng }`, лише коли задано обидва) — для JSON-LD `PetStore` (`seo.md`); `photo` —
+  `siteImage(s.photo, ["card"])` (`depth: 1`, `populate` медіа). `SiteView.heroImage` —
+  `siteImage(settings.heroImage, ["full", "card"])` (`getSite` читає global з `depth: 1` лише заради
+  нього).
   Функції телефону (`formatPhone`, `normalizePhone`) — `shared-lib.md`.
 - Сайт читає дані як відвідувач: `overrideAccess: false` (константа `AS_VISITOR` тут же) —
   застосовуються доступи колекцій. Статус товару все одно фільтрується явно в `where`.
 
 ## Дані головної ← `src/lib/queries/home.ts`
 
-- `getHomeData()` паралельно збирає блоки: `promos`, `instagram` і `phone` (з `getSite`; `phone` — для
+- `getHomeData()` паралельно збирає блоки: `promos`, `heroImage`, `instagram` і `phone` (з `getSite`; `phone` — для
   JSON-LD), `animals`,
   `categories`, `hits`, `stores`, `brands`. Кожен блок — окремий кешований getter через
   Local API Payload.
@@ -54,19 +57,21 @@ paths:
 - Запити беруть лише потрібні поля (`select` / `populate`); для фото в `populate` потрібен
   `filename` — без нього Payload не збирає `url` розміру. Поля картки товару — спільні
   `PRODUCT_CARD_SELECT` / `PRODUCT_CARD_POPULATE` (`src/lib/queries/productCard.ts`) для
-  головної й каталогу.
+  головної й каталогу; `category` у select — лише id (`maxDepth: 0`, `catalog.md`). Кожен запит
+  карток паралельно бере `getCategoryTree()` (кеш) і передає дерево в `toProductCard`.
 - Getter повертає прості view-моделі (результат серіалізується в JSON), не документи Payload.
 
 ## View-моделі
 
-- `src/lib/productView.ts` — `toProductCard` → `ProductCardView`:
+- `src/lib/productView.ts` — `toProductCard(product, tree)` → `ProductCardView`:
   - ціна (`productPrice`): з фасуваннями — «від» найдешевшого; на вагу — «₴/кг»; інакше «₴».
     Стара ціна — лише якщо більша за поточну;
   - наявність — `isInStock` з `src/lib/productDerived.ts` (правило — `catalog.md`, «Похідні поля»);
   - бейдж (`productBadge`), один за пріоритетом: `promo` (текст `promoLabel` або «Акція») →
     `new` → `hit`; товар на вагу (`unit: "kg"`) **без фасувань** без них — «На вагу» (з фасуваннями
     товар продається фасуваннями, бейдж ввів би в оману);
-  - фото — перше з розміром `card`, інакше `null` (плейсхолдер);
+  - фото — перше з розміром `card`, інакше `null` (заглушка); `placeholderIcon` — іконка заглушки
+    з дерева категорій (`placeholderIcon`, `product-card.md`; id категорії — числом чи документом);
   - `action: CardAction` (`cardAction`): є фасування → `packs` (пріоритет над вагою, як на сторінці
     товару); інакше `unit: "kg"` → `weight`; інакше `add`;
   - `quickAdd` (`sku`, `slug`, ціна) — лише при `action === "add"`; для фасувань і ваги — `null`
@@ -76,6 +81,8 @@ paths:
   `storeRouteUrl` (Google Maps за `lat`/`lng`, інакше за адресою), `hitFilters` («Усі» +
   тварини, для яких є хіти; підписи — `hitFilterLabels`), `commonHours` (спільний графік
   магазинів для підвалу або `null`), `toneAt` (ротація фонів pink → lavender → powder),
+  `siteImage(media, sizes)` (фото з медіатеки → `SiteImage { url, alt }` за першим наявним розміром
+  із `sizes`; не підставлений зв'язок, нема фото чи розмірів — `null`),
   `trimToFullRows(items, perRow)` (лише повні ряди: 7 при 4 в ряду → 4; менше одного ряду — усе),
   `hideOnThreeCols(index, count)` (чи ховати картку на 3 колонках md…xl: індекс ≥ `floor(count / 3) * 3`,
   тож 4 → 3, 8 → 6; `count` < 3 — нічого; компонент додає `md:max-xl:hidden`).
@@ -112,6 +119,10 @@ paths:
   → решта. Від `md` — `CategorySidebar` поруч з банером, блок «Акції тижня» і `QuickCategories` під
   банером (у `Hero`, `max-md:hidden`); `CategorySidebar` і великий блок акцій < 768 — `max-md:hidden`.
   Класи `Hero` — мобільні першими (`md:` повертає десктопний вигляд).
+- Банер `Hero` від `md`: ліва рожева половина з H1 — `@container`, кегль H1 `md:text-[min(50px,17cqw)]`:
+  поруч з меню й «Акціями» (1280) половина ~226 px, і «улюбленців» на 50 px не влазило б. Права
+  половина — `heroImage` (`next/image` `fill`, `object-cover`, без `priority`: на телефоні половина
+  схована), без фото — фон `bg-powder` з трьома повернутими `PawLogo` (`powder-soft`, `lavender`, `pink`).
 - Горизонтальні стрічки (чипи тварин, акції, вкладки «Хітів») — клієнтський `ScrollStrip`
   (`src/components/ScrollStrip.tsx`, `as="ul"|"div"`): `scrollbar-none`, `py-1` і
   `scroll-px-4 sm:scroll-px-6` під кільце фокусу; на фокус — `scrollIntoView` (`nearest`, плавно, крім
@@ -122,7 +133,9 @@ paths:
   justify-center`, ширина плитки як колонка сітки (2 → `sm` 3 → `lg` 6 у ряд, проміжок 12px):
   неповний ряд стоїть по центру.
 - `Stores` (`Sections.tsx`) має проп `title`: за замовчуванням «Наші магазини в Запоріжжі» (головна);
-  текстові сторінки передають свій (`text-pages.md`).
+  текстові сторінки передають свій (`text-pages.md`). Картка магазину: є `photo` — фото 140 px
+  (`object-cover`); нема — плитка-мітка 48 px (`rounded-2xl`, іконка `pin`, фон за `toneAt(i)`).
+  Картки в ряду однакової висоти (`h-full`), кнопка «Прокласти маршрут» притиснута донизу (`mt-auto`).
 - Нижній рядок підвалу (`Footer`, дані продавця — `site.seller` з layout): ліворуч «© {рік} My Pets
   Shop» і, якщо `sellerLine` не `null`, « · {продавець}»; праворуч посилання «Політика
   конфіденційності» → `/privacy`, «Публічна оферта» → `/terms`, «Вхід для персоналу» (`staff-access.md`).
@@ -169,8 +182,13 @@ paths:
   транзакції, тож запит між скиданням і комітом може покласти в кеш старі дані — вони
   проживуть не довше години.
 - **Новий getter тегувати всіма колекціями, які він читає, включно з `populate`**
-  (напр. `getHits` — `products`, `brands`, `animals`). Ключі: `home:*`, `site:*`
+  (напр. `getHits` — `products`, `brands`, `animals`, а також `categories`: іконка заглушки фото
+  береться з дерева категорій; так само `catalog:products` і `product:similar`). Ключі: `home:*`, `site:*`
   (`site.ts`), `catalog:*` (`catalog-pages.md`), `pages:*` (`text-pages.md`), `product:*` (`product-page.md`), `sitemap:*` (`seo.md`), `np:*` (`nova-poshta.md`).
+- Gotcha: ключ запису `unstable_cache` — вихідний код кешованої функції + `key`. Змінився лише
+  внутрішній помічник (напр. `toProductCard`), а не сама кешована функція — у dev лишаються старі
+  записи зі старою формою даних, доки не скинуто тег (збереження в адмінці). Продакшн-кеш між
+  деплоями не зберігається.
 - **Технічний борг:** перехід на "use cache" + cacheTag, коли Payload офіційно підтримає
   cacheComponents, змінюється лише `src/lib/cache.ts`.
 
@@ -179,7 +197,8 @@ paths:
 - `revalidateCollection(tags)` — `afterChange` + `afterDelete`; `revalidateGlobal(tags)` —
   `afterChange`. Обидва викликають `invalidate`.
 - Підключено: `products`, `categories`, `animals`, `brands`, `stores`, `pages` — свій тег;
-  `media` → `products` + `brands` (фото карток і логотипи); global `siteSettings` → `site-settings`.
+  `media` → `products`, `brands`, `stores`, `site-settings` (фото карток, логотипи, фото магазинів,
+  фото банера); global `siteSettings` → `site-settings`.
   У `products` хук іде після `logStockMovements`.
 - `context: DISABLE_REVALIDATE` (`{ disableRevalidate: true }`) в операції вимикає скидання —
   так робить seed.

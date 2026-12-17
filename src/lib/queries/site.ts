@@ -5,7 +5,7 @@ import config from "@payload-config";
 import { getPayload } from "payload";
 
 import { cached, TAGS } from "@/lib/cache";
-import { commonHours, instagramHandle, storeRouteUrl, telHref } from "@/lib/homeView";
+import { commonHours, instagramHandle, type SiteImage, siteImage, storeRouteUrl, telHref } from "@/lib/homeView";
 import type { Seller } from "@/lib/pages";
 import { formatPhone, normalizePhone } from "@/lib/phone";
 
@@ -15,6 +15,8 @@ export type SiteView = {
   phone: { label: string; href: string; e164: string } | null;
   instagram: { url: string; handle: string } | null;
   promos: { label: string; badge: string | null; accent: "navy" | "coral" }[];
+  /** Фото правої половини банера головної; null — пудровий фон з лапками */
+  heroImage: SiteImage | null;
   /** Реквізити продавця: оферта, політика конфіденційності, підвал */
   seller: Seller;
 };
@@ -29,7 +31,10 @@ export type StoreView = {
   phone: string | null;
   /** Координати для JSON-LD; задано не обидві — null */
   geo: { lat: number; lng: number } | null;
+  /** Фото магазину; null — картка з іконкою-міткою замість фото */
+  photo: SiteImage | null;
 };
+
 
 export type AnimalView = { id: string; slug: string; name: string; icon: string | null | undefined };
 
@@ -48,7 +53,13 @@ export const AS_VISITOR = { overrideAccess: false } as const;
 export const getSite = cached(
   async (): Promise<SiteView> => {
     const payload = await getPayload({ config });
-    const settings = await payload.findGlobal({ slug: "siteSettings", depth: 0, ...AS_VISITOR });
+    // depth 1 — лише заради фото банера (heroImage); filename потрібен Payload, щоб зібрати url розміру
+    const settings = await payload.findGlobal({
+      slug: "siteSettings",
+      depth: 1,
+      populate: { media: { alt: true, sizes: { full: { url: true, filename: true }, card: { url: true, filename: true } } } },
+      ...AS_VISITOR,
+    });
     // Показуємо «+380 96 179 33 26» незалежно від того, як номер записали в адмінці; tel: — без пробілів
     const phoneHref = telHref(settings.phone);
     const phoneLabel = formatPhone(settings.phone);
@@ -63,6 +74,7 @@ export const getSite = cached(
         badge: p.badge?.trim() || null,
         accent: p.accent === "coral" ? "coral" : "navy",
       })),
+      heroImage: siteImage(settings.heroImage, ["full", "card"]),
       seller: {
         name: settings.sellerName,
         taxId: settings.sellerTaxId,
@@ -82,8 +94,10 @@ export const getStores = cached(
       collection: "stores",
       sort: "order",
       pagination: false,
-      depth: 0,
-      select: { address: true, note: true, hours: true, phone: true, lat: true, lng: true },
+      // depth 1 — лише заради фото магазину
+      depth: 1,
+      select: { address: true, note: true, hours: true, phone: true, lat: true, lng: true, photo: true },
+      populate: { media: { alt: true, sizes: { card: { url: true, filename: true } } } },
       ...AS_VISITOR,
     });
     return docs.map((s) => ({
@@ -94,8 +108,10 @@ export const getStores = cached(
       routeUrl: storeRouteUrl(s),
       phone: normalizePhone(s.phone),
       geo: typeof s.lat === "number" && typeof s.lng === "number" ? { lat: s.lat, lng: s.lng } : null,
+      photo: siteImage(s.photo, ["card"]),
     }));
   },
+  // Фото — з медіатеки: її хук скидає й тег stores (src/collections/Media.ts)
   [TAGS.stores],
   "site:stores",
 );

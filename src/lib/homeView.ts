@@ -39,6 +39,26 @@ export function storeRouteUrl(store: { address: string; lat?: number | null; lng
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
 }
 
+export type SiteImage = { url: string; alt: string };
+
+type MediaSize = { url?: string | null } | null | undefined;
+
+/**
+ * Фото з медіатеки (банер, магазин): перший наявний розмір із `sizes` за порядком.
+ * Зв'язок не підставлений (число), фото нема чи жодного розміру — null: компонент покаже заглушку.
+ */
+export function siteImage(
+  media: number | { alt?: string | null; sizes?: Record<string, MediaSize> | null } | null | undefined,
+  sizes: string[],
+): SiteImage | null {
+  if (!media || typeof media !== "object") return null;
+  for (const size of sizes) {
+    const url = media.sizes?.[size]?.url;
+    if (url) return { url, alt: media.alt ?? "" };
+  }
+  return null;
+}
+
 export type HitFilter = { id: string; label: string };
 
 /**

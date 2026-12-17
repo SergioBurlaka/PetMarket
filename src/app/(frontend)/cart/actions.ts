@@ -9,6 +9,7 @@ import { z } from "zod";
 import { clientIpFrom, trustedProxyHops } from "@/lib/clientIp";
 import { type CartQuoteLine, quoteLines } from "@/lib/orders/offers";
 import { MAX_ORDER_LINES } from "@/lib/orders/schema";
+import { getCategoryTree } from "@/lib/queries/catalog";
 import { findOffers } from "@/lib/queries/checkout";
 import { createMemoryRateLimiter } from "@/lib/rateLimit";
 
@@ -24,5 +25,7 @@ export async function quoteCart(skus: unknown): Promise<CartQuoteLine[] | null> 
   const h = await headers();
   const ip = clientIpFrom((name) => h.get(name), trustedProxyHops(process.env.TRUSTED_PROXY_HOPS));
   if (!(await rateLimiter.hit(ip, Date.now())).allowed) return null;
-  return quoteLines(parsed.data, await findOffers(parsed.data));
+  // Дерево категорій (іконка заглушки фото) — з кешу; запит до БД лишається один — findOffers
+  const [offers, tree] = await Promise.all([findOffers(parsed.data), getCategoryTree()]);
+  return quoteLines(parsed.data, offers, tree);
 }

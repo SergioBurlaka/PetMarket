@@ -9,10 +9,14 @@ import { quoteCart } from "@/app/(frontend)/cart/actions";
 import { applyQuote, applyServerChanges, type Cart, type ServerLineChange } from "@/lib/cart/cart";
 import { updateCart } from "@/lib/cart/store";
 
+import type { IconName } from "../Icon";
+
 export type CartQuote = {
   /** loading — є артикули, про які сервер ще не відповів; error — не вдалося спитати */
   status: "loading" | "ready" | "error";
   brands: ReadonlyMap<string, string | null>;
+  /** sku → іконка заглушки фото (категорія першого рівня); до відповіді сервера — нема (лапка) */
+  placeholderIcons: ReadonlyMap<string, IconName>;
   /** sku → ціна, яку покупець бачив до оновлення («Ціну оновлено») */
   priceChanged: ReadonlyMap<string, number>;
   /** Немає в продажу: не в сумі, оформлення заблоковане, доки не видалять */
@@ -27,11 +31,19 @@ type State = {
   /** Набір артикулів, запит про які не вдався */
   failedKey: string | null;
   brands: ReadonlyMap<string, string | null>;
+  placeholderIcons: ReadonlyMap<string, IconName>;
   priceChanged: ReadonlyMap<string, number>;
   unavailable: ReadonlySet<string>;
 };
 
-const INITIAL: State = { quoted: new Set(), failedKey: null, brands: new Map(), priceChanged: new Map(), unavailable: new Set() };
+const INITIAL: State = {
+  quoted: new Set(),
+  failedKey: null,
+  brands: new Map(),
+  placeholderIcons: new Map(),
+  priceChanged: new Map(),
+  unavailable: new Set(),
+};
 
 /** `active` — false до гідратації (серверний знімок кошика порожній) */
 export function useCartQuote(cart: Cart, active: boolean): CartQuote {
@@ -60,6 +72,10 @@ export function useCartQuote(cart: Cart, active: boolean): CartQuote {
           quoted: new Set([...prev.quoted, ...skus]),
           failedKey: null,
           brands: new Map([...prev.brands, ...lines.flatMap((l) => (l.status === "ok" ? [[l.sku, l.brand] as const] : []))]),
+          placeholderIcons: new Map([
+            ...prev.placeholderIcons,
+            ...lines.flatMap((l) => (l.status === "ok" ? [[l.sku, l.placeholderIcon] as const] : [])),
+          ]),
           priceChanged: new Map([...prev.priceChanged, ...(applied?.priceChanged ?? [])]),
           unavailable: new Set([...[...prev.unavailable].filter((s) => !skus.includes(s)), ...(applied?.unavailable ?? [])]),
         }));
@@ -98,5 +114,12 @@ export function useCartQuote(cart: Cart, active: boolean): CartQuote {
         ? "error"
         : "loading";
 
-  return { status, brands: state.brands, priceChanged: state.priceChanged, unavailable: state.unavailable, applyChanges };
+  return {
+    status,
+    brands: state.brands,
+    placeholderIcons: state.placeholderIcons,
+    priceChanged: state.priceChanged,
+    unavailable: state.unavailable,
+    applyChanges,
+  };
 }

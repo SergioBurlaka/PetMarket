@@ -44,12 +44,14 @@ UI — `docs/design-system.md`.
 
 - Server action `quoteCart(skus)` (`src/app/(frontend)/cart/actions.ts`): браузер шле лише
   артикули (zod, до `MAX_ORDER_LINES`), відповідь — `CartQuoteLine[]` з `quoteLines`
-  (`orders.md`): `ok` з ціною, назвою, фасуванням, фото, брендом, `inStock`, правилами ваги, або
-  `unavailable`. Ліміт — 60 запитів / хв з IP (`createMemoryRateLimiter`, IP — `clientIpFrom`).
+  (`orders.md`): `ok` з ціною, назвою, фасуванням, фото, іконкою заглушки (`placeholderIcon`),
+  брендом, `inStock`, правилами ваги, або `unavailable`. `findOffers` і `getCategoryTree()` (кеш) —
+  паралельно, тож запит до БД один. Ліміт — 60 запитів / хв з IP (`createMemoryRateLimiter`, IP — `clientIpFrom`).
   Зіпсований запит чи ліміт → `null`: кошик показує збережені ціни (`cartTexts.quoteError`).
 - `useCartQuote(cart, active)` (спільний для `/cart` і `/checkout`) питає сервер **лише про
   артикули, про які ще не питав**: зміна кількості чи видалення запиту не повторюють. Віддає
-  `status` (`loading` | `ready` | `error`), `brands`, `priceChanged` (sku → ціна до оновлення),
+  `status` (`loading` | `ready` | `error`), `brands`, `placeholderIcons` (sku → іконка заглушки;
+  до відповіді сервера порожньо — рядок показує `paw`), `priceChanged` (sku → ціна до оновлення),
   `unavailable`, `applyChanges`.
 - `applyQuote(cart, quote)` — оновлює ціну, назву, фото, фасування, `preorder = !inStock`,
   правила ваги (вага переокруглюється). Артикула нема або змінилась одиниця (штуки ↔ вага) —
@@ -64,7 +66,8 @@ UI — `docs/design-system.md`.
 - Сервер не читає Payload; `robots` — `pageRobots({ index: false, follow: true })`, свій `openGraph`
   (`seo.md`). Крихти «Головна → Кошик».
 - `CartView`: до гідратації — «Завантажуємо кошик…»; порожній — `EmptyCart` (кнопка «До каталогу»).
-  Рядки — `CartLine`: фото, бренд (з `useCartQuote`), назва-посилання (`/product/{slug}`, для
+  Рядки — `CartLine`: фото (`ProductImage` `variant="thumb"`; без фото — заглушка з
+  `placeholderIcons`), бренд (з `useCartQuote`), назва-посилання (`/product/{slug}`, для
   фасування — `?pack={sku}`), ціна за одиницю, бейджі «Немає в продажу» / «Ціну оновлено: було …» /
   «Під замовлення», кількість (`Stepper`, 1…`MAX_QUANTITY`) або вага (`WeightInput` `compact`),
   сума, «Видалити» (іконка `trash`).

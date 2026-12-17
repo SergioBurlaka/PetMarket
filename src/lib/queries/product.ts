@@ -57,8 +57,8 @@ export const getProductBySlug = cached(
       },
       populate: {
         brands: { name: true, slug: true },
-        // На depth 1 Payload однаково підтягує категорію й тварин — беремо мінімум полів; сторінці потрібні лише id
-        categories: { slug: true },
+        // На depth 1 Payload однаково підтягує тварин — беремо мінімум полів; сторінці потрібні лише id.
+        // Категорію не підставляє зовсім (maxDepth 0 у колекції)
         animals: { slug: true },
         media: { alt: true, sizes: { thumbnail: sizeFields, card: sizeFields, full: sizeFields } },
       },
@@ -73,18 +73,21 @@ export const getProductBySlug = cached(
 
 async function loadCards(categoryIds: number[], excludeId: string, animalIds: number[]): Promise<ProductCardView[]> {
   const payload = await getPayload({ config });
-  const { docs } = await payload.find({
-    collection: "products",
-    where: similarProductsWhere(categoryIds, Number(excludeId), animalIds),
-    // Спершу популярні, як у каталозі за замовчуванням
-    sort: ["-sortWeight", "-updatedAt", "id"],
-    limit: SIMILAR_LIMIT,
-    depth: 1,
-    select: PRODUCT_CARD_SELECT,
-    populate: PRODUCT_CARD_POPULATE,
-    ...AS_VISITOR,
-  });
-  return docs.map(toProductCard);
+  const [{ docs }, tree] = await Promise.all([
+    payload.find({
+      collection: "products",
+      where: similarProductsWhere(categoryIds, Number(excludeId), animalIds),
+      // Спершу популярні, як у каталозі за замовчуванням
+      sort: ["-sortWeight", "-updatedAt", "id"],
+      limit: SIMILAR_LIMIT,
+      depth: 1,
+      select: PRODUCT_CARD_SELECT,
+      populate: PRODUCT_CARD_POPULATE,
+      ...AS_VISITOR,
+    }),
+    getCategoryTree(),
+  ]);
+  return docs.map((p) => toProductCard(p, tree));
 }
 
 /**
@@ -102,7 +105,7 @@ export const getSimilarProducts = cached(
     return pickSimilar(same, fromParent, productId, { limit: SIMILAR_LIMIT, min: SIMILAR_MIN });
   },
   // Ключ кешу включає аргументи (товар, категорія, тварини) — усі з БД, не з URL, тож набір скінченний.
-  // Картки показують бренд і тварин; батьківська категорія — з дерева категорій
+  // Картки показують бренд і тварин; батьківська категорія й іконка заглушки фото — з дерева категорій
   [TAGS.products, TAGS.brands, TAGS.animals, TAGS.categories],
   "product:similar",
 );

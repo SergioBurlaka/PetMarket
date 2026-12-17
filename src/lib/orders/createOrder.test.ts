@@ -31,6 +31,7 @@ const offer = (o: Partial<SkuOffer> & Pick<SkuOffer, "sku">): SkuOffer => ({
   brand: null,
   packLabel: null,
   image: null,
+  categoryId: null,
   unit: "piece",
   priceKopiyky: 10000,
   stockQuantity: 10,

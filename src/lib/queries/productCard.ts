@@ -16,6 +16,8 @@ export const PRODUCT_CARD_SELECT = {
   brand: true,
   images: true,
   animals: true,
+  // Лише id (maxDepth 0 у колекції): корінь і іконку бере toProductCard з кешованого дерева категорій
+  category: true,
 } as const;
 
 // filename потрібен Payload, щоб зібрати url розміру фото

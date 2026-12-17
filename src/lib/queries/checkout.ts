@@ -32,6 +32,8 @@ export async function findOffers(skus: string[]): Promise<Map<string, SkuOffer>>
       variants: true,
       brand: true,
       images: true,
+      // Лише id (maxDepth 0 у колекції): іконка заглушки фото в кошику — з кешованого дерева категорій (quoteCart)
+      category: true,
     },
     populate: {
       brands: { name: true },

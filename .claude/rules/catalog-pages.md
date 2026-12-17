@@ -84,7 +84,8 @@ paths:
 ## Дані сторінки ← `getCatalogData` у `src/lib/queries/catalog.ts`
 
 - Запити до `products` (4 на сторінку, 3 на сторінці тварини):
-  1. сторінка товарів (`PRODUCT_CARD_SELECT`/`POPULATE`, `toProductCard`);
+  1. сторінка товарів (`PRODUCT_CARD_SELECT`/`POPULATE`, `toProductCard` з деревом категорій;
+     кеш `catalog:products` тегований і `categories` — іконка заглушки фото);
   2. легкі рядки (`brand`, `animals`, `category` — лише id) з усіма фільтрами, крім бренду —
      лічильники брендів;
   3. те саме без фільтра тварини — лічильники тварин (на сторінці тварини не робиться);

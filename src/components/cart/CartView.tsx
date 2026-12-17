@@ -55,6 +55,7 @@ export function CartView() {
                   item={item}
                   index={i}
                   brand={quote.brands.get(item.sku) ?? null}
+                  placeholderIcon={quote.placeholderIcons.get(item.sku)}
                   previousPriceKopiyky={quote.priceChanged.get(item.sku)}
                   unavailable={quote.unavailable.has(item.sku)}
                 />

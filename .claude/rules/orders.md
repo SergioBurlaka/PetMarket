@@ -104,6 +104,9 @@ paths:
   поштучно — ціна × кількість, на вагу — `weightTotalKopiyky`.
 - `offerInStock` — є хоча б 1 шт або `minGrams` для ваги; `quoteLines` віддає кошику лише
   «в наявності» (`inStock`), сам залишок — ні.
+- `SkuOffer.categoryId` — id категорії товару (`findOffers` вибирає `category`, лише id) або `null`.
+  `quoteLines(skus, offers, tree)` додає в рядок `ok` `placeholderIcon` (`placeholderIcon(tree,
+  categoryId)`, `product-card.md`); `tree` — кешоване дерево категорій.
 
 ## Схема запиту ← `src/lib/orders/schema.ts`
 

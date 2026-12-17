@@ -23,7 +23,9 @@ paths:
 
 - `products` ← `src/collections/Products/index.ts`: `title`, `slug`, `status`
   (`draft` за замовчуванням | `published`), `sku` (required, unique), `barcode`, `brand`,
-  `category` (required, одна), `animals` (hasMany), `images` (upload → `media`, hasMany),
+  `category` (required, одна, `maxDepth: 0` — у відповіді завжди лише id, навіть на `depth: 1`:
+  сайт бере назви, шлях та іконку з кешованого дерева `getCategoryTree`, а підстановка коштувала б
+  окремого запиту), `animals` (hasMany), `images` (upload → `media`, hasMany),
   `description` (richText), `composition`, `unit`, ціни, `minGrams`/`stepGrams`,
   `stockQuantity`, `variants`, `badges` (`hit` | `new` | `promo`), `promoLabel`, `seo.title`/`seo.description`.
   Адмін-пошук — за `title`, `sku`, `barcode`. Підказка в `badges`: «На головній хіти показуються
@@ -35,13 +37,16 @@ paths:
   Для плиток головної: `showOnHome` (checkbox, за замовчуванням `false`) — до 8 плиток за
   `order`; `shortName` — підпис плитки, порожньо — `name` (див. `home-and-cache.md`).
 - `animals` — окремий від категорії вимір: товар може підходити кільком тваринам.
-  `icon` у `animals`/`categories` — ім'я іконки з `src/components/Icon.tsx`.
+  `icon` у `animals`/`categories` — ім'я іконки з `src/components/Icon.tsx`. Іконка категорії
+  першого рівня — це й заглушка фото її товарів (`product-card.md`).
 - `brands` (`name`, `slug`, `logo`), `stores` (офлайн-магазини для самовивозу: адреса,
-  графік, телефон, `lat`/`lng`; залишків не зберігають — склад спільний).
+  графік, телефон, `lat`/`lng`, необов'язкове `photo` — upload → `media`; залишків не
+  зберігають — склад спільний).
 - `media` — лише `image/*`, `alt` обов'язковий; розміри `thumbnail` 300, `card` 600, `full` 1200
   (webp). Файли лежать у `/media/` (у `.gitignore`), віддаються Payload з
   `/api/media/file/…` — цей шлях дозволено для `next/image` (`images.localPatterns` у `next.config.ts`).
-- `siteSettings` (global, група адмінки «Сайт»): `phone`, `topBarText`, `instagramUrl`, collapsible
+- `siteSettings` (global, група адмінки «Сайт»): `phone`, `topBarText`, `instagramUrl`,
+  `heroImage` (необов'язкове upload → `media`, права половина банера головної), collapsible
   «Продавець» (`sellerName`, `sellerTaxId`, `sellerAddress`, `sellerEmail` — `text-pages.md`),
   `weeklyPromos[]` (`label`, `badge`, `accent`: `navy` | `coral`).
 - `products`, `categories`, `animals` (і `pages`, `text-pages.md`) мають `admin.preview` — кнопка «Переглянути» веде на

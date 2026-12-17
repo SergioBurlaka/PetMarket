@@ -75,7 +75,7 @@ export function ProductCard({ product: p, tone, imageSizes, hideHitBadge = false
       <div className={`relative flex aspect-square items-center justify-center overflow-hidden rounded-3xl ${toneSoftBg[tone]}`}>
         {/* Наведення: фото трохи збільшується всередині квадрата (без анімації при reduced motion) */}
         <div className="absolute inset-0 flex items-center justify-center transition-transform duration-200 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100">
-          <ProductImage image={p.image} sizes={imageSizes} />
+          <ProductImage image={p.image} placeholderIcon={p.placeholderIcon} sizes={imageSizes} />
         </div>
         {badge && (
           <span className={`absolute left-3.5 top-3.5 rounded-full px-3 py-1 text-xs font-bold ${badgeClass[badge.kind]}`}>

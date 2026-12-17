@@ -1,8 +1,11 @@
 // Картка товару на сайті: чисті правила відображення документа Payload у view-модель.
 // Компоненти отримують лише ProductCardView — без знання про структуру Payload.
 
+import type { IconName } from "@/components/Icon";
 import type { Product } from "@/payload-types";
 
+import type { CategoryTree } from "./catalog/categoryTree";
+import { placeholderIcon } from "./catalog/placeholderIcon";
 import { formatPrice } from "./format";
 import { isInStock } from "./productDerived";
 
@@ -32,6 +35,8 @@ export type ProductCardSource = Pick<
   brand?: Relation<{ name?: string | null }>;
   images?: Relation<MediaSource>[] | null;
   animals?: Relation<{ slug?: string | null }>[] | null;
+  /** Потрібен лише id — для іконки заглушки фото */
+  category?: Relation<{ id: number }>;
 };
 
 export type BadgeKind = "promo" | "new" | "hit" | "weight";
@@ -47,6 +52,8 @@ export type ProductCardView = {
   inStock: boolean;
   badge: { kind: BadgeKind; label: string } | null;
   image: { url: string; alt: string; width: number; height: number } | null;
+  /** Іконка заглушки, коли фото нема: категорія першого рівня або лапка (placeholderIcon) */
+  placeholderIcon: IconName;
   /** slug тварин — для фільтра «Собакам / Котам …» */
   animals: string[];
   /**
@@ -118,7 +125,12 @@ export function productImage(product: ProductCardSource): ProductCardView["image
   return null;
 }
 
-export function toProductCard(product: ProductCardSource): ProductCardView {
+/** id категорії зі зв'язку — і коли Payload підставив документ, і коли лише число */
+const relationId = (value: Relation<{ id: number }>): number | null =>
+  typeof value === "number" ? value : (populated(value)?.id ?? null);
+
+/** tree — кешоване дерево категорій (getCategoryTree): з нього корінь категорії для заглушки фото */
+export function toProductCard(product: ProductCardSource, tree: CategoryTree): ProductCardView {
   const action = cardAction(product);
   return {
     id: String(product.id),
@@ -129,6 +141,7 @@ export function toProductCard(product: ProductCardSource): ProductCardView {
     inStock: isInStock(product),
     badge: productBadge(product),
     image: productImage(product),
+    placeholderIcon: placeholderIcon(tree, relationId(product.category)),
     animals: (product.animals ?? []).flatMap((a) => populated(a)?.slug ?? []),
     quickAdd:
       action === "add" ? { sku: product.sku, slug: product.slug ?? "", priceKopiyky: product.priceKopiyky } : null,
