@@ -7,6 +7,8 @@
 - Завдання лежать у `docs/tasks/` — виконувати по одному, починаючи з найменшого номера, що ще не виконаний
   (виконані переносяться в `docs/tasks/done/`).
 - Дизайн-токени — лише в `src/app/(frontend)/globals.css` (`@theme`), опис і правила — `docs/design-system.md`. Нові кольори «на око» не додавати.
+  Шрифти й радіуси — лише шкала (`text-xs`…`text-4xl`: 12–48 px; `rounded-xl`/`2xl`/`3xl`/`full`: 12/16/24/999),
+  без `text-[Npx]`/`rounded-[Npx]`; перевіряє `npm run lint:design` (і CI).
   Адмінка Payload — дзеркало токенів `--mps-*` у `src/app/(payload)/custom.scss`, картинка для соцмереж —
   `COLORS` у `src/app/opengraph-image.tsx` і `COLORS` у `src/lib/email/passwordResetEmail.ts` (лист
   відновлення пароля; кнопка — coral-ink для контрасту); змінювати разом.

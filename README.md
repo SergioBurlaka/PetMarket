@@ -111,6 +111,7 @@ npm run seed           # тестові дані + адміністратор
 | :-- | :-- |
 | `npm run dev` / `build` / `start` | Next.js |
 | `npm run lint` | ESLint |
+| `npm run lint:design` | шрифти й радіуси в `src/` — лише токени шкали (`docs/design-system.md`, «Шкала») |
 | `npm run lint:sh` | shellcheck для `deploy/**/*.sh` (у Docker) |
 | `npm run lint:gha` | actionlint для `.github/workflows/*` (у Docker) |
 | `npm test` / `npm run test:watch` | Vitest |
@@ -139,7 +140,7 @@ npm run seed           # тестові дані + адміністратор
 `npm run build` не потребує БД: жодна сторінка не читає Payload під час збирання.
 Layout сайту (шапка й підвал), головна, каталог, сторінка товару, текстові сторінки, оформлення й подяка читають Payload на запиті
 (`await connection()` — динамічний рендер); нові сторінки з даними Payload теж мають бути динамічними, а не статичними — інакше build почне вимагати БД.
-CI (`.github/workflows/ci.yml`: `audit:prod`, `tsc`, `lint`, `test`, `build` на кожен PR) і збірка образу Docker
+CI (`.github/workflows/ci.yml`: `audit:prod`, `tsc`, `lint`, `lint:design`, `test`, `build` на кожен PR) і збірка образу Docker
 працюють без БД — із заглушками `PAYLOAD_SECRET` і `DATABASE_URI`.
 
 ## Кеш і ревалідація
