@@ -41,5 +41,7 @@ jobs:
       - run: npm run audit:prod
       - run: npx tsc --noEmit
       - run: npm run lint
+      # Шрифти й радіуси — лише токени шкали (docs/design-system.md)
+      - run: npm run lint:design
       - run: npm test
       - run: npm run build
