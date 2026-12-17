@@ -75,7 +75,7 @@ function productTabs(product: ProductPageView): ProductTab[] {
         ))}
         <Link
           href="/delivery"
-          className="mt-1 inline-flex items-center gap-1.5 self-start text-[15px] font-semibold text-navy underline underline-offset-3 hover:text-coral-ink"
+          className="mt-1 inline-flex items-center gap-1.5 self-start text-base font-semibold text-navy underline underline-offset-3 hover:text-coral-ink"
         >
           Детальніше про доставку й оплату
           <Icon name="arrow" size={16} />
@@ -137,8 +137,8 @@ export default async function ProductPage({ params, searchParams }: Props) {
         </div>
         {site.phone && (
           <aside className="flex flex-[1_1_300px] flex-col gap-2.5 rounded-3xl bg-lavender p-6">
-            <strong className="text-[17px] text-navy">{helpAside.title}</strong>
-            <span className="text-[15px] leading-normal text-ink-soft">{helpAside.text}</span>
+            <strong className="text-lg text-navy">{helpAside.title}</strong>
+            <span className="text-base leading-normal text-ink-soft">{helpAside.text}</span>
             <a
               href={site.phone.href}
               className="mt-1 flex h-11 items-center gap-2 self-start rounded-full bg-navy px-4.5 font-semibold text-white hover:bg-navy/90"
@@ -152,7 +152,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
 
       {similar.length > 0 && (
         <section aria-labelledby="similar-title" className="pt-14">
-          <h2 id="similar-title" className="mb-6 text-[28px] font-bold sm:text-[30px]">
+          <h2 id="similar-title" className="mb-6 text-2xl font-bold">
             Схожі товари
           </h2>
           {/* Сітка як у каталозі (картка однакової ширини скрізь); до 4 товарів — один ряд на десктопі,

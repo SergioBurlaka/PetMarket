@@ -93,7 +93,7 @@ export function CatalogFilters({ brands, animals, resetHref }: CatalogFiltersPro
       </FilterGroup>
 
       <FilterGroup title="Наявність">
-        <label className="flex min-h-9 cursor-pointer items-center gap-3 text-[15px]">
+        <label className="flex min-h-9 cursor-pointer items-center gap-3 text-base">
           <input
             type="checkbox"
             role="switch"
@@ -137,16 +137,16 @@ function BrandList({ brands, selected, onToggle }: { brands: FacetOption[]; sele
       {visible.map((b) => {
         const checked = selected.includes(b.slug);
         return (
-          <label key={b.slug} className="flex min-h-9 cursor-pointer items-center gap-2.5 text-[15px]">
+          <label key={b.slug} className="flex min-h-9 cursor-pointer items-center gap-2.5 text-base">
             <input type="checkbox" checked={checked} onChange={() => onToggle(b.slug)} className="peer sr-only" />
             <span
               aria-hidden="true"
-              className="flex size-5 shrink-0 items-center justify-center rounded-md border-2 border-line-control bg-white text-white peer-checked:border-navy peer-checked:bg-navy peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-navy"
+              className="flex size-5 shrink-0 items-center justify-center rounded-check border-2 border-line-control bg-white text-white peer-checked:border-navy peer-checked:bg-navy peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-navy"
             >
               {checked && <Icon name="check" size={14} strokeWidth={3} />}
             </span>
             <span className="flex-1">{b.name}</span>
-            <span className="text-[13px] text-subtle">{b.count}</span>
+            <span className="text-xs text-subtle">{b.count}</span>
           </label>
         );
       })}
@@ -210,7 +210,7 @@ function PriceRange({ from, to, onChange }: { from: number | null; to: number | 
         onChange={(e) => change(key, e.target.value)}
         onBlur={() => apply()}
         onKeyDown={(e) => e.key === "Enter" && apply()}
-        className="h-[42px] w-full min-w-0 rounded-xl border border-line-strong px-3 text-[15px] text-ink focus:border-navy max-md:text-base"
+        className="h-[42px] w-full min-w-0 rounded-xl border border-line-strong px-3 text-base text-ink focus:border-navy"
       />
     </label>
   );
