@@ -22,14 +22,16 @@ export function Hero({ promos, heroImage, categories }: HeroProps) {
           aria-label="Головний банер"
           className="flex min-w-0 flex-[3_1_560px] flex-wrap overflow-hidden rounded-3xl md:min-h-[420px] md:rounded-[28px]"
         >
-          <div className="relative flex flex-[1_1_300px] flex-col justify-center gap-3 overflow-hidden bg-pink px-5 py-6 md:gap-5 md:px-10 md:py-12">
+          <div className="@container relative flex flex-[1_1_300px] flex-col justify-center gap-3 overflow-hidden bg-pink px-5 py-6 md:gap-5 md:px-10 md:py-12">
             <StarSolid size={34} className="absolute right-9 top-7 text-gold max-md:hidden" />
             {/* На телефоні замість зірки — велика світла лапка в куті */}
             <PawLogo size={140} className="absolute -bottom-9 -right-8 rotate-[18deg] text-pink-soft md:hidden" />
             <span className="self-start rounded-full bg-white px-3.5 py-1.5 text-[13px] font-semibold text-navy max-md:hidden">
               Турбота · Якість · Довіра
             </span>
-            <h1 className="relative text-[30px] font-bold leading-[1.08] tracking-tight text-ink md:text-[50px] md:leading-[1.05]">
+            {/* Від md кегль до 50px, але не ширший за половину банера: поруч з меню й «Акціями» (1280) вона
+                ~226px, і найдовше слово «улюбленців» на 50px не влазило б (17cqw ≈ 38px) */}
+            <h1 className="relative text-[30px] font-bold leading-[1.08] tracking-tight text-ink md:text-[min(50px,17cqw)] md:leading-[1.05]">
               Все для улюбленців — поруч з домом
             </h1>
             <p className="relative max-w-[400px] text-[15px] leading-normal text-ink-soft md:text-lg">
