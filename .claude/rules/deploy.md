@@ -136,7 +136,7 @@ paths:
 ## CI і образ ← `.github/workflows/`
 
 - `ci.yml` (`name: CI`, job `checks`) — на кожен PR і push у `main`: Node 22, `npm ci`, `npm run audit:prod`,
-  `tsc --noEmit`, `lint`, `test`, `build`; БД не потрібна (заглушки `PAYLOAD_SECRET`/`DATABASE_URI`).
+  `tsc --noEmit`, `lint`, `lint:design` (шкала шрифтів і радіусів, `design-system.md`), `test`, `build`; БД не потрібна (заглушки `PAYLOAD_SECRET`/`DATABASE_URI`).
 - `audit:prod` ← `scripts/audit-check.mjs`: `npm audit --omit=dev --json`, падає на `high`/`critical`.
   Виняток — лише конкретна advisory (GHSA-id) у `scripts/audit-allowlist.json` з `reason` і датою
   `reviewBy`: після неї виняток не діє і CI знову червоний. Рівень аудиту глобально не знижується.

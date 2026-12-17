@@ -18,10 +18,10 @@
   align-items: center;
   height: 44px;
   padding: 0 18px;
-  border-radius: 999px;
+  border-radius: var(--mps-radius-full);
   background: var(--mps-white);
   box-shadow: var(--mps-shadow-pill);
-  font-size: 15px;
+  font-size: var(--mps-text-base);
   font-weight: 600;
   color: var(--mps-navy);
 }
@@ -43,6 +43,6 @@
   display: block;
   margin-top: var(--base);
   padding-block: 2.5px;
-  font-size: 17.5px;
+  font-size: 17.5px; /* design-scale-ignore: як посилання меню Payload, не шкала сайту */
   line-height: 30px;
 }

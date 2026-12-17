@@ -58,7 +58,7 @@ export function FavoriteRemovedToast({ item, onUndo, onClose, onFocusLost }: Fav
             <Icon name="heart" size={18} strokeWidth={2} />
           </span>
           <span className="flex min-w-0 flex-1 flex-col">
-            <strong className="text-[15px]">{favoritesTexts.removedToast}</strong>
+            <strong className="text-base">{favoritesTexts.removedToast}</strong>
             <span className="truncate text-sm text-navy-text">{bindUnits(item.title)}</span>
           </span>
           <button

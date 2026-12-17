@@ -149,7 +149,7 @@ export function Combobox<T>({
                 // mousedown, а не click: вибір до того, як поле могло б втратити фокус
                 onMouseDown={() => choose(option)}
                 onMouseMove={() => state.active !== index && dispatch({ type: "hover", index })}
-                className={`flex min-h-11 cursor-pointer items-center rounded-xl px-3.5 py-2.5 text-[15px] leading-snug ${
+                className={`flex min-h-11 cursor-pointer items-center rounded-xl px-3.5 py-2.5 text-base leading-snug ${
                   index === state.active ? "bg-mist-strong" : ""
                 }`}
               >

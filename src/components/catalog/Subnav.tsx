@@ -55,7 +55,7 @@ export function CategoryTiles({ items, compact = false, labelledBy }: CategoryTi
             <Link
               href={c.href}
               className={`flex h-full flex-col items-center text-center text-navy transition hover:-translate-y-0.5 ${toneBg[c.tone]} ${
-                compact ? "gap-2 rounded-[18px] px-1.5 py-3.5 sm:gap-2.5 sm:rounded-[22px] sm:px-2.5 sm:py-4.5" : "gap-2.5 rounded-[22px] px-2.5 py-4.5"
+                compact ? "gap-2 rounded-2xl px-1.5 py-3.5 sm:gap-2.5 sm:px-2.5 sm:py-4.5" : "gap-2.5 rounded-2xl px-2.5 py-4.5"
               }`}
             >
               <span className={`flex items-center justify-center rounded-full bg-white ${compact ? "size-11 sm:size-14" : "size-14"}`}>

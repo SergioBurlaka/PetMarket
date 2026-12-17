@@ -70,7 +70,7 @@ paths:
   і загальною картинкою сайту. Сторінки є в `sitemap.xml` (`seo.md`).
 - `/about` з магазинами — JSON-LD `PetStore` на кожен (`petStoreJsonLd`, `seo.md`).
 - Склад сторінки: `StaffEditTarget` (`adminEditUrl("page", id)`); `Breadcrumbs` «Головна › {title}»
-  (з JSON-LD `BreadcrumbList`); колонка `max-w-[760px]`: H1 (30 px, від `sm` — 44 px), `intro`,
+  (з JSON-LD `BreadcrumbList`); колонка `max-w-[760px]`: H1 (`text-2xl` 28 px, від `sm` — `text-4xl` 48 px), `intro`,
   `RichTextContent`; на `LEGAL_PAGES` — «Оновлено: {дата}» (іконка `clock`, `<time dateTime>`) і
   `SellerBlock`; плашка «Залишились питання?» — кнопки телефону й Instagram з `getSite`, без обох —
   плашки нема.
@@ -79,7 +79,8 @@ paths:
   викликається лише для них. Магазинів нема — блоку нема.
 - `RichTextContent` (`src/components/content/RichTextContent.tsx`) — `RichText` Payload з
   `LinkJSXConverter`: внутрішнє посилання → `/{slug}` цільової сторінки, без slug — `/`. Клас
-  `rich-text` (стилі в `globals.css` на токенах, без `@tailwindcss/typography`), `disableIndent`,
+  `rich-text` (стилі в `globals.css` на токенах, розміри — `var(--text-*)` шкали, без
+  `@tailwindcss/typography`), `disableIndent`,
   `disableTextAlign`.
 
 ## Посилання на сторінки

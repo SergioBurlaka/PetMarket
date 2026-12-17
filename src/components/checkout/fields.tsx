@@ -18,13 +18,13 @@ type Common = { name: string; label: string; error?: string; hint?: string; clas
 export function Message({ name, error, hint }: Pick<Common, "name" | "error" | "hint">) {
   if (error) {
     return (
-      <span id={messageId(name)} className="text-[13px] font-medium text-coral-ink">
+      <span id={messageId(name)} className="text-sm font-medium text-coral-ink">
         {error}
       </span>
     );
   }
   return hint ? (
-    <span id={messageId(name)} className="text-[13px] font-normal text-subtle">
+    <span id={messageId(name)} className="text-sm font-normal text-subtle">
       {hint}
     </span>
   ) : null;

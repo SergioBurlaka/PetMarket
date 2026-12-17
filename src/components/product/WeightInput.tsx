@@ -83,16 +83,16 @@ export function WeightInput({ rules, grams, onChange, label = "Вага", varian
                 commitText();
               }
             }}
-            className="w-16 border-b-2 border-line-strong bg-transparent text-center text-[17px] font-bold focus:border-navy"
+            className="w-16 border-b-2 border-line-strong bg-transparent text-center text-lg font-bold focus:border-navy"
           />
-          <span className="text-[15px] font-semibold text-muted">г</span>
+          <span className="text-base font-semibold text-muted">г</span>
         </label>
       </Stepper>
       <span id={hintId} className={`flex flex-col gap-0.5 ${compact ? "items-center text-center" : ""}`}>
         <span className={compact ? "text-xs text-subtle" : "text-sm text-subtle"}>
           {compact ? `крок ${rules.stepGrams} г` : `мін. ${formatWeight(min)} · крок ${rules.stepGrams} г`}
         </span>
-        <span aria-live="polite" className={compact ? "text-xs text-muted empty:hidden" : "min-h-[18px] text-[13px] text-muted"}>
+        <span aria-live="polite" className={compact ? "text-xs text-muted empty:hidden" : "min-h-[18px] text-xs text-muted"}>
           {notice}
         </span>
       </span>

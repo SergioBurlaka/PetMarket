@@ -19,7 +19,7 @@ export function WeightPicker({ rules, grams, onChange }: WeightPickerProps) {
     <div className="flex flex-col gap-3.5">
       {quick.length > 0 && (
         <div className="flex flex-col gap-2.5">
-          <span className="text-[15px] font-bold">Скільки зважити?</span>
+          <span className="text-base font-bold">Скільки зважити?</span>
           <div className="flex flex-wrap gap-2">
             {quick.map((g) => (
               <button

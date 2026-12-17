@@ -110,7 +110,10 @@ paths:
   і форма — сусіди без спільної обгортки; порядок DOM і Tab лишається payload-івський); на
   forgot/reset — сама `.forgot-password__form` / `.reset-password__wrap`. Фон `mist-strong`, дві
   декоративні лапки — `::before`/`::after` області (`mask`, `pointer-events: none`).
-- Поля `.field-type.email/.password/.confirm-password`: 52 px, радіус 14, фокус — рамка 2px navy +
+- Шрифти й радіуси — лише `var(--mps-text-*)` / `var(--mps-radius-*)` (дзеркало шкали сайту,
+  `docs/design-system.md`, «Шкала»; перевіряє `npm run lint:design`). Виняток — «На сайт» у меню
+  (`BackToSite.css`, 17.5 px як посилання меню Payload, позначка `design-scale-ignore`).
+- Поля `.field-type.email/.password/.confirm-password`: 52 px, радіус 12, фокус — рамка 2px navy +
   ореол 4px lavender, помилка — рамка 2px coral-ink + фон error-soft. Підказка валідації
   `.field-error.tooltip` — у потоці між підписом і полем, з переносом, `display: block` явно (Payload
   до 1024 px ховає всі `.tooltip`). Кнопка `.btn--style-primary` — пігулка navy 54 px на всю ширину.
@@ -120,7 +123,7 @@ paths:
 ### Погоджені відхилення від специфікації (`docs/tasks/06c-admin-branding.md`)
 
 - **Помилка входу — лише тост Payload** (inline-блоку в формі Payload не має): токени `error-*`,
-  радіус 14, лише на сторінках входу; позиція — як у всій адмінці (правий нижній кут). Власний
+  радіус 12, лише на сторінках входу; позиція — як у всій адмінці (правий нижній кут). Власний
   view входу заради одного блоку не робимо.
 - **`/admin/forgot` і reset — без логотипа**: Payload рендерить `Logo` лише на login і verify
   (підтвердження email); логотип через псевдоелемент не робимо. Картка, поля, кнопка, фон і
@@ -146,7 +149,7 @@ paths:
   обробник `keydown` на `window` у фазі capture робить `stopPropagation` лише для Tab.
 - Стилі: екрани 2FA входять в `$auth`/`$auth-page` за `input[name='token']` (решта класів плагіна —
   хешовані CSS-модулі). Картка — уся `.template-minimal__wrap`: стовпчик по центру, білий фон,
-  радіус 28, `max-width: 460px !important` (CSS-модуль плагіна ставить 600px з `!important`, шар не
+  радіус 24, `max-width: 460px !important` (CSS-модуль плагіна ставить 600px з `!important`, шар не
   перекриває). Клітинки коду (`$otp`) 44×54 (до 480 px — 40×52), рамка `lavender-line`, фокус — рамка
   2px navy + ореол lavender; службові div плагіна (рамка фокуса, світіння) сховані — з нашим розміром
   вони б з'їхали. «Ввести ключ вручну» і «Вийти» (`.staff-totp-logout`, під лінією) — як посилання.

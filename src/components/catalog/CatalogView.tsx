@@ -97,7 +97,7 @@ export function CatalogView({ title, breadcrumbs, basePath, resetHref = basePath
 function CatalogHeading({ title, total }: { title: React.ReactNode; total: number }) {
   return (
     <div className="flex flex-wrap items-baseline gap-x-3.5 gap-y-1 pb-6 pt-1">
-      <h1 className="text-[32px] font-bold tracking-[-0.5px] [overflow-wrap:anywhere] sm:text-[40px]">{title}</h1>
+      <h1 className="text-2xl font-bold tracking-[-0.5px] [overflow-wrap:anywhere] sm:text-3xl">{title}</h1>
       {/* «0 товарів» нічого не додає до порожнього стану під заголовком */}
       {total > 0 && <span className="text-base text-subtle">{productsCount(total)}</span>}
     </div>
@@ -106,12 +106,12 @@ function CatalogHeading({ title, total }: { title: React.ReactNode; total: numbe
 
 function EmptyState({ filtered, resetHref, phone }: { filtered: boolean; resetHref: string; phone: SiteView["phone"] }) {
   return (
-    <section aria-live="polite" className="flex flex-wrap items-center gap-8 rounded-[28px] border border-line p-8 sm:p-10">
-      <span className="flex size-24 shrink-0 items-center justify-center rounded-[28px] bg-lavender text-navy">
+    <section aria-live="polite" className="flex flex-wrap items-center gap-8 rounded-3xl border border-line p-8 sm:p-10">
+      <span className="flex size-24 shrink-0 items-center justify-center rounded-3xl bg-lavender text-navy">
         <Icon name="search" size={44} strokeWidth={1.6} />
       </span>
       <div className="flex flex-[1_1_320px] flex-col gap-2.5">
-        <h2 className="text-[26px] font-bold">{filtered ? "За цими фільтрами товарів немає" : "Тут поки немає товарів"}</h2>
+        <h2 className="text-2xl font-bold">{filtered ? "За цими фільтрами товарів немає" : "Тут поки немає товарів"}</h2>
         <p className="leading-normal text-ink-soft">
           {filtered ? "Спробуйте прибрати частину фільтрів." : "Товари в цьому розділі скоро з'являться."}
           {phone && " Або зателефонуйте нам — підберемо й привеземо в магазин під замовлення."}

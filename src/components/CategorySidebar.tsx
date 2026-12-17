@@ -18,11 +18,11 @@ export function CategorySidebar({ animals }: { animals: NavTile[] }) {
           <li key={c.id}>
             <Link
               href={c.href}
-              className={`flex items-center gap-3 rounded-[14px] px-3 py-3 text-base font-medium transition hover:bg-white ${
+              className={`flex items-center gap-3 rounded-xl px-3 py-3 text-base font-medium transition hover:bg-white ${
                 c.tone === "coral" ? "text-coral-ink" : "text-navy"
               }`}
             >
-              <span className={`flex size-9 shrink-0 items-center justify-center rounded-[10px] ${toneBg[c.tone]}`}>
+              <span className={`flex size-9 shrink-0 items-center justify-center rounded-xl ${toneBg[c.tone]}`}>
                 <Icon name={c.icon} size={18} />
               </span>
               <span className="flex-1">{c.label}</span>

@@ -10,17 +10,18 @@ export function Logo({ variant = "header" }: LogoProps) {
       {/* У шапці < 640px — менший (два ряди шапки, поруч кнопки «Обране» й «Кошик») */}
       <span
         className={`flex shrink-0 items-center justify-center bg-pink text-navy ${
-          isFooter ? "size-11 rounded-[14px]" : "size-10 rounded-xl sm:size-[52px] sm:rounded-2xl"
+          isFooter ? "size-11 rounded-xl" : "size-10 rounded-xl sm:size-[52px] sm:rounded-2xl"
         }`}
       >
         <PawLogo size={isFooter ? 26 : 30} className={isFooter ? undefined : "size-[22px] sm:size-[30px]"} />
       </span>
-      <span className="flex flex-col leading-none">
-        <span className={`font-extrabold tracking-tight ${isFooter ? "text-2xl text-white" : "text-xl text-navy sm:text-[28px]"}`}>
+      {/* leading-none — на кожному рядку: text-* ставить свою висоту рядка, від батька вона не успадковується */}
+      <span className="flex flex-col">
+        <span className={`font-extrabold leading-none tracking-tight ${isFooter ? "text-xl text-white" : "text-lg text-navy sm:text-2xl"}`}>
           MY PETS
         </span>
         <span
-          className={`mt-1 font-bold ${isFooter ? "text-xs tracking-[3px] text-pink" : "text-[10px] tracking-[2.5px] text-coral sm:text-[13px] sm:tracking-[3px]"}`}
+          className={`mt-1 font-bold leading-none ${isFooter ? "text-xs tracking-[3px] text-pink" : "text-xs tracking-[2.5px] text-coral sm:tracking-[3px]"}`}
         >
           SHOP
         </span>

@@ -35,9 +35,9 @@ type OrderSummaryPanelProps = {
 export function OrderSummaryPanel({ items, placeholderIcons, deliveryMethod, totalKopiyky, alerts, submit }: OrderSummaryPanelProps) {
   const hasWeight = items.some((i) => i.unit === "kg");
   return (
-    <aside aria-label="Ваше замовлення" className="flex w-full flex-[1_1_340px] flex-col gap-4 rounded-[28px] border border-line bg-mist p-6 sm:p-7 lg:sticky lg:top-6">
+    <aside aria-label="Ваше замовлення" className="flex w-full flex-[1_1_340px] flex-col gap-4 rounded-3xl border border-line bg-mist p-6 sm:p-7 lg:sticky lg:top-6">
       <div className="flex items-center justify-between gap-4">
-        <h2 className="text-[22px] font-bold">Ваше замовлення</h2>
+        <h2 className="text-xl font-bold">Ваше замовлення</h2>
         <Link href="/cart" className="text-sm font-semibold text-navy hover:text-coral">
           Змінити
         </Link>
@@ -46,7 +46,7 @@ export function OrderSummaryPanel({ items, placeholderIcons, deliveryMethod, tot
       <ul className="flex flex-col gap-3">
         {items.map((item, i) => (
           <li key={item.sku} className="flex items-center gap-3 text-sm">
-            <span className={`relative flex size-[52px] shrink-0 items-center justify-center overflow-hidden rounded-[14px] ${toneSoftBg[toneAt(i)]}`}>
+            <span className={`relative flex size-[52px] shrink-0 items-center justify-center overflow-hidden rounded-xl ${toneSoftBg[toneAt(i)]}`}>
               <ProductImage
                 image={item.image ? { url: item.image, alt: "" } : null}
                 placeholderIcon={placeholderIcons.get(item.sku)}
@@ -56,14 +56,14 @@ export function OrderSummaryPanel({ items, placeholderIcons, deliveryMethod, tot
             </span>
             <span className="min-w-0 flex-1 text-ink-soft">
               {bindUnits(item.title)}
-              <span className="block text-[13px] text-subtle">{bindUnits(amountText(item))}</span>
+              <span className="block text-xs text-subtle">{bindUnits(amountText(item))}</span>
             </span>
             <strong className="whitespace-nowrap">{formatPrice(lineTotalKopiyky(item))}</strong>
           </li>
         ))}
       </ul>
 
-      <div className="flex flex-col gap-2.5 border-t border-lavender-line pt-3.5 text-[15px] text-ink-soft">
+      <div className="flex flex-col gap-2.5 border-t border-lavender-line pt-3.5 text-base text-ink-soft">
         <span className="flex justify-between gap-4">
           Товари<span>{formatPrice(totalKopiyky)}</span>
         </span>
@@ -76,12 +76,12 @@ export function OrderSummaryPanel({ items, placeholderIcons, deliveryMethod, tot
 
       <div className="flex items-baseline justify-between gap-4 border-t border-lavender-line pt-3.5">
         <span className="text-lg font-bold">Разом</span>
-        <span className="text-[30px] font-extrabold">{formatPrice(totalKopiyky)}</span>
+        <span className="text-2xl font-extrabold">{formatPrice(totalKopiyky)}</span>
       </div>
 
       {submit}
 
-      {hasWeight && <p className="text-[13px] leading-snug text-subtle">{cartTexts.weightNote}</p>}
+      {hasWeight && <p className="text-xs leading-snug text-subtle">{cartTexts.weightNote}</p>}
     </aside>
   );
 }

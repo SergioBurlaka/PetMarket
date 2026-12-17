@@ -51,7 +51,7 @@ export function FavoritesView() {
     <>
       <div className="flex flex-wrap items-center justify-between gap-3 pb-2 pt-1">
         <div className="flex items-baseline gap-3.5">
-          <h1 ref={headingRef} tabIndex={-1} className="text-[32px] font-bold leading-tight outline-none sm:text-[40px]">
+          <h1 ref={headingRef} tabIndex={-1} className="text-2xl font-bold leading-tight outline-none sm:text-3xl">
             {favoritesTexts.title}
           </h1>
           {hasItems && <span className="text-base text-subtle">{productsCount(ids.length)}</span>}
@@ -72,7 +72,7 @@ export function FavoritesView() {
       </div>
 
       {hasItems && (
-        <p className="flex items-start gap-2 pb-5 text-[15px] text-muted">
+        <p className="flex items-start gap-2 pb-5 text-sm text-muted">
           <Icon name="info" size={18} className="mt-0.5 shrink-0" />
           {favoritesTexts.storageNote}
         </p>
@@ -85,7 +85,7 @@ export function FavoritesView() {
       {/* Область role="status" є в DOM завжди — інакше скрінрідер не оголосить щойно показану плашку */}
       <div role="status">
         {removedCount > 0 && (
-          <div className="mb-5 flex items-center justify-between gap-3 rounded-2xl border border-error-line bg-error-soft py-1 pl-4 pr-1 text-[15px] text-error-ink">
+          <div className="mb-5 flex items-center justify-between gap-3 rounded-2xl border border-error-line bg-error-soft py-1 pl-4 pr-1 text-base text-error-ink">
             <span className="py-2">{removedNotice(removedCount)}</span>
             <button
               type="button"
@@ -110,7 +110,7 @@ export function FavoritesView() {
       ) : (
         <>
           {status === "error" && (
-            <div className="mb-5 flex flex-wrap items-center gap-3 text-[15px] text-muted">
+            <div className="mb-5 flex flex-wrap items-center gap-3 text-sm text-muted">
               {favoritesTexts.loadError}
               <button type="button" onClick={retry} className="h-11 rounded-full border border-line-strong bg-white px-4 text-sm font-semibold text-navy hover:border-navy">
                 {favoritesTexts.retry}
@@ -186,11 +186,11 @@ function EmptyFavorites({ focusOnMount }: { focusOnMount: boolean }) {
   }, [focusOnMount]);
 
   return (
-    <section className="mx-auto mt-4 flex max-w-[560px] flex-col items-center gap-4 rounded-[28px] bg-pink-soft px-6 py-12 text-center sm:px-10">
+    <section className="mx-auto mt-4 flex max-w-[560px] flex-col items-center gap-4 rounded-3xl bg-pink-soft px-6 py-12 text-center sm:px-10">
       <span className="flex size-[88px] items-center justify-center rounded-full bg-white text-coral">
         <Icon name="heart" size={42} strokeWidth={1.6} />
       </span>
-      <h2 ref={headingRef} tabIndex={-1} className="text-[26px] font-bold outline-none">
+      <h2 ref={headingRef} tabIndex={-1} className="text-2xl font-bold outline-none">
         {favoritesTexts.emptyTitle}
       </h2>
       <p className="max-w-[400px] text-base leading-relaxed text-ink-soft">{favoritesTexts.emptyText}</p>

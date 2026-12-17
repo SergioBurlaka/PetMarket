@@ -52,7 +52,7 @@ export function ProductGallery({ images: all, title, badge, toneIndex, placehold
         aria-roledescription={hasMany ? "галерея" : undefined}
         aria-label={hasMany ? `Фото ${active + 1} з ${images.length}. Стрілки ← → гортають фото` : undefined}
         onKeyDown={onKeyDown}
-        className={`relative flex aspect-square min-w-0 flex-1 items-center justify-center overflow-hidden rounded-[32px] ${toneSoftBg[tone]} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy`}
+        className={`relative flex aspect-square min-w-0 flex-1 items-center justify-center overflow-hidden rounded-3xl ${toneSoftBg[tone]} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy`}
       >
         <ProductImage
           image={current ? { url: current.full.url, alt: current.alt } : null}
@@ -63,7 +63,7 @@ export function ProductGallery({ images: all, title, badge, toneIndex, placehold
         />
         {/* «На вагу» вже є біля ціни (BuyBox) — на фото не дублюємо */}
         {badge && badge.kind !== "weight" && (
-          <span className={`absolute left-5 top-5 rounded-full px-3.5 py-1.5 text-[13px] font-bold ${badgeClass[badge.kind]}`}>
+          <span className={`absolute left-5 top-5 rounded-full px-3.5 py-1.5 text-xs font-bold ${badgeClass[badge.kind]}`}>
             {badge.label}
           </span>
         )}
@@ -78,7 +78,7 @@ export function ProductGallery({ images: all, title, badge, toneIndex, placehold
                 aria-label={`Фото ${i + 1}: ${img.alt || title}`}
                 aria-current={i === active ? "true" : undefined}
                 onClick={() => setActive(i)}
-                className={`relative block size-[72px] overflow-hidden rounded-[18px] lg:size-[88px] ${toneSoftBg[toneAt(toneIndex + i)]} ${
+                className={`relative block size-[72px] overflow-hidden rounded-xl lg:size-[88px] ${toneSoftBg[toneAt(toneIndex + i)]} ${
                   i === active ? "border-2 border-navy" : "border border-line hover:border-line-strong"
                 }`}
               >

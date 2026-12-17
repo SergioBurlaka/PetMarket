@@ -42,13 +42,13 @@ export function CartLine({ item, index, brand, placeholderIcon, previousPriceKop
 
   return (
     <li className="flex flex-wrap items-center gap-x-5 gap-y-4 border-b border-line py-[22px]">
-      <span className={`relative flex size-[104px] shrink-0 items-center justify-center overflow-hidden rounded-[20px] ${toneSoftBg[toneAt(index)]}`}>
+      <span className={`relative flex size-[104px] shrink-0 items-center justify-center overflow-hidden rounded-2xl ${toneSoftBg[toneAt(index)]}`}>
         <ProductImage image={item.image ? { url: item.image, alt: "" } : null} placeholderIcon={placeholderIcon} sizes="104px" variant="thumb" />
       </span>
 
       <div className="flex min-w-0 flex-[1_1_220px] flex-col gap-1.5">
-        {brand && <span className="text-[13px] text-subtle">{brand}</span>}
-        <Link href={cartItemHref(item)} className="text-[17px] font-semibold text-ink hover:text-navy">
+        {brand && <span className="text-xs text-subtle">{brand}</span>}
+        <Link href={cartItemHref(item)} className="text-lg font-semibold text-ink hover:text-navy">
           {title}
         </Link>
         <span className="text-sm text-muted">{bindUnits(unitPriceText(item))}</span>
@@ -79,7 +79,7 @@ export function CartLine({ item, index, brand, placeholderIcon, previousPriceKop
             canDecrement={item.quantity > 1}
             canIncrement={item.quantity < MAX_QUANTITY}
           >
-            <output aria-live="polite" className="min-w-[72px] text-center text-[17px] font-bold">
+            <output aria-live="polite" className="min-w-[72px] text-center text-lg font-bold">
               {item.quantity} шт
             </output>
           </Stepper>

@@ -33,7 +33,7 @@ export function CartView() {
   return (
     <>
       <div className="flex items-baseline gap-3.5 pb-6 pt-1">
-        <h1 className="text-[32px] font-bold leading-tight sm:text-[40px]">Кошик</h1>
+        <h1 className="text-2xl font-bold leading-tight sm:text-3xl">Кошик</h1>
         {isClient && cart.items.length > 0 && <span className="text-base text-subtle">{productsCount(cart.items.length)}</span>}
       </div>
 
@@ -77,8 +77,8 @@ export function CartView() {
             </div>
           </section>
 
-          <aside aria-label="Разом" className="flex w-full flex-[1_1_340px] flex-col gap-4 rounded-[28px] border border-line bg-mist p-6 sm:p-7 lg:sticky lg:top-6">
-            <h2 className="text-[22px] font-bold">Ваше замовлення</h2>
+          <aside aria-label="Разом" className="flex w-full flex-[1_1_340px] flex-col gap-4 rounded-3xl border border-line bg-mist p-6 sm:p-7 lg:sticky lg:top-6">
+            <h2 className="text-xl font-bold">Ваше замовлення</h2>
             {quote.status === "error" && <p className="text-sm text-muted">{cartTexts.quoteError}</p>}
             <div className="flex justify-between gap-4 text-base text-ink-soft">
               <span>Товари ({available.length})</span>
@@ -90,13 +90,13 @@ export function CartView() {
             </div>
             <div className="flex items-baseline justify-between gap-4 border-t border-lavender-line pt-4">
               <span className="text-lg font-bold">Разом</span>
-              <span aria-live="polite" className="text-[30px] font-extrabold">
+              <span aria-live="polite" className="text-2xl font-extrabold">
                 {formatPrice(subtotal)}
               </span>
             </div>
             {blocked ? (
               <>
-                <span aria-disabled="true" className="flex h-14 items-center justify-center rounded-full bg-navy/40 text-[17px] font-bold text-white">
+                <span aria-disabled="true" className="flex h-14 items-center justify-center rounded-full bg-navy/40 text-lg font-bold text-white">
                   Оформити замовлення
                 </span>
                 <p role="status" className="text-sm font-semibold text-error-ink">
@@ -106,7 +106,7 @@ export function CartView() {
             ) : (
               <Link
                 href="/checkout"
-                className="flex h-14 items-center justify-center rounded-full bg-navy text-[17px] font-bold text-white transition hover:bg-navy/90"
+                className="flex h-14 items-center justify-center rounded-full bg-navy text-lg font-bold text-white transition hover:bg-navy/90"
               >
                 Оформити замовлення
               </Link>
@@ -130,11 +130,11 @@ function EmptyCart({ focusOnMount }: { focusOnMount: boolean }) {
   }, [focusOnMount]);
 
   return (
-    <section className="flex flex-col items-center gap-3.5 rounded-[28px] border border-line px-6 py-12 text-center">
-      <span className="flex size-24 items-center justify-center rounded-[28px] bg-pink text-navy">
+    <section className="flex flex-col items-center gap-3.5 rounded-3xl border border-line px-6 py-12 text-center">
+      <span className="flex size-24 items-center justify-center rounded-3xl bg-pink text-navy">
         <Icon name="bag" size={44} strokeWidth={1.6} />
       </span>
-      <h2 ref={headingRef} tabIndex={-1} className="text-[26px] font-bold outline-none">
+      <h2 ref={headingRef} tabIndex={-1} className="text-2xl font-bold outline-none">
         {cartTexts.emptyTitle}
       </h2>
       <p className="text-base text-ink-soft">{cartTexts.emptyText}</p>
