@@ -11,10 +11,11 @@ describe("findViolations: класи в .tsx", () => {
   });
 
   it("ловить довільні розміри шрифту й радіуси, з префіксами", () => {
-    const source = `"text-[15px] sm:text-[2.5rem] md:text-[min(50px,17cqw)] rounded-[18px] sm:rounded-tl-[20px]"`;
+    const source = `"text-[15px] sm:text-[2.5rem] text-[.8rem] md:text-[min(50px,17cqw)] rounded-[18px] sm:rounded-tl-[20px]"`;
     expect(texts("a.tsx", source)).toEqual([
       "text-[15px]",
       "text-[2.5rem]",
+      "text-[.8rem]",
       "text-[min(50px,17cqw)]",
       "rounded-[18px]",
       "rounded-tl-[20px]",
@@ -57,10 +58,11 @@ describe("findViolations: стилі", () => {
   });
 
   it("ловить числа в font-size і border-radius", () => {
-    expect(texts("a.css", "font-size: 17px;\nborder-radius: 2px;\nfont-size: 1.1rem;")).toEqual([
+    expect(texts("a.css", "font-size: 17px;\nborder-radius: 2px;\nfont-size: 1.1rem;\nborder-top-left-radius: 8px;")).toEqual([
       "font-size: 17px",
       "border-radius: 2px",
       "font-size: 1.1rem",
+      "border-top-left-radius: 8px",
     ]);
   });
 

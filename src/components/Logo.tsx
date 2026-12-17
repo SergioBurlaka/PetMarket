@@ -15,12 +15,13 @@ export function Logo({ variant = "header" }: LogoProps) {
       >
         <PawLogo size={isFooter ? 26 : 30} className={isFooter ? undefined : "size-[22px] sm:size-[30px]"} />
       </span>
-      <span className="flex flex-col leading-none">
-        <span className={`font-extrabold tracking-tight ${isFooter ? "text-xl text-white" : "text-lg text-navy sm:text-2xl"}`}>
+      {/* leading-none — на кожному рядку: text-* ставить свою висоту рядка, від батька вона не успадковується */}
+      <span className="flex flex-col">
+        <span className={`font-extrabold leading-none tracking-tight ${isFooter ? "text-xl text-white" : "text-lg text-navy sm:text-2xl"}`}>
           MY PETS
         </span>
         <span
-          className={`mt-1 font-bold ${isFooter ? "text-xs tracking-[3px] text-pink" : "text-xs tracking-[2.5px] text-coral sm:tracking-[3px]"}`}
+          className={`mt-1 font-bold leading-none ${isFooter ? "text-xs tracking-[3px] text-pink" : "text-xs tracking-[2.5px] text-coral sm:tracking-[3px]"}`}
         >
           SHOP
         </span>
