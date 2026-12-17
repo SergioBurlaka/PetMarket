@@ -79,11 +79,11 @@ export function CheckoutView(props: CheckoutViewProps) {
       {/* Телефон (< 768px): коротший заголовок і сума поруч — повний підсумок і «Підтвердити» лишаються внизу.
           «замовлення» — sr-only, а не hidden: назва сторінки для читачів екрана та сама */}
       <div className="flex items-baseline justify-between gap-3 pb-3.5 pt-4 md:pb-6 md:pt-1">
-        <h1 className="text-[26px] font-bold leading-tight md:text-[40px]">
+        <h1 className="text-2xl font-bold leading-tight md:text-3xl">
           Оформлення<span className="max-md:sr-only"> замовлення</span>
         </h1>
         {ready && (
-          <span className="shrink-0 text-[15px] font-semibold text-navy md:hidden">
+          <span className="shrink-0 text-base font-semibold text-navy md:hidden">
             <span className="sr-only">Сума: </span>
             {formatPrice(cartSubtotalKopiyky(cart))}
           </span>
@@ -246,7 +246,7 @@ function CheckoutForm({ stores, formToken, items, onPlaced }: CheckoutFormProps)
   const alerts = (
     <>
       {refreshed.length > 0 && alert?.kind !== "changed" && (
-        <div role="status" className="flex flex-col gap-1.5 rounded-[18px] bg-lavender px-4.5 py-3.5 text-sm leading-snug text-navy">
+        <div role="status" className="flex flex-col gap-1.5 rounded-2xl bg-lavender px-4.5 py-3.5 text-sm leading-snug text-navy">
           <strong>{checkoutTexts.pricesRefreshed}</strong>
           <ul className="flex list-disc flex-col gap-1 pl-5">
             {refreshed.map((line) => (
@@ -256,7 +256,7 @@ function CheckoutForm({ stores, formToken, items, onPlaced }: CheckoutFormProps)
         </div>
       )}
       {unavailable.length > 0 && (
-        <div role="alert" className="rounded-[18px] border border-error-line bg-error-soft px-4.5 py-4 text-[15px] leading-snug text-error-ink">
+        <div role="alert" className="rounded-2xl border border-error-line bg-error-soft px-4.5 py-4 text-base leading-snug text-error-ink">
           {checkoutTexts.unavailable}{" "}
           <Link href="/cart" className="font-bold underline">
             Перейти в кошик
@@ -264,7 +264,7 @@ function CheckoutForm({ stores, formToken, items, onPlaced }: CheckoutFormProps)
         </div>
       )}
       {alert?.kind === "changed" && (
-        <div role="alert" className="flex flex-col gap-2 rounded-[18px] border border-lavender-line bg-lavender px-4.5 py-4 text-[15px] leading-snug text-navy">
+        <div role="alert" className="flex flex-col gap-2 rounded-2xl border border-lavender-line bg-lavender px-4.5 py-4 text-base leading-snug text-navy">
           <strong>{alert.lines.length > 0 ? "Кошик змінився:" : "Сума оновилася."}</strong>
           {alert.lines.length > 0 && (
             <ul className="flex list-disc flex-col gap-1 pl-5">
@@ -277,7 +277,7 @@ function CheckoutForm({ stores, formToken, items, onPlaced }: CheckoutFormProps)
         </div>
       )}
       {alert?.kind === "error" && (
-        <div role="alert" className="rounded-[18px] border border-error-line bg-error-soft px-4.5 py-4 text-[15px] leading-snug text-error-ink">
+        <div role="alert" className="rounded-2xl border border-error-line bg-error-soft px-4.5 py-4 text-base leading-snug text-error-ink">
           {alert.text}
         </div>
       )}
@@ -291,14 +291,14 @@ function CheckoutForm({ stores, formToken, items, onPlaced }: CheckoutFormProps)
         form={FORM_ID}
         disabled={pending}
         aria-disabled={unavailable.length > 0 || undefined}
-        className="flex h-14 items-center justify-center gap-2.5 rounded-full bg-navy text-[17px] font-bold text-white transition hover:bg-navy/90 disabled:cursor-wait disabled:bg-navy/60 aria-disabled:bg-navy/40"
+        className="flex h-14 items-center justify-center gap-2.5 rounded-full bg-navy text-lg font-bold text-white transition hover:bg-navy/90 disabled:cursor-wait disabled:bg-navy/60 aria-disabled:bg-navy/40"
       >
         {pending && <span aria-hidden="true" className="size-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />}
         {pending ? checkoutTexts.submitting : checkoutTexts.submit}
       </button>
-      <p className="text-[13px] leading-snug text-subtle">{checkoutTexts.confirmNote}</p>
+      <p className="text-xs leading-snug text-subtle">{checkoutTexts.confirmNote}</p>
       {/* Згода без галочки: оформлення = прийняття оферти. Нова вкладка — щоб не втратити заповнену форму */}
-      <p className="text-center text-[13px] leading-snug text-subtle">
+      <p className="text-center text-xs leading-snug text-subtle">
         {checkoutTexts.consentBefore}{" "}
         <a href="/terms" target="_blank" rel="noopener" className="text-navy underline underline-offset-2 hover:text-coral-ink">
           {checkoutTexts.consentTermsLink}
@@ -366,7 +366,7 @@ function CheckoutForm({ stores, formToken, items, onPlaced }: CheckoutFormProps)
                   return (
                     <label
                       key={method}
-                      className={`flex flex-[1_1_260px] cursor-pointer items-start gap-3.5 rounded-[20px] p-[18px] transition has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-navy ${
+                      className={`flex flex-[1_1_260px] cursor-pointer items-start gap-3.5 rounded-2xl p-[18px] transition has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-navy ${
                         selected ? "border-2 border-navy bg-mist" : "border border-line-strong bg-white hover:border-navy"
                       }`}
                     >
@@ -378,7 +378,7 @@ function CheckoutForm({ stores, formToken, items, onPlaced }: CheckoutFormProps)
                         onChange={() => update({ deliveryMethod: method })}
                         className="mt-1 size-5 shrink-0 accent-navy"
                       />
-                      <span className={`flex size-11 shrink-0 items-center justify-center rounded-[14px] text-navy ${method === "pickup" ? "bg-pink" : "bg-lavender"}`}>
+                      <span className={`flex size-11 shrink-0 items-center justify-center rounded-xl text-navy ${method === "pickup" ? "bg-pink" : "bg-lavender"}`}>
                         <Icon name={option.icon} size={22} />
                       </span>
                       <span className="flex flex-col gap-1">
@@ -432,7 +432,7 @@ function CheckoutForm({ stores, formToken, items, onPlaced }: CheckoutFormProps)
                       />
                       <strong className="text-ink">{store.address}</strong>
                       {store.note && <span>{store.note}</span>}
-                      {store.hours && <span className="text-[13px] text-subtle">{store.hours}</span>}
+                      {store.hours && <span className="text-xs text-subtle">{store.hours}</span>}
                     </label>
                   );
                 })}
@@ -479,8 +479,8 @@ function CheckoutForm({ stores, formToken, items, onPlaced }: CheckoutFormProps)
 
 function Step({ number, title, children }: { number: number; title: string; children: ReactNode }) {
   return (
-    <section aria-labelledby={`checkout-step-${number}`} className="flex flex-col gap-5 rounded-[28px] border border-line p-5 sm:p-7">
-      <h2 id={`checkout-step-${number}`} className="flex items-center gap-3 text-[22px] font-bold">
+    <section aria-labelledby={`checkout-step-${number}`} className="flex flex-col gap-5 rounded-3xl border border-line p-5 sm:p-7">
+      <h2 id={`checkout-step-${number}`} className="flex items-center gap-3 text-xl font-bold">
         <span aria-hidden="true" className="flex size-[34px] items-center justify-center rounded-full bg-navy text-base text-white">
           {number}
         </span>

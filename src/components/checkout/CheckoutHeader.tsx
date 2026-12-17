@@ -24,13 +24,13 @@ export function CheckoutHeader({ back, phone }: CheckoutHeaderProps) {
       {/* nowrap і вузькі відступи: «На головну» на 360px вміщується в один рядок */}
       <Link
         href={back.href}
-        className="flex h-11 items-center gap-0.5 justify-self-start whitespace-nowrap rounded-full pl-1 pr-2 text-[15px] font-semibold text-navy"
+        className="flex h-11 items-center gap-0.5 justify-self-start whitespace-nowrap rounded-full pl-1 pr-2 text-base font-semibold text-navy"
       >
         <Icon name="chevron" size={20} strokeWidth={2} className="rotate-180" />
         {back.label}
       </Link>
       <Link href="/" aria-label="My Pets Shop — на головну" className="flex items-center gap-1.5 rounded-xl">
-        <span className="flex size-8 items-center justify-center rounded-[10px] bg-pink text-navy">
+        <span className="flex size-8 items-center justify-center rounded-xl bg-pink text-navy">
           <PawLogo size={18} />
         </span>
         <span className="text-base font-extrabold text-navy">MY PETS</span>

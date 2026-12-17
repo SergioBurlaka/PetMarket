@@ -89,7 +89,7 @@ export function NovaPoshtaFields({ values, initial, errors, onChange, onSelectio
 
   // Живий регіон є в DOM завжди — інакше скрінрідер може не озвучити повідомлення, що з'явилось разом із ним
   const fallbackStatus = (
-    <p role="status" className={manual ? "rounded-[18px] bg-lavender px-4.5 py-3.5 text-sm leading-snug text-navy" : "sr-only"}>
+    <p role="status" className={manual ? "rounded-2xl bg-lavender px-4.5 py-3.5 text-sm leading-snug text-navy" : "sr-only"}>
       {manual ? novaPoshtaTexts.unavailable : ""}
     </p>
   );

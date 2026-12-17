@@ -58,11 +58,11 @@ export function ThanksView({ phone }: ThanksViewProps) {
 
   return (
     <>
-      <section className="mx-auto mt-8 flex max-w-[760px] flex-col items-center gap-[18px] rounded-[32px] bg-pink px-6 py-12 text-center sm:mt-14 sm:px-12 sm:py-14">
+      <section className="mx-auto mt-8 flex max-w-[760px] flex-col items-center gap-[18px] rounded-3xl bg-pink px-6 py-12 text-center sm:mt-14 sm:px-12 sm:py-14">
         <span className="flex size-[88px] items-center justify-center rounded-full bg-white text-success">
           <Icon name="check" size={44} strokeWidth={2.4} />
         </span>
-        <h1 className="text-[30px] font-extrabold leading-tight tracking-[-0.5px] sm:text-[40px]">
+        <h1 className="text-2xl font-extrabold leading-tight tracking-[-0.5px] sm:text-3xl">
           {order ? "Дякуємо! Замовлення прийнято" : "Дякуємо! Менеджер зателефонує"}
         </h1>
         {order && (
@@ -78,7 +78,7 @@ export function ThanksView({ phone }: ThanksViewProps) {
         </h2>
         <ol className="flex flex-col gap-3">
           {nextSteps(order).map((step, i) => (
-            <li key={i} className="flex items-start gap-3.5 rounded-[20px] bg-mist p-[18px]">
+            <li key={i} className="flex items-start gap-3.5 rounded-2xl bg-mist p-[18px]">
               <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-full bg-navy font-bold text-white">
                 {i + 1}
               </span>
